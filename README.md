@@ -14,7 +14,7 @@ quality, with multi-token prediction on.
 
 ## The answer
 
-Nine configurations, each the best decode rate found on that machine for that
+Eleven configurations, each the best decode rate found on that machine for that
 model with the smallest quant that fits, MTP or DSpark enabled, and the largest
 context the card will load.
 
