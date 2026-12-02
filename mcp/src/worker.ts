@@ -773,18 +773,18 @@ a:hover{border-color:var(--ink)}
 <p class="p">Remote Streamable HTTP MCP server for autonomous research and RSI agents. Live-synced to ${total} verified GCP GPU serving recipes (${counts.llm} LLM, ${counts.image} Image, ${counts.video} Video, ${counts.audio} Audio/TTS). Zero secrets: all commands use explicit <code>$ENV_VAR</code> placeholders.</p>
 
 <h2>Endpoint</h2>
-<pre>https://mcp.hanxiao.io/mcp</pre>
+<pre>https://mcp.hanxiao.io/low-budget</pre>
 
 <h2>Connect</h2>
 <pre># Claude Code
-claude mcp add --transport http lbhp https://mcp.hanxiao.io/mcp
+claude mcp add --transport http low-budget https://mcp.hanxiao.io/low-budget
 
 # Generic MCP JSON (Cursor / Codex / Pi / Desktop)
 {
   "mcpServers": {
-    "lbhp": {
+    "low-budget": {
       "type": "http",
-      "url": "https://mcp.hanxiao.io/mcp"
+      "url": "https://mcp.hanxiao.io/low-budget"
     }
   }
 }</pre>
@@ -816,7 +816,7 @@ export default {
       return new Response(null, { status: 204, headers: CORS });
     }
 
-    if (url.pathname === "/health") {
+    if (url.pathname === "/health" || url.pathname === "/low-budget/health") {
       try {
         const cat = await fetchCatalog(env);
         const counts = {
@@ -828,7 +828,7 @@ export default {
         return new Response(JSON.stringify({
           status: "ok",
           server: SERVER_INFO,
-          endpoint: "https://mcp.hanxiao.io/mcp",
+          endpoint: "https://mcp.hanxiao.io/low-budget",
           catalog_version: cat.schema_version,
           counts,
           total_recipes: counts.llm + counts.image + counts.video + counts.audio,
@@ -840,10 +840,12 @@ export default {
       }
     }
 
-    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/mcp")) {
+    const isMcpPath = url.pathname === "/low-budget" || url.pathname === "/low-budget/";
+
+    if (request.method === "GET" && (url.pathname === "/" || isMcpPath)) {
       const accept = request.headers.get("Accept") || "";
       if (accept.includes("application/json") && !accept.includes("text/html")) {
-        return new Response(JSON.stringify({ server: SERVER_INFO, instructions: SERVER_INSTRUCTIONS, endpoint: "https://mcp.hanxiao.io/mcp", tools: TOOLS.map((t) => t.name) }, null, 2), {
+        return new Response(JSON.stringify({ server: SERVER_INFO, instructions: SERVER_INSTRUCTIONS, endpoint: "https://mcp.hanxiao.io/low-budget", tools: TOOLS.map((t) => t.name) }, null, 2), {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
       }
@@ -860,7 +862,7 @@ export default {
       return new Response(landingHtml(counts), { headers: { ...CORS, "Content-Type": "text/html; charset=utf-8" } });
     }
 
-    if (request.method === "POST" && (url.pathname === "/mcp" || url.pathname === "/")) {
+    if (request.method === "POST" && isMcpPath) {
       let body: any;
       try {
         body = await request.json();
@@ -879,7 +881,7 @@ export default {
       return new Response(JSON.stringify(out), { headers: { ...CORS, "Content-Type": "application/json" } });
     }
 
-    if (request.method === "DELETE" && (url.pathname === "/mcp" || url.pathname === "/")) {
+    if (request.method === "DELETE" && isMcpPath) {
       return new Response(null, { status: 204, headers: CORS });
     }
 
