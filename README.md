@@ -27,6 +27,14 @@ Table 1 pairs every NVIDIA GPU model with its Google Cloud machine type or serve
 | RTX PRO 6000 x1 | Cloud Run 1 GPU | 96 GB | 80 GB | $3.19 | 28.0 | Qwen3.8-Flash-Next 125B / SGLang NVFP4 | 235.4 | $3.76 | [cloudrun-full.md](recipes/cloudrun-full.md) |
 | A100 | GCE `a2-highgpu-1g` | 40 GB | 85 GB | $3.67 | 20.1 | Qwen3.8-27B Q4 / Inkling Q8 | 118.8 | $8.58 | [notes.md](notes.md) |
 
+### Why Cloud Run GPU and GCE G4 are listed separately
+
+Although Cloud Run GPU and GCE G4 attach the same NVIDIA RTX PRO 6000 silicon (48 GB half-card or 96 GB full-card), they do not share the same capability ceiling, throughput, or billing model:
+
+- **Half the host RAM and no local NVMe RAID0.** Our 125B to 763B MoE recipes rely on hybrid VRAM, host RAM, and NVMe offloading. Cloud Run allocates 40 GB RAM on the half-card (vs 90 GB on GCE `g4-standard-24`) and 80 GB RAM on the full-card (vs 180 GB plus 1.5 TB NVMe RAID0 on GCE `g4-standard-48`), with weights mounted over GCS FUSE. Consequently, `Qwen3.8-Flash-Next 125B` (AA 28.0) OOMs on Cloud Run 0.5 GPU (capping it at AA 20.1), and 320B to 763B models (`DeepSeek-V4.1-Flash` AA 32.0, `Inkling-2-Small` AA 31.0, `Ling-3.1-Flash` AA 30.0) cannot run on Cloud Run 1 GPU.
+- **ECC stays enabled on Cloud Run.** On the full 96 GB card, `Qwen3.8-27B` in `llama.cpp` decodes at 180.9 tok/s on Cloud Run vs 244.8 tok/s on GCE `g4-48` (where `nvidia-smi -e 0` disables ECC and frees bandwidth). Using 8-slot SGLang NVFP4 on Cloud Run recovers 235.4 tok/s decode and 12,003 tok/s prefill. On 27B models on the half-card, decode rates are identical (161.2 vs 161.5 tok/s).
+- **Scale-to-zero vs sustained Flex-Start pricing.** Cloud Run costs 23% to 42% more per active GPU-hour ($1.59/h vs $1.29/h half; $3.19/h vs $2.25/h full), but scales to $0/h when idle behind managed HTTPS with zero VM ops. Use GCE G4 for sustained high-utilization RSI sweeps or frontier 125B–763B models; use Cloud Run for bursty or low-duty-cycle services up to 27B–33B.
+
 ## Pareto frontier
 
 Figure 1 plots Artificial Analysis Intelligence Index v5.0 against output token cost across all rated configurations, with marker area encoding decode throughput. Six configurations define the intelligence-to-cost frontier: Gemma-4-26B-A4B QAT on RTX PRO 6000 x1/4 at $0.94/M (AA 4.0, 191.5 tok/s), Nemotron-3.5-Lightning-30B-A3B on RTX PRO 6000 x1/4 at $1.65/M (AA 6.0, 109.1 tok/s), Qwen3.6-35B-A3B on RTX PRO 6000 x1/4 at $1.73/M (AA 19.0, 104.1 tok/s), Qwen3.8-27B DFlash2 on RTX PRO 6000 x1/4 at $2.04/M (AA 20.1, 88.3 tok/s), Qwen3.8-Flash-Next 125B on RTX PRO 6000 x1/2 (`g4-standard-24`) at $2.11/M (AA 28.0, 170.1 tok/s), and DeepSeek-V4.1-Flash-1017 763B on RTX PRO 6000 x1 (`g4-standard-48`) at $8.22/M (AA 32.0, 76.0 tok/s). Five of the six support native image input.
