@@ -4,7 +4,7 @@
   </a>
 </p>
 
-<p align="center">Make your RSI agent knows how to run the strongest baseline with cheapest GPU</p>
+<p align="center">Teach your RSI agent to run the strongest baseline on the cheapest GPU</p>
 
 <p align="center">
   <a href="https://hanxiao.io/low-budget-high-performance-model/"><b>Interactive explorer</b></a>
@@ -14,17 +14,17 @@
 
 ## Why
 
-One of the core success metrics of recursive self-improvement (RSI) is a cheaper and faster experiment cycle, where agents explore ideas and architectures at scale. In practice, however, an AI research agent spins up an A100 or RTX PRO 6000 and then runs an old 3B model on it. This creates two problems: first, those old models have no value in current AI research, not even as a baseline; second, it is a complete waste of hardware, with VRAM utilization sitting below 20% because the agent plays too conservatively when provisioning. Many frontier models do not have exclusive knowledge of such deploy recipe as they usually spreaded over by X/reddit community
+One of the core success metrics of recursive self-improvement (RSI) is a cheaper and faster experiment cycle, where agents explore ideas and architectures at scale. In practice, however, an AI research agent spins up an A100 or RTX PRO 6000 and then runs an old 3B model on it. This creates two problems: first, those old models have no value in current AI research, not even as a baseline; second, it is a complete waste of hardware, with VRAM utilization sitting below 20% because the agent plays too conservatively when provisioning. Frontier models rarely have up-to-date knowledge of these deployment recipes, which are scattered across X, Reddit, and release threads.
 
-The natural question is: how do we make an agent run the strongest open-weight model under the cheapest GPU, and retain that as reusable knowledge? 
+The natural question is: how do we make an agent run the strongest open-weight model under the cheapest GPU, and retain that as reusable knowledge?
 
-That is what this repository solves: give a low-budget GPU, it gives the **deploy recipe** of the best performant model that can be run on that GPU, in 2026 December standard, covering LLMs, ImageGen, VideoGen AudioGen models. So your RSI agent knows how to run the strongest baseline with cheapest hardware.
+That is what this repository solves: given a low-budget GPU, it returns the **deploy recipe** for the strongest open-weight model that card can run by December 2026 standards—covering LLM, image, video, and audio generation—so your RSI agent knows how to run the strongest baseline on the cheapest hardware.
 
-We benchmark 114 serving configurations across eight hardware tiers (measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed) and four modalities: language models (71 configurations across 25 models from 4B to 763B), image generation (15 configurations), video generation (9 configurations), and speech and music generation (19 configurations). Language models are ranked first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so agents can query the current frontier on demand instead of guessing. NVIDIA announced Nemotron 4 at GTC Washington on 2026-12-01 with Nemotron 4 Super scheduled for early 2027; we benchmark all four shipped NVIDIA Nemotron 3.5 open-weight models (`Super-VL-120B`, `Bolt-74B`, `Lightning-30B-A3B`, and `Bolt-E4B`).
+We benchmark 114 verified serving configurations across eight hardware tiers (measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed) and four modalities: language models (71 configurations across 25 models from 4B to 763B), image generation (15 configurations), video generation (9 configurations), and speech and music generation (19 configurations). Language models are ranked first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so your agent queries the December 2026 frontier on demand instead of guessing. NVIDIA announced Nemotron 4 at GTC Washington on 2026-12-01 with Nemotron 4 Super scheduled for early 2027; we benchmark all four shipped NVIDIA Nemotron 3.5 open-weight models (`Super-VL-120B`, `Bolt-74B`, `Lightning-30B-A3B`, and `Bolt-E4B`).
 
 ## Get started
 
-Agents do not need to clone this repository. Connect them to the Streamable HTTP MCP server at **`https://mcp.hanxiao.io/low-budget`** (source in [`mcp/`](mcp/)) to query the live catalog and retrieve self-contained, secret-free provisioning commands on demand. Every account-specific value in MCP outputs uses `$ENV_VAR` placeholders (`$GCP_PROJECT`, `$GCP_ZONE`, `$VM_NAME`, `$GCP_REGION`, `$GCP_WEIGHTS_BUCKET`, `$GCP_LLAMA_IMAGE`) paired with a `required_env_vars` checklist.
+Your RSI agent does not need to clone this repository or scrape X and Reddit for flags. Connect it to the Streamable HTTP MCP server at **`https://mcp.hanxiao.io/low-budget`** (source in [`mcp/`](mcp/)) to query the live catalog and retrieve self-contained, secret-free deploy recipes on demand. Every account-specific value in MCP outputs uses `$ENV_VAR` placeholders (`$GCP_PROJECT`, `$GCP_ZONE`, `$VM_NAME`, `$GCP_REGION`, `$GCP_WEIGHTS_BUCKET`, `$GCP_LLAMA_IMAGE`) paired with a `required_env_vars` checklist.
 
 ```bash
 # Claude Code
@@ -279,7 +279,7 @@ At 148,801 tokens filled in KV cache (`bench/longctx.py`, Qwen3.8-27B `UD-Q4_K_X
 Every VM tier deploys through `scripts/deploy-vm.sh` and serves through `scripts/serve.sh`. The script automates zone fallback, ECC disabling on discrete GPUs, NVIDIA GRID vGPU driver (`580.159.03`) plus CUDA 12 runtime registration on fractional G4 instances (`g4-standard-12` and `g4-standard-24`), and four-way NVMe RAID0 mounting on `g4-standard-48`.
 
 ```bash
-# Inspect all 46 verified recipes
+# Inspect all 114 verified recipes
 python3 bench/summarize.py --catalog
 
 # Best intelligence per dollar: Qwen3.8-Flash-Next 125B (AA 28, Vision, 170 tok/s, $2.11/M) on RTX PRO 6000 x1/2
