@@ -1,0 +1,12 @@
+name = "lbhp-mcp"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+
+routes = [
+  { pattern = "mcp.hanxiao.io", custom_domain = true }
+]
+
+[vars]
+CATALOG_URL = "https://hanxiao.io/low-budget-high-performance-model/catalog.json"
+SITE_URL = "https://hanxiao.io/low-budget-high-performance-model/"
+REPO_URL = "https://github.com/hanxiao/low-budget-high-performance"

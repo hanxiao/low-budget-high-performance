@@ -1,0 +1,10 @@
+{
+  "name": "lbhp-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remote Streamable HTTP MCP server for min_cost(max_perf(model)) GCP GPU serving recipes",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  }
+}

@@ -6,7 +6,7 @@
 
 # Low-budget, high-performance model serving on GCP
 
-Interactive Pareto explorer and provisioning workbench: **[hanxiao.io/low-budget-high-performance-model](https://hanxiao.io/low-budget-high-performance-model/)**
+Interactive Pareto explorer and provisioning workbench: **[hanxiao.io/low-budget-high-performance-model](https://hanxiao.io/low-budget-high-performance-model/)** · Remote MCP server: **`https://mcp.hanxiao.io/mcp`**
 
 Autonomous research and recursive self-improvement (RSI) loops routinely provision fleets of GPUs under tight cost and cycle-time budgets. Left without grounded hardware limits, LLM agents fail in two predictable ways: they remain unaware of the current open-weight frontier, and they act conservatively on strong GPUs by launching tiny 0.6B to 4B models that leave most of the VRAM and bandwidth idle. We build this benchmark and [`catalog.json`](catalog.json) as a direct reference for agents and operators: given a Google Cloud GPU, it identifies the strongest open model that saturates the card across four modalities and supplies the exact deployment recipe.
 
@@ -213,6 +213,32 @@ scripts/g beta run services replace cloudrun/services/half-qwen38-27b-dflash2.ya
 scripts/g beta run services replace cloudrun/services/half-gemma4-26b.yaml --region=us-central1
 ```
 
+## Remote MCP server
+
+Agents can query the live catalog and retrieve self-contained, secret-free provisioning commands on demand without cloning this repository through the Streamable HTTP MCP server at **`https://mcp.hanxiao.io/mcp`** (source in [`mcp/`](mcp/)). All account-specific values in MCP outputs use `$ENV_VAR` placeholders (`$GCP_PROJECT`, `$GCP_ZONE`, `$VM_NAME`, `$GCP_REGION`, `$GCP_WEIGHTS_BUCKET`, `$GCP_LLAMA_IMAGE`) paired with a `required_env_vars` checklist.
+
+```bash
+# Claude Code
+claude mcp add --transport http lbhp https://mcp.hanxiao.io/mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "lbhp": {
+      "type": "http",
+      "url": "https://mcp.hanxiao.io/mcp"
+    }
+  }
+}
+```
+
+| Tool | Purpose |
+| --- | --- |
+| `list_gpus` | List all eight GCP GPU tiers with NVIDIA GPU name, GCP SKU, VRAM, RAM, pricing, and capability ceiling |
+| `recommend_model` | Solve `min_cost(max_perf(model))` for a modality, GPU, budget, vision/edit/I2V/clone, or context constraint |
+| `get_recipe` | Return self-contained `gcloud` and serving commands or Cloud Run YAML with `required_env_vars` |
+
 ## Repository layout
 
 | Path | Contents |
@@ -225,5 +251,6 @@ scripts/g beta run services replace cloudrun/services/half-gemma4-26b.yaml --reg
 | `cloudrun/services/` | Eleven ready-to-apply Cloud Run YAML manifests |
 | `bench/` | `bench.py`, `longctx.py`, `run.py`, `summarize.py`, and sweep configs |
 | `results/` | Raw JSON outputs and server logs for all 83 benchmark runs |
+| `mcp/` | Cloudflare Worker Streamable HTTP MCP server deployed at `https://mcp.hanxiao.io/mcp` |
 | `assets/` | Minimalist `social-banner.png`, `social-banner.svg`, and `pareto-frontier.svg` |
 | `notes.md` | Billing SKUs, G4 driver configuration, model inventory, and measurement protocol |

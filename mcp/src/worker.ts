@@ -1,0 +1,888 @@
+/**
+ * Remote Streamable HTTP MCP server at https://mcp.hanxiao.io
+ *
+ * Exposes live, sanitized GCP GPU Pareto frontier and self-contained deployment
+ * recipes synced directly from https://hanxiao.io/low-budget-high-performance-model/catalog.json.
+ * Zero credentials, project IDs, or private bucket names are ever returned:
+ * all user-specific parameters use explicit $ENV_VAR placeholders documented in required_env_vars.
+ */
+
+export interface Env {
+  CATALOG_URL: string;
+  SITE_URL: string;
+  REPO_URL: string;
+}
+
+const SERVER_INFO = {
+  name: "low-budget-high-performance",
+  title: "min_cost(max_perf(model)) — GCP GPU Serving Frontier",
+  version: "1.0.0",
+  websiteUrl: "https://hanxiao.io/low-budget-high-performance-model/",
+};
+
+const SERVER_INSTRUCTIONS = [
+  "Ground-truth GCP GPU serving Pareto frontier and self-contained provisioning recipes across four modalities (LLM, Image, Video, Audio/TTS).",
+  "Built for recursive self-improvement (RSI) and autonomous research fleets that need to saturate GCP GPUs with the strongest open-weight models at minimum cost and cycle time instead of defaulting to tiny models.",
+  "Workflow: (1) call list_gpus to inspect available GCP GPU tiers, prices, and capability ceilings; (2) call recommend_model with your modality, GPU or hourly budget, and requirements to obtain Pareto-optimal recipe_ids; (3) call get_recipe(recipe_id) to get self-contained shell commands or Cloud Run YAML using $ENV_VAR placeholders and a required_env_vars checklist.",
+].join(" ");
+
+const LLAMA_PORTABLE_URL =
+  "https://github.com/unslothai/llama.cpp/releases/download/b12858-mix-86f7dbf/app-b12858-mix-86f7dbf-linux-x64-cuda12-portable.tar.gz";
+const GRID_DRIVER_GCS =
+  "gs://gce-nvidia-vgpu-drivers/G4_VGPU/NVIDIA-Linux-x86_64-580.159.03-grid-gcp.run";
+
+const TOOLS = [
+  {
+    name: "list_gpus",
+    description:
+      "List all measured GCP GPU tiers (NVIDIA GPU model + GCP SKU, VRAM, host RAM, memory bandwidth, on-demand/Flex-Start/Spot hourly prices, and peak model capability/speed). Call this first to see which GPUs fit your budget or model scale.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        modality: {
+          type: "string",
+          enum: ["llm", "image", "video", "audio"],
+          description: "Filter GPU tiers and ceiling stats to one modality. Default: llm.",
+        },
+        pricing: {
+          type: "string",
+          enum: ["best", "ondemand", "spot"],
+          description: "Pricing basis (best uses DWS Flex-Start on G4 and on-demand/serverless elsewhere). Default: best.",
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "recommend_model",
+    description:
+      "Find Pareto-optimal open-weight models for a GCP GPU or hourly budget under min_cost(max_perf(model)). Ranks LLMs by Artificial Analysis Intelligence Index v5.0 (default), Images by AA-Image Elo, TTS by AA Speech Elo, and Video/Music by class and throughput. Returns recipe_ids to pass to get_recipe.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        modality: {
+          type: "string",
+          enum: ["llm", "image", "video", "audio"],
+          description: "Target model modality. Default: llm.",
+        },
+        gpu: {
+          type: "string",
+          description:
+            "Optional GPU tier filter: t4, l4, g4-quarter, g4-half, cr-half, g4-full, cr-full, a100, or substring such as 'L4', 'RTX', 'g4-24'.",
+        },
+        max_usd_hr: {
+          type: "number",
+          description: "Optional maximum hourly GPU+host budget in USD (us-central1).",
+        },
+        pricing: {
+          type: "string",
+          enum: ["best", "ondemand", "spot"],
+          description: "Pricing mode for filtering and cost ranking. Default: best.",
+        },
+        thinking: {
+          type: "string",
+          enum: ["off", "on"],
+          description: "For LLM modality: rank decode speed/cost under thinking off or on. Default: off.",
+        },
+        needs_vision: {
+          type: "boolean",
+          description: "For LLM modality: require native image input (mmproj / GPU vision).",
+        },
+        needs_edit: {
+          type: "boolean",
+          description: "For Image modality: require image editing / I2I support.",
+        },
+        needs_i2v: {
+          type: "boolean",
+          description: "For Video modality: require Image-to-Video (I2V) support.",
+        },
+        needs_clone: {
+          type: "boolean",
+          description: "For Audio modality: require voice cloning support.",
+        },
+        audio_type: {
+          type: "string",
+          enum: ["tts", "music"],
+          description: "For Audio modality: restrict to speech (tts) or music generation.",
+        },
+        serverless_only: {
+          type: "boolean",
+          description: "Restrict to Cloud Run scale-to-zero GPU services.",
+        },
+        min_ctx: {
+          type: "integer",
+          description: "For LLM modality: minimum served context window in tokens (e.g. 262144 or 1000000).",
+        },
+        engine: {
+          type: "string",
+          enum: ["llama.cpp", "SGLang"],
+          description: "For LLM modality: restrict to one serving engine.",
+        },
+        pareto_only: {
+          type: "boolean",
+          description: "Keep only non-dominated Pareto frontier configurations. Default: true.",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 50,
+          description: "Maximum configurations to return. Default: 8.",
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_recipe",
+    description:
+      "Return a complete, self-contained, secret-free GCP deployment recipe for a recipe_id (no need to clone any repo). All account-specific values use explicit $ENV_VAR placeholders ($GCP_PROJECT, $GCP_ZONE, $VM_NAME, $GCP_WEIGHTS_BUCKET, $GCP_LLAMA_IMAGE) with a structured required_env_vars checklist.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        recipe_id: {
+          type: "string",
+          description: "Exact recipe ID from recommend_model (e.g. 'g4-half-flashnext-iq1s', 'g4-full-ds41-flash', 'g4-full-img-qwen-image-2.1-turbo').",
+        },
+        billing: {
+          type: "string",
+          enum: ["FLEX_START", "STANDARD", "SPOT"],
+          description: "Override GCE VM provisioning model (defaults to FLEX_START on G4 and STANDARD elsewhere).",
+        },
+        port: {
+          type: "integer",
+          minimum: 1,
+          maximum: 65535,
+          description: "Server HTTP port for LLM recipes. Default: 8080.",
+        },
+      },
+      required: ["recipe_id"],
+      additionalProperties: false,
+    },
+  },
+];
+
+const RESOURCES = [
+  {
+    uri: "lbhp://catalog",
+    name: "GCP GPU Serving Catalog (JSON)",
+    description: "Sanitized live catalog.json covering all verified LLM, Image, Video, and Audio/TTS configs.",
+    mimeType: "application/json",
+  },
+  {
+    uri: "lbhp://frontier/llm",
+    name: "LLM Intelligence Pareto Frontier (Markdown)",
+    description: "Compact summary of the current AA Index v5.0 vs $/M output tokens frontier on GCP.",
+    mimeType: "text/markdown",
+  },
+];
+
+// Sanitize any account-specific GCP identifiers generically (zero hardcoded project/bucket literals)
+function sanitizeText(s: string): string {
+  return s
+    .replace(/[a-z0-9-]+-docker\.pkg\.dev\/[^/\s"']+\/[^/\s"']+\/[^\s"']+/g, "${GCP_LLAMA_IMAGE}")
+    .replace(/\b\d{10,14}-compute@developer\.gserviceaccount\.com\b/g, "${GCP_SERVICE_ACCOUNT}")
+    .replace(/gs:\/\/[a-z0-9._-]+-weights\b/g, "gs://${GCP_WEIGHTS_BUCKET}");
+}
+
+async function fetchCatalog(env: Env): Promise<any> {
+  const res = await fetch(env.CATALOG_URL, {
+    cf: { cacheEverything: true, cacheTtl: 300 },
+    headers: { "User-Agent": "lbhp-mcp/1.0" },
+  });
+  if (!res.ok) throw new Error(`Failed to fetch catalog.json: HTTP ${res.status}`);
+  return await res.json();
+}
+
+function getHourly(m: any, pricing: string): number {
+  if (pricing === "ondemand") return m.usd_hr_ondemand;
+  if (pricing === "spot") return m.usd_hr_spot ?? m.usd_hr_ondemand;
+  return m.best_usd_hr;
+}
+
+function getDecode(r: any, thinking: string): number {
+  if (thinking === "on") return r.decode_thinking_on_tps ?? r.decode_thinking_off_tps ?? 0;
+  return r.decode_thinking_off_tps ?? r.decode_thinking_on_tps ?? 0;
+}
+
+function getCost(modality: string, r: any, m: any, pricing: string, thinking: string): number {
+  const hr = getHourly(m, pricing);
+  if (modality === "llm") {
+    const tps = getDecode(r, thinking);
+    return tps > 0 ? +(hr / ((tps * 3600) / 1e6)).toFixed(2) : 999;
+  }
+  if (modality === "image") return +(hr / (r.imgs_per_hr / 1000)).toFixed(2);
+  if (modality === "video") return +(hr / r.vid_min_per_hr).toFixed(2);
+  return +(hr / r.rtf).toFixed(4);
+}
+
+function getQuality(modality: string, r: any): number | null {
+  if (modality === "llm") return r.aa_v5 ?? null;
+  if (modality === "image") return r.elo ?? null;
+  if (modality === "video") return r.quality_tier ?? null;
+  return r.elo ?? r.rtf ?? null;
+}
+
+function modalityList(cat: any, modality: string): any[] {
+  if (modality === "llm") return cat.recipes || [];
+  return (cat.media && cat.media[modality]) || [];
+}
+
+function handleListGpus(cat: any, args: any) {
+  const modality = args?.modality || "llm";
+  const pricing = args?.pricing || "best";
+  const items = modalityList(cat, modality);
+  const tiers = Object.entries(cat.machines)
+    .filter(([k]) => items.some((r: any) => r.machine_key === k))
+    .map(([k, m]: [string, any]) => {
+      const sub = items.filter((r: any) => r.machine_key === k);
+      const hr = getHourly(m, pricing);
+      let ceiling: Record<string, any> = {};
+      if (modality === "llm") {
+        const best = [...sub].sort((a, b) => (b.aa_v5 ?? -1) - (a.aa_v5 ?? -1))[0];
+        ceiling = {
+          peak_aa_v5: best?.aa_v5 ?? null,
+          strongest_model: best?.model,
+          peak_decode_tps: Math.max(...sub.map((r: any) => getDecode(r, "off"))),
+          max_ctx: Math.max(...sub.map((r: any) => r.ctx || 0)),
+        };
+      } else if (modality === "image") {
+        const best = [...sub].sort((a, b) => (b.elo ?? 0) - (a.elo ?? 0))[0];
+        ceiling = {
+          peak_aa_elo: best?.elo,
+          strongest_model: best?.model,
+          fastest_sec_per_img: Math.min(...sub.map((r: any) => r.sec_per_img)),
+        };
+      } else if (modality === "video") {
+        ceiling = {
+          fastest_sec_per_5s_clip: Math.min(...sub.map((r: any) => r.sec_per_clip)),
+          lowest_usd_per_min: Math.min(...sub.map((r: any) => getCost("video", r, m, pricing, "off"))),
+          models: [...new Set(sub.map((r: any) => r.model))],
+        };
+      } else {
+        ceiling = {
+          peak_speech_elo: Math.max(...sub.map((r: any) => r.elo || 0)),
+          peak_rtf: Math.max(...sub.map((r: any) => r.rtf || 0)),
+          models: [...new Set(sub.map((r: any) => r.model))],
+        };
+      }
+      return {
+        tier_id: k,
+        gpu_name: m.gpu_name,
+        gcp_sku: m.gcp_sku,
+        deploy_type: m.deploy_type,
+        vram_gb: m.vram_gb,
+        ram_gb: m.ram_gb,
+        bandwidth_gbs: m.bandwidth_gbs,
+        usd_hr_selected: hr,
+        usd_hr_ondemand: m.usd_hr_ondemand,
+        usd_hr_flex: m.usd_hr_flex,
+        usd_hr_spot: m.usd_hr_spot,
+        configs_measured: sub.length,
+        ...ceiling,
+      };
+    });
+
+  return {
+    modality,
+    pricing_basis: `${pricing} (us-central1)`,
+    tiers,
+  };
+}
+
+function handleRecommendModel(cat: any, args: any) {
+  const modality = args?.modality || "llm";
+  const pricing = args?.pricing || "best";
+  const thinking = args?.thinking || "off";
+  const paretoOnly = args?.pareto_only !== false;
+  const limit = Math.min(50, Math.max(1, args?.limit ?? 8));
+  const gpuFilter = args?.gpu ? String(args.gpu).toLowerCase() : null;
+
+  let items = modalityList(cat, modality).filter((r: any) => {
+    const m = cat.machines[r.machine_key];
+    if (!m) return false;
+    if (gpuFilter) {
+      const hay = `${r.machine_key} ${m.gpu_name} ${m.gcp_sku} ${m.gcp_short}`.toLowerCase();
+      if (!hay.includes(gpuFilter)) return false;
+    }
+    if (args?.max_usd_hr != null && getHourly(m, pricing) > args.max_usd_hr) return false;
+    if (args?.serverless_only && m.deploy_type !== "cloudrun") return false;
+    if (modality === "llm") {
+      if (args?.needs_vision && !r.vision) return false;
+      if (args?.min_ctx != null && (r.ctx || 0) < args.min_ctx) return false;
+      if (args?.engine && r.engine !== args.engine) return false;
+    } else if (modality === "image") {
+      if (args?.needs_edit && !r.edit) return false;
+    } else if (modality === "video") {
+      if (args?.needs_i2v && !r.i2v) return false;
+    } else if (modality === "audio") {
+      if (args?.audio_type && r.sub !== args.audio_type) return false;
+      if (args?.needs_clone && !r.clone) return false;
+    }
+    return true;
+  });
+
+  // Compute Pareto frontier on (min cost, max quality)
+  const withScores = items.map((r: any) => {
+    const m = cat.machines[r.machine_key];
+    return {
+      r,
+      m,
+      cost: getCost(modality, r, m, pricing, thinking),
+      quality: getQuality(modality, r),
+    };
+  });
+
+  const frontierIds = new Set<string>();
+  const rated = withScores.filter((x) => x.quality != null).sort((a, b) => a.cost - b.cost || (b.quality! - a.quality!));
+  let bestQ = -Infinity;
+  for (const x of rated) {
+    if (x.quality! > bestQ) {
+      frontierIds.add(x.r.id);
+      bestQ = x.quality!;
+    }
+  }
+
+  let selected = paretoOnly && frontierIds.size > 0
+    ? withScores.filter((x) => frontierIds.has(x.r.id))
+    : withScores;
+
+  selected.sort((a, b) => (b.quality ?? -1) - (a.quality ?? -1) || a.cost - b.cost);
+  selected = selected.slice(0, limit);
+
+  const costUnit =
+    modality === "llm" ? "usd_per_1m_out_tokens"
+    : modality === "image" ? "usd_per_1k_images_1024px"
+    : modality === "video" ? "usd_per_min_video"
+    : "usd_per_hr_audio";
+
+  const results = selected.map(({ r, m, cost }) => {
+    const base: Record<string, any> = {
+      recipe_id: r.id,
+      pareto: frontierIds.has(r.id),
+      model: r.model,
+      gpu: m.gpu_name,
+      gcp_sku: m.gcp_sku,
+      deploy_type: m.deploy_type,
+      engine: r.engine,
+      usd_hr: getHourly(m, pricing),
+      [costUnit]: cost,
+    };
+    if (modality === "llm") {
+      base.aa_v5 = r.aa_v5;
+      base.swe_verified = r.swe_v;
+      base.vision = r.vision;
+      base.quant = r.quant;
+      base.speculation = r.speculation;
+      base.ctx = r.ctx;
+      base.decode_tps_on = r.decode_thinking_on_tps;
+      base.decode_tps_off = r.decode_thinking_off_tps;
+      base.prefill_tps = r.prefill_short_tps;
+    } else if (modality === "image") {
+      base.aa_image_elo = r.elo;
+      base.edit_i2i = r.edit;
+      base.resolution = r.resolution;
+      base.steps = r.steps;
+      base.sec_per_img = r.sec_per_img;
+      base.imgs_per_hr = r.imgs_per_hr;
+      base.peak_vram_gib = r.peak_vram_gib;
+    } else if (modality === "video") {
+      base.resolution = r.resolution;
+      base.fps = r.fps;
+      base.i2v = r.i2v;
+      base.sec_per_5s_clip = r.sec_per_clip;
+      base.clips_per_hr = r.clips_per_hr;
+      base.peak_vram_gib = r.peak_vram_gib;
+    } else {
+      base.type = r.sub;
+      base.speech_elo = r.elo;
+      base.voice_clone = r.clone;
+      base.rtf = r.rtf;
+      base.usd_per_1m_chars = r.usd_per_1m_chars_best;
+      base.peak_vram_gib = r.peak_vram_gib;
+    }
+    return base;
+  });
+
+  return {
+    modality,
+    pricing,
+    pareto_only: paretoOnly,
+    matched_total: items.length,
+    returned: results.length,
+    results,
+    next_step: "Call get_recipe(recipe_id) to get self-contained provisioning and serving commands.",
+  };
+}
+
+function buildSelfContainedVmProvision(m: any, tier: string, billing: string, modelsSpec: string | null, isMedia: boolean): string {
+  const isGrid = tier === "g4-quarter" || tier === "g4-half";
+  const isG4Full = tier === "g4-full";
+  const machine =
+    tier === "t4" ? "n1-standard-4"
+    : tier === "l4" ? "g2-standard-8"
+    : tier === "g4-quarter" ? "g4-standard-12"
+    : tier === "g4-half" ? "g4-standard-24"
+    : tier === "g4-full" ? "g4-standard-48"
+    : "a2-highgpu-1g";
+
+  const accelFlag = tier === "t4" ? "  --accelerator=type=nvidia-tesla-t4,count=1 \\\n" : "";
+  const imgFlags = isGrid
+    ? "  --image-family=ubuntu-2404-lts-amd64 --image-project=ubuntu-os-cloud \\\n"
+    : "  --image-family=common-cu129-ubuntu-2404-nvidia-580 --image-project=deeplearning-platform-release \\\n  --metadata=install-nvidia-driver=True \\\n";
+  const diskType = (isGrid || isG4Full) ? "hyperdisk-balanced" : "pd-balanced";
+  const diskSize = isG4Full ? "150GB" : "250GB";
+  const nvmeFlags = isG4Full
+    ? "  --local-ssd=interface=NVME --local-ssd=interface=NVME --local-ssd=interface=NVME --local-ssd=interface=NVME \\\n"
+    : "";
+  const provFlags =
+    billing === "FLEX_START"
+      ? "  --provisioning-model=FLEX_START --max-run-duration=${MAX_RUN:-4h} --instance-termination-action=DELETE --no-restart-on-failure \\\n"
+      : billing === "SPOT"
+      ? "  --provisioning-model=SPOT --instance-termination-action=STOP --no-restart-on-failure \\\n"
+      : "  --restart-on-failure \\\n";
+
+  const driverBlock = isGrid
+    ? [
+        "apt-get update -qq && apt-get install -y -qq build-essential linux-headers-$(uname -r) python3-pip curl jq pkg-config libglvnd-dev >/dev/null",
+        `gcloud storage cp ${GRID_DRIVER_GCS} /tmp/grid.run && chmod +x /tmp/grid.run && /tmp/grid.run -s --no-questions --dkms && rm -f /tmp/grid.run`,
+        "pip3 install --break-system-packages --ignore-installed -q nvidia-cuda-runtime-cu12 nvidia-cublas-cu12 huggingface_hub",
+        `python3 -c 'import nvidia.cuda_runtime, nvidia.cublas, os; print(os.path.join(nvidia.cuda_runtime.__path__[0],"lib")+"\\n"+os.path.join(nvidia.cublas.__path__[0],"lib"))' > /etc/ld.so.conf.d/nvidia-pip-cu12.conf && ldconfig`,
+      ].join("\n")
+    : [
+        "if nvidia-smi --query-gpu=ecc.mode.current --format=csv,noheader 2>/dev/null | grep -qi Enabled; then nvidia-smi -e 0 && reboot && exit 0; fi",
+        "apt-get update -qq && apt-get install -y -qq python3-pip python3-venv curl jq mdadm ffmpeg libsndfile1 espeak-ng >/dev/null",
+        "pip3 install --break-system-packages --ignore-installed -q huggingface_hub || pip3 install -q huggingface_hub",
+      ].join("\n");
+
+  const nvmeBlock = isG4Full
+    ? [
+        "SCRATCH=(/dev/disk/by-id/google-local-nvme-ssd-*)",
+        "mdadm --create /dev/md0 --level=0 --raid-devices=${#SCRATCH[@]} \"${SCRATCH[@]}\" --force && mkfs.ext4 -F /dev/md0 && mkdir -p /mnt/nvme && mount -o discard,defaults,noatime /dev/md0 /mnt/nvme",
+        "BASE=/mnt/nvme",
+      ].join("\n")
+    : "BASE=/opt";
+
+  const runtimeBlock = isMedia
+    ? [
+        "mkdir -p $BASE/hf_cache /opt/venv && ln -sfn $BASE/hf_cache /opt/hf_cache",
+        "python3 -m venv /opt/venv",
+        "/opt/venv/bin/pip install -q torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128",
+        '/opt/venv/bin/pip install -q "git+https://github.com/huggingface/diffusers.git" transformers accelerate safetensors soundfile scipy imageio imageio-ffmpeg kokoro misaki chatterbox-tts',
+      ].join("\n")
+    : [
+        "mkdir -p $BASE/models /opt/llama && ln -sfn $BASE/models /opt/models_active",
+        `curl -sL ${LLAMA_PORTABLE_URL} -o /opt/llama.tar.gz && tar -xzf /opt/llama.tar.gz -C /opt/llama --strip-components=1 && rm -f /opt/llama.tar.gz`,
+        modelsSpec
+          ? `python3 -c 'import os; from huggingface_hub import snapshot_download; [snapshot_download(repo_id=s.split("|")[0], allow_patterns=s.split("|")[1].split(), local_dir=os.path.join(os.path.realpath("/opt/models_active"), s.split("|")[2])) for s in ${JSON.stringify(modelsSpec.replace(/^\$?'|'$/g, "").split("\\n"))} if s.strip()]'`
+          : "",
+      ].filter(Boolean).join("\n");
+
+  return `cat > startup.sh <<'EOF'
+#!/bin/bash
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+${driverBlock}
+${nvmeBlock}
+${runtimeBlock}
+touch /opt/ready
+EOF
+
+gcloud compute instances create "$VM_NAME" \\
+  --project="$GCP_PROJECT" \\
+  --zone="$GCP_ZONE" \\
+  --machine-type=${machine} \\
+${accelFlag}${provFlags}${imgFlags}  --boot-disk-size=${diskSize} --boot-disk-type=${diskType} \\
+${nvmeFlags}  --maintenance-policy=TERMINATE --scopes=cloud-platform \\
+  --metadata-from-file=startup-script=startup.sh`;
+}
+
+function buildSanitizedCloudRunYaml(r: any, m: any): string {
+  const gpu = m.tier === "cr-half" ? "0.5" : "1";
+  const cpu = m.tier === "cr-half" ? "10" : "20";
+  const mem = m.tier === "cr-half" ? "40Gi" : "80Gi";
+  const beta = gpu === "0.5" ? "\n    run.googleapis.com/launch-stage: BETA" : "";
+  return `apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    run.googleapis.com/ingress: all${beta}
+  name: \${SERVICE_NAME}
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '1'
+        autoscaling.knative.dev/minScale: '0'
+        run.googleapis.com/cpu-throttling: 'false'
+        run.googleapis.com/execution-environment: gen2
+        run.googleapis.com/gpu-zonal-redundancy-disabled: 'true'
+    spec:
+      containers:
+      - image: \${GCP_LLAMA_IMAGE}
+        ports:
+        - containerPort: 8080
+        env:
+        - name: MODEL
+          value: /weights/models/...   # Stage GGUF into gs://\${GCP_WEIGHTS_BUCKET} first
+        - name: SPEC_TYPE
+          value: '${(r.speculation || "none").split(" ")[0]}'
+        - name: KV
+          value: q4_0
+        resources:
+          limits:
+            cpu: '${cpu}'
+            memory: ${mem}
+            nvidia.com/gpu: '${gpu}'
+        volumeMounts:
+        - mountPath: /weights
+          name: weights
+      nodeSelector:
+        run.googleapis.com/accelerator: nvidia-rtx-pro-6000
+      volumes:
+      - csi:
+          driver: gcsfuse.run.googleapis.com
+          readOnly: true
+          volumeAttributes:
+            bucketName: \${GCP_WEIGHTS_BUCKET}
+        name: weights`;
+}
+
+function handleGetRecipe(cat: any, args: any, env: Env) {
+  const rid = args?.recipe_id;
+  if (!rid) throw new Error("recipe_id is required");
+
+  let modality = "llm";
+  let rec = (cat.recipes || []).find((x: any) => x.id === rid);
+  if (!rec) {
+    for (const mod of ["image", "video", "audio"]) {
+      rec = ((cat.media && cat.media[mod]) || []).find((x: any) => x.id === rid);
+      if (rec) { modality = mod; break; }
+    }
+  }
+  if (!rec) {
+    throw new Error(`Unknown recipe_id '${rid}'. Call recommend_model first to list valid recipe IDs.`);
+  }
+
+  const m = cat.machines[rec.machine_key];
+  const port = args?.port ?? 8080;
+  const billing = args?.billing || (m.usd_hr_flex ? "FLEX_START" : "STANDARD");
+
+  const requiredEnvVars: Array<{ name: string; required: boolean; example: string; description: string }> = [
+    { name: "GCP_PROJECT", required: true, example: "my-gcp-project", description: "Your Google Cloud project ID" },
+  ];
+
+  let provisionCmd = "";
+  let serveCmd = sanitizeText(rec.serve_cmd || "").replace("--port 8080", `--port ${port}`);
+  let cloudrunYaml: string | undefined;
+  const driverNotes: string[] = [];
+
+  if (rec.engine === "SGLang") {
+    requiredEnvVars.push(
+      { name: "GCP_REGION", required: true, example: "us-central1", description: "Cloud Run region with RTX PRO 6000 quota" },
+      { name: "GCP_WEIGHTS_BUCKET", required: true, example: "my-weights-bucket", description: "GCS bucket for quantized NVFP4/FP8 weights" }
+    );
+    provisionCmd = sanitizeText(rec.launch_cmd);
+    driverNotes.push("Uses SGLang v0.5.22 with ModelOpt NVFP4/FP8 quantization (8 concurrent slots). Set your own GCP project and bucket in the cloned repo configs before running.");
+  } else if (m.deploy_type === "cloudrun") {
+    requiredEnvVars.push(
+      { name: "GCP_REGION", required: true, example: "us-central1", description: "Cloud Run region (us-central1 or europe-west4 for fractional RTX PRO 6000)" },
+      { name: "SERVICE_NAME", required: true, example: rec.id, description: "Cloud Run service name" },
+      { name: "GCP_WEIGHTS_BUCKET", required: true, example: "my-lbhp-weights", description: "GCS bucket holding the downloaded GGUF files" },
+      { name: "GCP_LLAMA_IMAGE", required: true, example: "us-central1-docker.pkg.dev/$GCP_PROJECT/lbhp/llama-b12858", description: "Artifact Registry image built from cloudrun/Dockerfile" }
+    );
+    cloudrunYaml = buildSanitizedCloudRunYaml(rec, m);
+    provisionCmd = `# Render env vars into service.yaml and deploy via gcloud beta (required for fractional GPU)\nenvsubst < service.yaml > /tmp/service.rendered.yaml\ngcloud beta run services replace /tmp/service.rendered.yaml --project="$GCP_PROJECT" --region="$GCP_REGION"`;
+    driverNotes.push("Cloud Run fractional RTX PRO 6000 (0.5 GPU) requires launch-stage: BETA and gcloud beta run services replace.");
+  } else {
+    const defZone =
+      rec.machine_key === "l4" ? "asia-southeast1-a"
+      : rec.machine_key === "t4" ? "us-central1-a"
+      : rec.machine_key === "a100" ? "us-central1-f"
+      : "us-central1-b";
+    requiredEnvVars.push(
+      { name: "GCP_ZONE", required: true, example: defZone, description: "Compute Engine zone with capacity for this GPU tier" },
+      { name: "VM_NAME", required: true, example: `rsi-${rec.machine_key}-01`, description: "Name for the new GCE VM instance" }
+    );
+    if (billing === "FLEX_START") {
+      requiredEnvVars.push({ name: "MAX_RUN", required: false, example: "4h", description: "DWS Flex-Start defined duration (up to 7d)" });
+    }
+    const modelsMatch = (rec.launch_cmd || "").match(/MODELS=(\$?'[^']+')/);
+    const modelsSpec = modelsMatch ? modelsMatch[1] : null;
+    provisionCmd = buildSelfContainedVmProvision(m, rec.machine_key, billing, modelsSpec, modality !== "llm");
+    if (rec.machine_key === "g4-quarter" || rec.machine_key === "g4-half") {
+      driverNotes.push("Fractional G4 (g4-standard-12/24) exposes an SR-IOV vGPU (10de:2bb5) and rejects standard DLVM drivers. The startup script boots clean ubuntu-2404-lts-amd64, installs NVIDIA GRID 580.159.03 from gs://gce-nvidia-vgpu-drivers/G4_VGPU/, and registers pip CUDA 12 runtime libs via ldconfig.");
+    } else if (rec.machine_key === "g4-full") {
+      driverNotes.push("g4-standard-48 requires hyperdisk-balanced boot disk and either 0 or 4 local NVMe SSDs (4 x 375 GiB = 1.5 TB RAID0 at $0/h).");
+    } else {
+      driverNotes.push("Disables GPU ECC on first boot for ~10% extra memory bandwidth.");
+    }
+  }
+
+  return {
+    recipe_id: rec.id,
+    modality,
+    model: rec.model,
+    gpu_name: m.gpu_name,
+    gcp_sku: m.gcp_sku,
+    vram_gb: m.vram_gb,
+    ram_gb: m.ram_gb,
+    engine: rec.engine,
+    billing_mode: m.deploy_type === "cloudrun" ? "serverless" : billing,
+    usd_hr_best: m.best_usd_hr,
+    usd_hr_ondemand: m.usd_hr_ondemand,
+    usd_hr_flex: m.usd_hr_flex,
+    usd_hr_spot: m.usd_hr_spot,
+    expected_metrics: modality === "llm"
+      ? { aa_v5: rec.aa_v5, swe_verified: rec.swe_v, vision: rec.vision, ctx: rec.ctx, prefill_tps: rec.prefill_short_tps, decode_tps_on: rec.decode_thinking_on_tps, decode_tps_off: rec.decode_thinking_off_tps, usd_per_1m_out: rec.usd_per_m_out_best }
+      : modality === "image"
+      ? { aa_image_elo: rec.elo, edit: rec.edit, resolution: rec.resolution, steps: rec.steps, sec_per_img: rec.sec_per_img, imgs_per_hr: rec.imgs_per_hr, peak_vram_gib: rec.peak_vram_gib, usd_per_1k_imgs: rec.usd_per_1k_best }
+      : modality === "video"
+      ? { resolution: rec.resolution, fps: rec.fps, i2v: rec.i2v, sec_per_5s_clip: rec.sec_per_clip, clips_per_hr: rec.clips_per_hr, peak_vram_gib: rec.peak_vram_gib, usd_per_min_video: rec.usd_per_min_best }
+      : { type: rec.sub, speech_elo: rec.elo, voice_clone: rec.clone, rtf: rec.rtf, peak_vram_gib: rec.peak_vram_gib, usd_per_hr_audio: rec.usd_per_hr_audio_best, usd_per_1m_chars: rec.usd_per_1m_chars_best },
+    required_env_vars: requiredEnvVars,
+    provision_cmd: provisionCmd,
+    serve_cmd: serveCmd,
+    ...(cloudrunYaml ? { cloudrun_yaml: cloudrunYaml } : {}),
+    driver_notes: driverNotes,
+    interactive_url: `${env.SITE_URL}#${modality}`,
+  };
+}
+
+async function handleRpcMessage(msg: any, env: Env): Promise<any | null> {
+  const { id, method, params } = msg || {};
+  // Notifications have no id and expect no response body
+  if (method === "notifications/initialized" || method === "notifications/cancelled") {
+    return null;
+  }
+  try {
+    if (method === "initialize") {
+      const clientVer = params?.protocolVersion || "2025-03-26";
+      return {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          protocolVersion: clientVer,
+          capabilities: {
+            tools: { listChanged: false },
+            resources: { subscribe: false, listChanged: false },
+          },
+          serverInfo: SERVER_INFO,
+          instructions: SERVER_INSTRUCTIONS,
+        },
+      };
+    }
+    if (method === "ping") {
+      return { jsonrpc: "2.0", id, result: {} };
+    }
+    if (method === "tools/list") {
+      return { jsonrpc: "2.0", id, result: { tools: TOOLS } };
+    }
+    if (method === "tools/call") {
+      const cat = await fetchCatalog(env);
+      const name = params?.name;
+      const args = params?.arguments || {};
+      let data: any;
+      if (name === "list_gpus") data = handleListGpus(cat, args);
+      else if (name === "recommend_model") data = handleRecommendModel(cat, args);
+      else if (name === "get_recipe") data = handleGetRecipe(cat, args, env);
+      else throw new Error(`Unknown tool: ${name}`);
+      return {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+          structuredContent: data,
+          isError: false,
+        },
+      };
+    }
+    if (method === "resources/list") {
+      return { jsonrpc: "2.0", id, result: { resources: RESOURCES } };
+    }
+    if (method === "resources/read") {
+      const uri = params?.uri;
+      const cat = await fetchCatalog(env);
+      if (uri === "lbhp://catalog") {
+        const clean = sanitizeText(JSON.stringify(cat));
+        return {
+          jsonrpc: "2.0",
+          id,
+          result: { contents: [{ uri, mimeType: "application/json", text: clean }] },
+        };
+      }
+      if (uri === "lbhp://frontier/llm") {
+        const front = handleRecommendModel(cat, { modality: "llm", pareto_only: true, limit: 15 });
+        const lines = [
+          "# GCP LLM Intelligence Pareto Frontier (AA Index v5.0)",
+          "",
+          "| Recipe ID | Model | AA v5 | Vision | GPU (GCP SKU) | Decode tok/s | Context | $/M out |",
+          "| --- | --- | ---: | :---: | --- | ---: | ---: | ---: |",
+          ...front.results.map((r: any) => `| \`${r.recipe_id}\` | ${r.model} | ${r.aa_v5} | ${r.vision ? "Yes" : "No"} | ${r.gpu} (${r.gcp_sku}) | ${r.decode_tps_off} | ${r.ctx} | $${r.usd_per_1m_out_tokens} |`),
+        ];
+        return {
+          jsonrpc: "2.0",
+          id,
+          result: { contents: [{ uri, mimeType: "text/markdown", text: lines.join("\n") }] },
+        };
+      }
+      throw new Error(`Unknown resource URI: ${uri}`);
+    }
+    return {
+      jsonrpc: "2.0",
+      id,
+      error: { code: -32601, message: `Method not found: ${method}` },
+    };
+  } catch (err: any) {
+    return {
+      jsonrpc: "2.0",
+      id,
+      result: {
+        content: [{ type: "text", text: `Error: ${err?.message || String(err)}` }],
+        isError: true,
+      },
+    };
+  }
+}
+
+function landingHtml(counts: { llm: number; image: number; video: number; audio: number }): string {
+  const total = counts.llm + counts.image + counts.video + counts.audio;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mcp.hanxiao.io · min_cost(max_perf(model))</title>
+<style>
+:root{--bg:#fff;--ink:#141517;--soft:rgba(20,21,23,.62);--line:rgba(20,21,23,.14);--acc:#c83e2b;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--serif:Georgia,serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0d0f;--ink:#ecebe6;--soft:rgba(236,235,230,.62);--line:rgba(236,235,230,.16);--acc:#e25b47}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:12.5px;line-height:1.55;max-width:780px;margin:0 auto;padding:36px 20px 64px}
+h1{font-family:var(--serif);font-size:26px;font-weight:400;margin-bottom:8px}
+h1 em{color:var(--acc);font-style:italic}
+.p{color:var(--soft);margin-bottom:22px}
+h2{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:24px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+pre{border:1px solid var(--ink);padding:12px;overflow-x:auto;font-size:11.5px;line-height:1.5;margin:8px 0 16px}
+table{width:100%;border-collapse:collapse;margin:8px 0}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft)}
+a{color:inherit;border-bottom:1px solid var(--line);text-decoration:none}
+a:hover{border-color:var(--ink)}
+</style>
+</head>
+<body>
+<h1>min<sub><em>cost</em></sub> ( max<sub>perf</sub> ( <i>model</i> ) ) · MCP</h1>
+<p class="p">Remote Streamable HTTP MCP server for autonomous research and RSI agents. Live-synced to ${total} verified GCP GPU serving recipes (${counts.llm} LLM, ${counts.image} Image, ${counts.video} Video, ${counts.audio} Audio/TTS). Zero secrets: all commands use explicit <code>$ENV_VAR</code> placeholders.</p>
+
+<h2>Endpoint</h2>
+<pre>https://mcp.hanxiao.io/mcp</pre>
+
+<h2>Connect</h2>
+<pre># Claude Code
+claude mcp add --transport http lbhp https://mcp.hanxiao.io/mcp
+
+# Generic MCP JSON (Cursor / Codex / Pi / Desktop)
+{
+  "mcpServers": {
+    "lbhp": {
+      "type": "http",
+      "url": "https://mcp.hanxiao.io/mcp"
+    }
+  }
+}</pre>
+
+<h2>Tools</h2>
+<table>
+  <tr><th>Tool</th><th>Purpose</th></tr>
+  <tr><td><code>list_gpus</code></td><td>Survey all 8 GCP GPU tiers (NVIDIA GPU + GCP SKU, VRAM/RAM, OD/Flex/Spot $/h, peak capability).</td></tr>
+  <tr><td><code>recommend_model</code></td><td>Solve min_cost(max_perf(model)) for a modality, GPU, budget, vision/edit/I2V/clone, or context constraint.</td></tr>
+  <tr><td><code>get_recipe</code></td><td>Return self-contained gcloud + server/Python commands or Cloud Run YAML with <code>required_env_vars</code>.</td></tr>
+</table>
+
+<h2>Links</h2>
+<p class="p"><a href="https://hanxiao.io/low-budget-high-performance-model/">Interactive Pareto Explorer</a> · <a href="https://hanxiao.io/low-budget-high-performance-model/catalog.json">catalog.json</a> · <a href="/health">/health</a></p>
+</body>
+</html>`;
+}
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version",
+};
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS });
+    }
+
+    if (url.pathname === "/health") {
+      try {
+        const cat = await fetchCatalog(env);
+        const counts = {
+          llm: (cat.recipes || []).length,
+          image: (cat.media?.image || []).length,
+          video: (cat.media?.video || []).length,
+          audio: (cat.media?.audio || []).length,
+        };
+        return new Response(JSON.stringify({
+          status: "ok",
+          server: SERVER_INFO,
+          endpoint: "https://mcp.hanxiao.io/mcp",
+          catalog_version: cat.schema_version,
+          counts,
+          total_recipes: counts.llm + counts.image + counts.video + counts.audio,
+        }, null, 2), { headers: { ...CORS, "Content-Type": "application/json" } });
+      } catch (e: any) {
+        return new Response(JSON.stringify({ status: "error", error: String(e) }), {
+          status: 502, headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
+    }
+
+    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/mcp")) {
+      const accept = request.headers.get("Accept") || "";
+      if (accept.includes("application/json") && !accept.includes("text/html")) {
+        return new Response(JSON.stringify({ server: SERVER_INFO, instructions: SERVER_INSTRUCTIONS, endpoint: "https://mcp.hanxiao.io/mcp", tools: TOOLS.map((t) => t.name) }, null, 2), {
+          headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
+      let counts = { llm: 51, image: 10, video: 5, audio: 14 };
+      try {
+        const cat = await fetchCatalog(env);
+        counts = {
+          llm: (cat.recipes || []).length,
+          image: (cat.media?.image || []).length,
+          video: (cat.media?.video || []).length,
+          audio: (cat.media?.audio || []).length,
+        };
+      } catch {}
+      return new Response(landingHtml(counts), { headers: { ...CORS, "Content-Type": "text/html; charset=utf-8" } });
+    }
+
+    if (request.method === "POST" && (url.pathname === "/mcp" || url.pathname === "/")) {
+      let body: any;
+      try {
+        body = await request.json();
+      } catch {
+        return new Response(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }), {
+          status: 400, headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
+      if (Array.isArray(body)) {
+        const res = (await Promise.all(body.map((m) => handleRpcMessage(m, env)))).filter((x) => x !== null);
+        if (!res.length) return new Response(null, { status: 202, headers: CORS });
+        return new Response(JSON.stringify(res), { headers: { ...CORS, "Content-Type": "application/json" } });
+      }
+      const out = await handleRpcMessage(body, env);
+      if (out === null) return new Response(null, { status: 202, headers: CORS });
+      return new Response(JSON.stringify(out), { headers: { ...CORS, "Content-Type": "application/json" } });
+    }
+
+    if (request.method === "DELETE" && (url.pathname === "/mcp" || url.pathname === "/")) {
+      return new Response(null, { status: 204, headers: CORS });
+    }
+
+    return new Response("Not Found", { status: 404, headers: CORS });
+  },
+};
