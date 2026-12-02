@@ -1,0 +1,42 @@
+{
+  "tag": "l4-qwen38-ctx200k",
+  "started": "2026-12-01T21:31:50Z",
+  "model": "/opt/models/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf",
+  "model_gib": 16.45,
+  "draft": "/opt/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf",
+  "spec_type": "draft-mtp",
+  "spec_n_max": "4",
+  "ctx_arg": "204800",
+  "fit_target": null,
+  "ub": "256",
+  "batch": "2048",
+  "kv": "q4_0",
+  "ngl": "99",
+  "extra": "",
+  "gpus": [
+    "NVIDIA L4, 24570 MiB, 580.178.04, 6251 MHz"
+  ],
+  "vram_idle": [
+    {
+      "used_mib": 0,
+      "total_mib": 24570
+    }
+  ],
+  "notes": "",
+  "server_args": "-m /opt/models/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf -ngl 99 -ub 256 -b 2048 --parallel 1 --jinja -c 204800 --mmproj /opt/models/qwen38-27b/mmproj-F16.gguf -md /opt/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf --spec-type draft-mtp --spec-draft-n-max 4 -fa on --cache-type-k q4_0 --cache-type-v q4_0",
+  "status": "loaded",
+  "load_seconds": 62.1,
+  "vram_loaded": [
+    {
+      "used_mib": 23734,
+      "total_mib": 24570
+    }
+  ],
+  "log": {
+    "log_errors": [
+      "0.02.145.575 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort"
+    ]
+  },
+  "served_ctx": 204800,
+  "finished": "2026-12-01T21:32:52Z"
+}

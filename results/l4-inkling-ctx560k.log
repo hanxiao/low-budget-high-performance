@@ -1,0 +1,16 @@
+0.00.250.492 I srv  llama_server: initializing ...
+0.00.250.530 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.250.967 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.253.461 I srv    load_model: loading model '/opt/models/inkling/Inkling-2-Mini-UD-Q4_K_XL.gguf'
+0.02.480.724 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.08.052.485 I cmn          init: llama threadpool init, n_threads = 4
+0.08.052.627 I common_speculative_init_result: loading draft model '/opt/models/inkling/dspark-Inkling-2-Mini-Q8_0.gguf'
+0.08.652.505 I common_speculative_size_block_ubatch: draft n_ubatch = 64 (block 8, 1 sequences), set --spec-draft-n-ubatch to override
+0.08.652.520 I common_speculative_size_block_threads: draft n_threads = 1 (every draft layer is offloaded), set --spec-draft-threads to override
+0.08.659.950 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 2240.00 MiB on device 0: cudaMalloc failed: out of memory
+0.08.659.965 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 2348810240
+0.08.664.509 E llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache
+0.08.664.522 E common_speculative_init_result: failed to create MTP context
+0.08.664.535 E srv    load_model: failed to create MTP context
+0.08.664.574 I srv    operator(): operator(): cleaning up before exit...
+0.08.665.160 E srv  server_run_i: exiting due to model loading error

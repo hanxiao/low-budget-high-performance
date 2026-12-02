@@ -1,0 +1,38 @@
+{
+  "tag": "l4-inkling-ctx500k",
+  "started": "2026-12-01T21:36:54Z",
+  "model": "/opt/models/inkling/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+  "model_gib": 16.42,
+  "draft": "/opt/models/inkling/dspark-Inkling-2-Mini-Q8_0.gguf",
+  "spec_type": "draft-dspark",
+  "spec_n_max": "3",
+  "ctx_arg": "512000",
+  "fit_target": null,
+  "ub": "256",
+  "batch": "2048",
+  "kv": "q4_0",
+  "ngl": "99",
+  "extra": "",
+  "gpus": [
+    "NVIDIA L4, 24570 MiB, 580.178.04, 6251 MHz"
+  ],
+  "vram_idle": [
+    {
+      "used_mib": 0,
+      "total_mib": 24570
+    }
+  ],
+  "notes": "",
+  "server_args": "-m /opt/models/inkling/Inkling-2-Mini-UD-Q4_K_XL.gguf -ngl 99 -ub 256 -b 2048 --parallel 1 --jinja -c 512000 --mmproj /opt/models/inkling/mmproj-F16.gguf -md /opt/models/inkling/dspark-Inkling-2-Mini-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 3 -fa on --cache-type-k q4_0 --cache-type-v q4_0",
+  "status": "load_failed",
+  "load_seconds": 10.0,
+  "log": {
+    "n_ubatch": 64,
+    "log_errors": [
+      "0.02.463.472 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+      "/home/runner/work/llama.cpp/llama.cpp/src/ggml/src/ggml-backend.cpp:329: GGML_ASSERT(buffer) failed",
+      "0.08.701.356 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 609.71 MiB on device 0: cudaMalloc failed: out of memory",
+      "0.08.701.372 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 639324160"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "tag": "a100-qwen38-q6kxl-mtp4-kvq8-ub512",
+    "model": "/opt/models/qwen38-27b/Qwen3.8-27B-UD-Q6_K_XL.gguf",
+    "mmproj": "/opt/models/qwen38-27b/mmproj-F16.gguf",
+    "draft": "/opt/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf",
+    "spec_type": "draft-mtp",
+    "spec_n_max": 4,
+    "kv": "q8_0",
+    "ctx": "auto",
+    "fit_target": 1024,
+    "ub": 512,
+    "batch": 4096
+  },
+  {
+    "tag": "a100-qwen38-q6kxl-mtp4-kvq8-ub1024",
+    "model": "/opt/models/qwen38-27b/Qwen3.8-27B-UD-Q6_K_XL.gguf",
+    "mmproj": "/opt/models/qwen38-27b/mmproj-F16.gguf",
+    "draft": "/opt/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf",
+    "spec_type": "draft-mtp",
+    "spec_n_max": 4,
+    "kv": "q8_0",
+    "ctx": "auto",
+    "fit_target": 1024,
+    "ub": 1024,
+    "batch": 8192
+  },
+  {
+    "tag": "a100-inkling-q8kxl-dspark3-kvq4-ub512",
+    "model": "/opt/models/inkling/Inkling-2-Mini-UD-Q8_K_XL.gguf",
+    "mmproj": "/opt/models/inkling/mmproj-F16.gguf",
+    "draft": "/opt/models/inkling/dspark-Inkling-2-Mini-Q8_0.gguf",
+    "spec_type": "draft-dspark",
+    "spec_n_max": 3,
+    "kv": "q4_0",
+    "ctx": "auto",
+    "fit_target": 1024,
+    "ub": 512,
+    "batch": 4096
+  }
+]

@@ -1,0 +1,68 @@
+[
+  {
+    "tag": "l4-inkling-q4kxl-dspark2",
+    "model": "/opt/models/inkling/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "mmproj": "/opt/models/inkling/mmproj-F16.gguf",
+    "draft": "/opt/models/inkling/dspark-Inkling-2-Mini-Q8_0.gguf",
+    "spec_type": "draft-dspark",
+    "spec_n_max": 2,
+    "ctx": "auto",
+    "fit_target": 768,
+    "ub": 256,
+    "batch": 2048
+  },
+  {
+    "tag": "l4-inkling-q4kxl-dspark3",
+    "model": "/opt/models/inkling/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "mmproj": "/opt/models/inkling/mmproj-F16.gguf",
+    "draft": "/opt/models/inkling/dspark-Inkling-2-Mini-Q8_0.gguf",
+    "spec_type": "draft-dspark",
+    "spec_n_max": 3,
+    "ctx": "auto",
+    "fit_target": 768,
+    "ub": 256,
+    "batch": 2048
+  },
+  {
+    "tag": "l4-inkling-q4kxl-nospec",
+    "model": "/opt/models/inkling/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "mmproj": "/opt/models/inkling/mmproj-F16.gguf",
+    "ctx": "auto",
+    "fit_target": 768,
+    "ub": 256,
+    "batch": 2048
+  },
+  {
+    "tag": "l4-qwen38-27b-q4kxl-mtp2",
+    "model": "/opt/models/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf",
+    "mmproj": "/opt/models/qwen38-27b/mmproj-F16.gguf",
+    "draft": "/opt/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf",
+    "spec_type": "draft-mtp",
+    "spec_n_max": 2,
+    "ctx": "auto",
+    "fit_target": 768,
+    "ub": 256,
+    "batch": 2048
+  },
+  {
+    "tag": "l4-qwen38-27b-q4kxl-mtp3",
+    "model": "/opt/models/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf",
+    "mmproj": "/opt/models/qwen38-27b/mmproj-F16.gguf",
+    "draft": "/opt/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf",
+    "spec_type": "draft-mtp",
+    "spec_n_max": 3,
+    "ctx": "auto",
+    "fit_target": 768,
+    "ub": 256,
+    "batch": 2048
+  },
+  {
+    "tag": "l4-qwen38-27b-q4kxl-nospec",
+    "model": "/opt/models/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf",
+    "mmproj": "/opt/models/qwen38-27b/mmproj-F16.gguf",
+    "ctx": "auto",
+    "fit_target": 768,
+    "ub": 256,
+    "batch": 2048
+  }
+]

@@ -1,0 +1,7 @@
+[
+ {"tag":"l4-qwen38-ctx200k","model":"/opt/models/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf","mmproj":"/opt/models/qwen38-27b/mmproj-F16.gguf","draft":"/opt/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf","spec_type":"draft-mtp","spec_n_max":4,"kv":"q4_0","ctx":204800,"load_only":true},
+ {"tag":"l4-qwen38-ctx215k","model":"/opt/models/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf","mmproj":"/opt/models/qwen38-27b/mmproj-F16.gguf","draft":"/opt/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf","spec_type":"draft-mtp","spec_n_max":4,"kv":"q4_0","ctx":215040,"load_only":true},
+ {"tag":"l4-qwen38-ctx230k","model":"/opt/models/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf","mmproj":"/opt/models/qwen38-27b/mmproj-F16.gguf","draft":"/opt/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf","spec_type":"draft-mtp","spec_n_max":4,"kv":"q4_0","ctx":235520,"load_only":true},
+ {"tag":"l4-inkling-ctx420k","model":"/opt/models/inkling/Inkling-2-Mini-UD-Q4_K_XL.gguf","mmproj":"/opt/models/inkling/mmproj-F16.gguf","draft":"/opt/models/inkling/dspark-Inkling-2-Mini-Q8_0.gguf","spec_type":"draft-dspark","spec_n_max":3,"kv":"q4_0","ctx":430080,"load_only":true},
+ {"tag":"l4-inkling-ctx450k","model":"/opt/models/inkling/Inkling-2-Mini-UD-Q4_K_XL.gguf","mmproj":"/opt/models/inkling/mmproj-F16.gguf","draft":"/opt/models/inkling/dspark-Inkling-2-Mini-Q8_0.gguf","spec_type":"draft-dspark","spec_n_max":3,"kv":"q4_0","ctx":460800,"load_only":true}
+]

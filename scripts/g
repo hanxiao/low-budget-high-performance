@@ -1,0 +1,10 @@
+#!/bin/bash
+# gcloud wrapper: keeps a fresh ADC access token in .tok (they expire hourly)
+# and runs the real gcloud with it. ADC itself refreshes indefinitely.
+# The token file is written atomically so concurrent runs cannot read a half
+# written token.
+cd "$(dirname "$0")/.." || exit 1
+if [ ! -s .tok ] || [ $(( $(date +%s) - $(stat -f %m .tok) )) -gt 1800 ]; then
+  gcloud auth application-default print-access-token > ".tok.$$" 2>/dev/null && mv ".tok.$$" .tok || exit 1
+fi
+exec gcloud --access-token-file=.tok "$@"

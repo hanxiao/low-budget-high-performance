@@ -1,0 +1,119 @@
+{
+  "tag": "cr-rtx6k-half-inkling-q4kxl-dspark3-kvq4",
+  "started": "2026-12-02T01:49:47Z",
+  "model": "/weights/models/inkling/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+  "model_gib": null,
+  "draft": null,
+  "spec_type": "draft-dspark",
+  "spec_n_max": "3",
+  "ctx_arg": "auto",
+  "fit_target": "768",
+  "ub": "256",
+  "batch": "2048",
+  "kv": "q4_0",
+  "ngl": "99",
+  "extra": "",
+  "gpus": [],
+  "vram_idle": null,
+  "notes": "",
+  "server_args": "-m /weights/models/inkling/Inkling-2-Mini-UD-Q4_K_XL.gguf -ngl 99 -ub 256 -b 2048 --parallel 1 --jinja --fit-target 768 --spec-type draft-dspark --spec-draft-n-max 3 -fa on --cache-type-k q4_0 --cache-type-v q4_0",
+  "status": "loaded",
+  "load_seconds": 0.1,
+  "vram_loaded": null,
+  "log": {},
+  "served_ctx": 1048576,
+  "prefill": [
+    {
+      "target": 6000,
+      "prompt_n": 9751,
+      "prefill_tps": 2631.6,
+      "spread": 0.0,
+      "runs": 1
+    },
+    {
+      "target": 32000,
+      "prompt_n": 52001,
+      "prefill_tps": 2536.0,
+      "spread": 0.0,
+      "runs": 1
+    }
+  ],
+  "thinking_on": {
+    "thinking": true,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    },
+    "prompts": {
+      "prose": {
+        "decode_tps": 123.3,
+        "spread": 0.1,
+        "predicted_n": 512,
+        "draft_n": 641,
+        "accept": 0.463,
+        "prefill_tps": 787.5,
+        "runs": 2
+      },
+      "code": {
+        "decode_tps": 135.1,
+        "spread": 0.1,
+        "predicted_n": 512,
+        "draft_n": 591,
+        "accept": 0.531,
+        "prefill_tps": 663.9,
+        "runs": 2
+      },
+      "math": {
+        "decode_tps": 143.5,
+        "spread": 0.3,
+        "predicted_n": 512,
+        "draft_n": 556,
+        "accept": 0.585,
+        "prefill_tps": 794.1,
+        "runs": 2
+      }
+    },
+    "decode_tps_median": 135.1,
+    "decode_tps_min": 123.3,
+    "decode_tps_max": 143.5
+  },
+  "thinking_off": {
+    "thinking": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "prompts": {
+      "prose": {
+        "decode_tps": 123.1,
+        "spread": 0.1,
+        "predicted_n": 512,
+        "draft_n": 641,
+        "accept": 0.463,
+        "prefill_tps": 814.6,
+        "runs": 2
+      },
+      "code": {
+        "decode_tps": 135.0,
+        "spread": 0.0,
+        "predicted_n": 512,
+        "draft_n": 591,
+        "accept": 0.531,
+        "prefill_tps": 654.3,
+        "runs": 2
+      },
+      "math": {
+        "decode_tps": 143.7,
+        "spread": 0.3,
+        "predicted_n": 512,
+        "draft_n": 556,
+        "accept": 0.585,
+        "prefill_tps": 780.0,
+        "runs": 2
+      }
+    },
+    "decode_tps_median": 135.0,
+    "decode_tps_min": 123.1,
+    "decode_tps_max": 143.7
+  },
+  "vram_end": null,
+  "finished": "2026-12-02T01:51:03Z"
+}

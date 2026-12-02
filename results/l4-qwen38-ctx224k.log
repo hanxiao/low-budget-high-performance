@@ -1,0 +1,29 @@
+0.00.330.395 I srv  llama_server: initializing ...
+0.00.330.436 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.330.922 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.333.614 I srv    load_model: loading model '/opt/models/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf'
+0.02.206.051 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.08.336.923 I cmn          init: llama threadpool init, n_threads = 4
+0.08.337.110 I common_speculative_init_result: loading draft model '/opt/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf'
+0.09.091.039 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks
+0.09.091.049 W load_hparams: if you encounter problems with accuracy, try adding --image-min-tokens 1024
+0.09.091.050 W load_hparams: more info: https://github.com/ggml-org/llama.cpp/issues/16842
+
+/home/runner/work/llama.cpp/llama.cpp/src/ggml/src/ggml-backend.cpp:329: GGML_ASSERT(buffer) failed
+0.09.093.983 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 884.62 MiB on device 0: cudaMalloc failed: out of memory
+0.09.093.994 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 927588992
+/opt/llama/libggml-base.so.1(+0x1853b)[0x79caef53353b]
+/opt/llama/libggml-base.so.1(+0x189bf)[0x79caef5339bf]
+/opt/llama/libggml-base.so.1(ggml_abort+0x152)[0x79caef533b92]
+/opt/llama/libggml-base.so.1(+0x3554b)[0x79caef55054b]
+/opt/llama/libmtmd.so.1(_ZN17mtmd_model_loader12load_tensorsER10mtmd_modelP24ggml_backend_buffer_typeb+0x2637)[0x79caee5f5047]
+/opt/llama/libmtmd.so.1(+0x1bd97c)[0x79caee5bd97c]
+/opt/llama/libmtmd.so.1(_Z15mtmd_model_loadPKcRK17mtmd_model_paramsP24ggml_backend_buffer_type+0x1d9)[0x79caee5bdc99]
+/opt/llama/libmtmd.so.1(_ZN12mtmd_contextC2EPKcPK11llama_modelRK19mtmd_context_paramsb+0x3b3)[0x79caee4ff373]
+/opt/llama/libmtmd.so.1(mtmd_init_from_file+0x32)[0x79caee4e3852]
+/opt/llama/libllama-server-impl.so(_ZN19server_context_impl10load_modelER13common_params+0xacf)[0x79caef80c6df]
+/opt/llama/libllama-server-impl.so(+0x1092d1)[0x79caef7092d1]
+/opt/llama/libllama-server-impl.so(_Z12llama_serveriPPc+0x149)[0x79caef70a4a9]
+/lib/x86_64-linux-gnu/libc.so.6(+0x29d90)[0x79caeee29d90]
+/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x80)[0x79caeee29e40]
+/opt/llama/llama-server(+0x22f5)[0x5b387f9922f5]
