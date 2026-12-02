@@ -10,7 +10,7 @@ Interactive Pareto explorer and provisioning workbench: **[hanxiao.io/low-budget
 
 Autonomous research and recursive self-improvement (RSI) loops routinely provision fleets of GPUs under tight cost and cycle-time budgets. Left without grounded hardware limits, LLM agents fail in two predictable ways: they remain unaware of the current open-weight frontier, and they act conservatively on strong GPUs by launching tiny 0.6B to 4B models that leave most of the VRAM and bandwidth idle. We build this benchmark and [`catalog.json`](catalog.json) as a direct reference for agents and operators: given a Google Cloud GPU, it identifies the strongest open model that saturates the card across four modalities and supplies the exact deployment recipe.
 
-We evaluate 91 serving configurations across eight Google Cloud GPU tiers and four modalities: language models (53 configurations across 20 models from 4B to 763B), image generation (15 configurations), video generation (7 configurations), and speech and music generation (16 configurations). For language models we rank first by intelligence using the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Raw measurements live in `results/`. NVIDIA announced Nemotron 4 at GTC Washington on 2026-12-01 with Nemotron 4 Super scheduled for early 2027; we benchmark all four shipped NVIDIA Nemotron 3.5 open-weight models (`Super-VL-120B`, `Bolt-74B`, `Lightning-30B-A3B`, and `Bolt-E4B`).
+We evaluate 114 serving configurations across eight Google Cloud GPU tiers and four modalities: language models (71 configurations across 25 models from 4B to 763B), image generation (15 configurations), video generation (9 configurations), and speech and music generation (19 configurations). For language models we rank first by intelligence using the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Raw measurements live in `results/`. NVIDIA announced Nemotron 4 at GTC Washington on 2026-12-01 with Nemotron 4 Super scheduled for early 2027; we benchmark all four shipped NVIDIA Nemotron 3.5 open-weight models (`Super-VL-120B`, `Bolt-74B`, `Lightning-30B-A3B`, and `Bolt-E4B`).
 
 ## Hardware tiers
 
@@ -29,7 +29,7 @@ Table 1 pairs every NVIDIA GPU model with its Google Cloud machine type or serve
 
 ## Pareto frontier
 
-Figure 1 plots Artificial Analysis Intelligence Index v5.0 against output token cost across all rated configurations, with marker area encoding decode throughput. Four configurations define the intelligence-to-cost frontier: Gemma-4-26B-A4B QAT on RTX PRO 6000 x1/4 at $0.94/M (AA 4.0, 191.5 tok/s), Qwen3.8-27B DFlash2 on RTX PRO 6000 x1/4 at $2.04/M (AA 20.1, 88.3 tok/s), Qwen3.8-Flash-Next 125B on RTX PRO 6000 x1/2 (`g4-standard-24`) at $2.11/M (AA 28.0, 170.1 tok/s), and DeepSeek-V4.1-Flash-1017 763B on RTX PRO 6000 x1 (`g4-standard-48`) at $8.22/M (AA 32.0, 76.0 tok/s). All four support image input.
+Figure 1 plots Artificial Analysis Intelligence Index v5.0 against output token cost across all rated configurations, with marker area encoding decode throughput. Six configurations define the intelligence-to-cost frontier: Gemma-4-26B-A4B QAT on RTX PRO 6000 x1/4 at $0.94/M (AA 4.0, 191.5 tok/s), Nemotron-3.5-Lightning-30B-A3B on RTX PRO 6000 x1/4 at $1.65/M (AA 6.0, 109.1 tok/s), Qwen3.6-35B-A3B on RTX PRO 6000 x1/4 at $1.73/M (AA 19.0, 104.1 tok/s), Qwen3.8-27B DFlash2 on RTX PRO 6000 x1/4 at $2.04/M (AA 20.1, 88.3 tok/s), Qwen3.8-Flash-Next 125B on RTX PRO 6000 x1/2 (`g4-standard-24`) at $2.11/M (AA 28.0, 170.1 tok/s), and DeepSeek-V4.1-Flash-1017 763B on RTX PRO 6000 x1 (`g4-standard-48`) at $8.22/M (AA 32.0, 76.0 tok/s). Five of the six support native image input.
 
 <p align="center">
   <img src="assets/pareto-frontier.svg" alt="Pareto frontier of Artificial Analysis Intelligence Index v5.0 against cost per million output tokens" width="100%" />
@@ -52,33 +52,51 @@ We measure prefill throughput on 6.3k and 50k token prompts over three runs and 
 | Inkling-2-Mini | **20.1** | Yes | `UD-Q2_K_XL` 9.1 GB | `draft-dspark` n=3 | **450,560** | 375 / 294 | 31.5 / 31.5 | $4.76 | $2.75 | [deploy](recipes/t4.md#t4-inkling-q2-inkling-2-mini) |
 | Inkling-2-Mini | **20.1** | Yes | `UD-IQ3_XXS` 11.7 GB | `draft-dspark` n=3 | 264,192 | 324 / 286 | 29.5 / 29.3 | $5.08 | $2.94 | [deploy](recipes/t4.md#t4-inkling-iq3-inkling-2-mini) |
 | Qwen3.8-27B | **20.1** | Yes | `UD-Q2_K_XL` 10.0 GB | `draft-mtp` n=4 | 196,864 | 250 / 197 | 14.2 / 17.0 | $8.82 | $5.10 | [deploy](recipes/t4.md#t4-qwen38-27b-q2-qwen38-27b) |
+| Qwen3.6-35B-A3B | 19.0 | Yes | `UD-Q2_K_XL` 12.3 GB | none | 32,768 | 1,029 / 1,148 | 62.9 / **63.4** | **$2.37** | **$1.37** | [deploy](recipes/t4.md) |
+| Gemma-4-E4B-it | 5.0 | Yes | `UD-Q4_K_XL` 5.1 GB | none | 65,536 | **2,413** / **2,749** | 51.7 / 53.1 | $2.82 | $1.63 | [deploy](recipes/t4.md) |
 | Gemma-4-26B-A4B-it-QAT | 4.0 | Yes | `UD-Q4_K_XL` 14.3 GB | `draft-mtp` n=4 | 94,976 | 865 / 615 | **83.8** / 78.1 | **$1.79** | **$1.03** | [deploy](recipes/t4.md#t4-gemma4-26b-a4b-gemma-4-26b-a4b-it-qat) |
-| LFM2.5-24B-A2B | - | No | `UD-Q4_K_XL` 14.9 GB | none | 131,072 | **1,120** / **914** | 83.4 / **83.2** | $1.80 | $1.04 | [deploy](recipes/t4.md#t4-lfm25-24b-a2b-lfm25-24b-a2b) |
+| gpt-oss-20b | 4.0 | No | `UD-Q4_K_XL` 11.9 GB | none | 32,768 | 1,224 / 1,495 | 58.0 / 59.2 | $2.53 | $1.46 | [deploy](recipes/t4.md) |
+| LFM2.5-24B-A2B | - | No | `UD-Q4_K_XL` 14.9 GB | none | 131,072 | 1,120 / 914 | 83.4 / **83.2** | $1.80 | $1.04 | [deploy](recipes/t4.md#t4-lfm25-24b-a2b-lfm25-24b-a2b) |
 | Gemma-4-12B-it | - | Yes | `UD-Q4_K_XL` 7.4 GB | `draft-mtp` n=4 | 262,144 | 572 / 404 | 33.7 / 31.8 | $4.45 | $2.57 | [deploy](recipes/t4.md#t4-gemma4-12b-gemma-4-12b-it) |
-| Nemotron-3.5-Bolt-E4B | - | Yes | `UD-Q4_K_XL` 5.1 GB | `draft-dflash` n=5 | 131,072 | **1,563** / **1,017** | 66.7 / 64.6 | $2.25 | $1.30 | [deploy](recipes/t4.md) |
+| Nemotron-3.5-Bolt-E4B | - | Yes | `UD-Q4_K_XL` 5.1 GB | `draft-dflash` n=5 | 131,072 | 1,563 / 1,017 | 66.7 / 64.6 | $2.25 | $1.30 | [deploy](recipes/t4.md) |
+| GLM-4.7-Flash (30B-A3B) | - | No | `UD-Q2_K_XL` 11.9 GB | none | 32,768 | 840 / 723 | 52.2 / 52.7 | $2.85 | $1.64 | [deploy](recipes/t4.md) |
+| Qwen3.5-9B | - | Yes | `UD-Q4_K_XL` 6.0 GB | none | 65,536 | 945 / 1,040 | 28.3 / 30.1 | $4.98 | $2.88 | [deploy](recipes/t4.md) |
 
 ### L4 24 GB (GCE `g2-standard-8`, $0.85/h OD, $0.51/h Spot)
 
-| Model | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M OD | $/M Spot | Recipe |
+| Model | AA v5 | Image | Quant | Speculation | Context | Prefill (1k / 4k) | Decode on / off | $/M OD | $/M Spot | Recipe |
 | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: | ---: | --- |
 | Inkling-2-Mini | **20.1** | Yes | `UD-Q4_K_XL` 16.4 GB | `draft-dspark` n=3 | **399,360** | 970 / 860 | 58.8 / 58.7 | $4.03 | $2.42 | [deploy](recipes/l4.md#l4-inkling-q4-inkling-2-mini) |
 | Qwen3.8-27B | **20.1** | Yes | `UD-Q4_K_XL` 16.4 GB | `draft-dflash2` n=7 | 218,112 | 770 / 632 | 46.9 / 50.6 | $4.68 | $2.81 | [deploy](recipes/l4.md#l4-qwen38-27b-dflash2-qwen38-27b) |
 | Nanbeige4.3-33B | 20.0 | No | `IQ4_XS` 18.6 GB | none | 95,744 | 724 / 396 | 14.8 / 14.8 | $16.01 | $9.61 | [deploy](recipes/l4.md#l4-nanbeige43-33b-nanbeige43-33b) |
+| Qwen3.6-35B-A3B | 19.0 | Yes | `UD-IQ4_XS` 17.7 GB | none | 65,536 | 2,063 / 2,824 | 76.8 / **77.0** | **$3.08** | **$1.85** | [deploy](recipes/l4.md) |
 | Muse-Glimmer-30B | 6.3 | Yes | `UD-Q4_K_XL` 15.9 GB | `draft-dflash` n=7 | 131,072 | 796 / 726 | 47.7 / 47.7 | $4.97 | $2.98 | [deploy](recipes/l4.md#l4-muse30b-q4-muse-glimmer-30b) |
+| Nemotron-3.5-Lightning-30B-A3B | 6.0 | No | `UD-Q3_K_XL` 21.2 GB | none | 32,768 | 1,630 / 3,134 | 79.5 / 79.8 | $2.97 | $1.78 | [deploy](recipes/l4.md) |
+| Gemma-4-E4B-it | 5.0 | Yes | `UD-Q4_K_XL` 5.1 GB | none | 131,072 | 2,569 / **6,608** | 64.2 / 64.4 | $3.68 | $2.21 | [deploy](recipes/l4.md) |
 | Gemma-4-31B-it-QAT | 4.4 | Yes | `UD-Q4_K_XL` 17.3 GB | `draft-mtp` n=4 | 125,696 | 682 / 435 | 37.5 / 40.7 | $5.82 | $3.49 | [deploy](recipes/l4.md#l4-gemma4-31b-gemma-4-31b-it-qat) |
 | Gemma-4-26B-A4B-it-QAT | 4.0 | Yes | `UD-Q4_K_XL` 14.3 GB | `draft-mtp` n=4 | 262,144 | 2,394 / 1,621 | **138.5** / **143.4** | **$1.65** | **$0.99** | [deploy](recipes/l4.md#l4-gemma4-26b-a4b-gemma-4-26b-a4b-it-qat) |
+| gpt-oss-20b | 4.0 | No | `UD-Q4_K_XL` 11.9 GB | none | 65,536 | 2,700 / 3,479 | 88.9 / 88.9 | $2.67 | $1.60 | [deploy](recipes/l4.md) |
 | Nemotron-3.5-Bolt-74B | - | Yes | `UD-IQ2_XXS` 22.0 GB | `draft-dflash` n=5 | 146,432 | 833 / 808 | 84.3 / 86.4 | $2.74 | $1.65 | [deploy](recipes/l4.md#l4-bolt74b-iq2-nemotron-35-bolt-74b-a9b) |
-| LFM2.5-24B-A2B | - | No | `UD-Q4_K_XL` 14.9 GB | none | 131,072 | **2,986** / **2,464** | 120.7 / 121.0 | $1.96 | $1.18 | [deploy](recipes/l4.md#l4-lfm25-24b-a2b-lfm25-24b-a2b) |
+| LFM2.5-24B-A2B | - | No | `UD-Q4_K_XL` 14.9 GB | none | 131,072 | **2,986** / 2,464 | 120.7 / 121.0 | $1.96 | $1.18 | [deploy](recipes/l4.md#l4-lfm25-24b-a2b-lfm25-24b-a2b) |
+| GLM-4.7-Flash (30B-A3B) | - | No | `UD-Q4_K_XL` 17.5 GB | none | 65,536 | 1,655 / 2,111 | 62.5 / 62.3 | $3.79 | $2.28 | [deploy](recipes/l4.md) |
+| Qwen3.5-9B | - | Yes | `UD-Q4_K_XL` 6.0 GB | none | 131,072 | 1,771 / 2,642 | 45.5 / 45.6 | $5.20 | $3.12 | [deploy](recipes/l4.md) |
 
 ### RTX PRO 6000 x1/4 24 GB (GCE `g4-standard-12`, MIG `1g.24gb`, $0.65/h Flex, $1.29/h OD)
 
-| Model | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M Flex | $/M OD | Recipe |
+| Model | AA v5 | Image | Quant | Speculation | Context | Prefill (1k / 4k) | Decode on / off | $/M Flex | $/M OD | Recipe |
 | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: | ---: | --- |
 | Qwen3.8-27B | **20.1** | Yes | `UD-Q4_K_XL` 16.4 GB | `draft-dflash2` n=7 | 175,360 | 1,114 / 954 | 84.7 / 88.3 | $2.04 | $4.07 | [deploy](recipes/g4-quarter.md#g4-quarter-qwen38-27b-dflash2-qwen38-27b) |
 | Inkling-2-Mini | **20.1** | Yes | `UD-Q4_K_XL` 16.4 GB | `draft-dspark` n=3 | **326,144** | 1,555 / 1,398 | 75.5 / 75.5 | $2.38 | $4.76 | [deploy](recipes/g4-quarter.md#g4-quarter-inkling-q4-inkling-2-mini) |
+| Qwen3.6-35B-A3B | 19.0 | Yes | `UD-IQ4_XS` 17.7 GB | none | 65,536 | 2,908 / 3,599 | 104.0 / **104.1** | **$1.73** | $3.45 | [deploy](recipes/g4-quarter.md) |
+| Muse-Glimmer-30B | 6.3 | No | `UD-Q4_K_XL` 15.9 GB | none | 65,536 | 1,172 / 1,239 | 23.0 / 23.0 | $7.81 | $15.63 | [deploy](recipes/g4-quarter.md) |
+| Nemotron-3.5-Lightning-30B-A3B | 6.0 | No | `UD-Q3_K_XL` 21.2 GB | none | 32,768 | 2,631 / 4,538 | 109.1 / **109.1** | **$1.65** | $3.29 | [deploy](recipes/g4-quarter.md) |
+| Gemma-4-E4B-it | 5.0 | Yes | `UD-Q4_K_XL` 5.1 GB | none | 131,072 | 4,205 / **9,006** | 87.1 / 87.2 | $2.06 | $4.12 | [deploy](recipes/g4-quarter.md) |
 | Gemma-4-31B-it-QAT | 4.4 | Yes | `UD-Q4_K_XL` 17.3 GB | `draft-mtp` n=4 | 101,376 | 936 / 600 | 59.8 / 62.3 | $2.88 | $5.77 | [deploy](recipes/g4-quarter.md#g4-quarter-gemma4-31b-gemma-4-31b-it-qat) |
 | Gemma-4-26B-A4B-it-QAT | 4.0 | Yes | `UD-Q4_K_XL` 14.3 GB | `draft-mtp` n=4 | 262,144 | 3,112 / 2,195 | **189.9** / **191.5** | **$0.94** | **$1.88** | [deploy](recipes/g4-quarter.md#g4-quarter-gemma4-26b-a4b-gemma-4-26b-a4b-it-qat) |
-| LFM2.5-24B-A2B | - | No | `UD-Q4_K_XL` 14.9 GB | none | 131,072 | **4,264** / **3,719** | 164.1 / 164.3 | $1.09 | $2.19 | [deploy](recipes/g4-quarter.md#g4-quarter-lfm25-24b-a2b-lfm25-24b-a2b) |
+| gpt-oss-20b | 4.0 | No | `UD-Q4_K_XL` 11.9 GB | none | 65,536 | **4,703** / 6,169 | 125.3 / 125.3 | $1.43 | $2.87 | [deploy](recipes/g4-quarter.md) |
+| LFM2.5-24B-A2B | - | No | `UD-Q4_K_XL` 14.9 GB | none | 131,072 | 4,264 / 3,719 | 164.1 / 164.3 | $1.09 | $2.19 | [deploy](recipes/g4-quarter.md#g4-quarter-lfm25-24b-a2b-lfm25-24b-a2b) |
+| GLM-4.7-Flash (30B-A3B) | - | No | `UD-Q4_K_XL` 17.5 GB | none | 65,536 | 2,425 / 2,822 | 92.7 / 92.5 | $1.94 | $3.88 | [deploy](recipes/g4-quarter.md) |
+| Nemotron-3.5-Bolt-74B-A9B | - | No | `UD-IQ2_XXS` 22.0 GB | none | 32,768 | 1,315 / 1,686 | 58.1 / 58.1 | $3.09 | $6.19 | [deploy](recipes/g4-quarter.md) |
 
 ### RTX PRO 6000 x1/2 48 GB (GCE `g4-standard-24` $1.29/h Flex and Cloud Run $1.59/h)
 
@@ -149,7 +167,9 @@ Applying 4-step distribution distillation (`lightx2v/Wan2.2-Distill-Loras`, `gui
 
 | Model | Engine | Output | Steps | I2V | NVIDIA GPU (GCP SKU) | sec/clip | clips/hr | Peak VRAM | $/clip | $/min video |
 | --- | --- | --- | ---: | :---: | --- | ---: | ---: | ---: | ---: | ---: |
-| Wan 2.2 A14B LightX2V | diffusers+lightx2v | 832x480 16fps | 4 | No | RTX PRO 6000 x1 (`g4-48` Flex) | **27.4** | **131.5** | 67.9 GB | **$0.017** | **$0.20** |
+| Wan 2.1 1.3B CausVid | diffusers+causvid | 832x480 16fps | 4 | No | RTX PRO 6000 x1/4 (`g4-12` Flex) | 36.4 | 99.0 | 15.0 GB | **$0.007** | **$0.078** |
+| Wan 2.1 1.3B CausVid | diffusers+causvid | 832x480 16fps | 4 | No | L4 (`g2-8` OD · Spot) | 49.1 | 73.4 | 15.0 GB | $0.012 | $0.14 ($0.083) |
+| Wan 2.2 A14B LightX2V | diffusers+lightx2v | 832x480 16fps | 4 | No | RTX PRO 6000 x1 (`g4-48` Flex) | **27.4** | **131.5** | 67.9 GB | $0.017 | $0.20 |
 | Wan 2.2 A14B LightX2V | diffusers+lightx2v | 1280x720 16fps | 4 | No | RTX PRO 6000 x1 (`g4-48` Flex) | 93.8 | 38.4 | 72.4 GB | $0.059 | $0.69 |
 | Wan 2.2 TI2V 5B | diffusers | 1280x704 24fps | 30 | Yes | RTX PRO 6000 x1 (`g4-48` Flex) | 143.6 | 25.1 | 26.5 GB | $0.090 | $1.07 |
 | Wan 2.2 TI2V 5B | diffusers | 1280x704 24fps | 30 | Yes | RTX PRO 6000 x1/4 (`g4-12` Flex) | 577.5 | 6.2 | 14.6 GB | $0.104 | $1.24 |
@@ -162,7 +182,10 @@ Applying 4-step distribution distillation (`lightx2v/Wan2.2-Distill-Loras`, `gui
 | Model | Type | Speech Elo | NVIDIA GPU (GCP SKU) | Speed (RTF) | Peak VRAM | $/1M chars | $/hr audio |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
 | Phonon 31M | TTS | **1108** | RTX PRO 6000 x1/4 (`g4-12` Flex) | 6.9x | **0.07 GB** | $1.36 | $0.094 |
+| Phonon 31M | TTS | **1108** | L4 (`g2-8` OD · Spot) | 3.19x | **0.07 GB** | $4.08 | $0.266 ($0.160) |
 | Phonon 31M | TTS | **1108** | RTX PRO 6000 x1 (`g4-48` Flex) | 5.3x | **0.07 GB** | $6.17 | $0.425 |
+| OmniVoice (600+ lang) | TTS (Clone) | - | RTX PRO 6000 x1/4 (`g4-12` Flex) | **18.12x** | 2.15 GB | **$0.66** | **$0.036** |
+| OmniVoice (600+ lang) | TTS (Clone) | - | L4 (`g2-8` OD · Spot) | 7.72x | 2.11 GB | $2.03 | $0.110 ($0.066) |
 | Kokoro 82M | TTS | 1060 | RTX PRO 6000 x1/4 (`g4-12` Flex) | 112.6x | 0.8 GB | **$0.11** | **$0.006** |
 | Kokoro 82M | TTS | 1060 | RTX PRO 6000 x1 (`g4-48` Flex) | **289.6x** | 0.8 GB | $0.15 | $0.008 |
 | Kokoro 82M | TTS | 1060 | L4 (`g2-8` OD) | 85.6x | 0.8 GB | $0.18 | $0.010 |
@@ -262,7 +285,7 @@ claude mcp add --transport http low-budget https://mcp.hanxiao.io/low-budget
 
 | Path | Contents |
 | --- | --- |
-| `catalog.json` | Index of all 91 verified recipes across LLM, image, video, and audio, validated by `python3 bench/summarize.py --validate` |
+| `catalog.json` | Index of all 114 verified recipes across LLM, image, video, and audio, validated by `python3 bench/summarize.py --validate` |
 | `recipes/` | Per-tier playbooks (`t4.md`, `l4.md`, `g4-quarter.md`, `g4-half.md`, `cloudrun-half.md`, `g4-full.md`, `cloudrun-full.md`) and `media.md` |
 | `scripts/deploy-vm.sh` | Unified GCE VM deployer for T4, L4, G4 fractional, G4 full, and A100 |
 | `scripts/serve.sh` | Starts `llama-server` on a provisioned VM from a `catalog.json` recipe ID |

@@ -1,0 +1,72 @@
+{
+  "tag": "g4-quarter-nemotron35-bolt-74b-iq2xxs",
+  "status": "loaded",
+  "repo": "unsloth/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-GGUF",
+  "filename": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-UD-IQ2_XXS.gguf",
+  "mmproj": null,
+  "served_ctx": 32768,
+  "dl_s": 66.9,
+  "load_s": 2.0,
+  "prefill": [
+    {
+      "wall_s": 1.076,
+      "prompt_n": 1123,
+      "prefill_tps": 1315.1,
+      "predicted_n": 12,
+      "decode_tps": 57.3
+    },
+    {
+      "wall_s": 3.369,
+      "prompt_n": 5140,
+      "prefill_tps": 1685.6,
+      "predicted_n": 16,
+      "decode_tps": 56.9
+    }
+  ],
+  "thinking_off": {
+    "runs": [
+      {
+        "wall_s": 3.266,
+        "prompt_n": 34,
+        "prefill_tps": 220.2,
+        "predicted_n": 180,
+        "decode_tps": 58.1
+      },
+      {
+        "wall_s": 3.179,
+        "prompt_n": 4,
+        "prefill_tps": 58.1,
+        "predicted_n": 180,
+        "decode_tps": 58.1
+      },
+      {
+        "wall_s": 3.175,
+        "prompt_n": 4,
+        "prefill_tps": 61.2,
+        "predicted_n": 180,
+        "decode_tps": 58.1
+      }
+    ],
+    "decode_tps_median": 58.1
+  },
+  "thinking_on": {
+    "runs": [
+      {
+        "wall_s": 3.955,
+        "prompt_n": 41,
+        "prefill_tps": 267.4,
+        "predicted_n": 220,
+        "decode_tps": 58.1
+      },
+      {
+        "wall_s": 3.87,
+        "prompt_n": 4,
+        "prefill_tps": 59.1,
+        "predicted_n": 220,
+        "decode_tps": 58.1
+      }
+    ],
+    "decode_tps_median": 58.1
+  },
+  "timestamp": "2026-12-02T18:41:53Z"
+}

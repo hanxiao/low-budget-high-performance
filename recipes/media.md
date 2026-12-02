@@ -147,6 +147,8 @@ sd-cli --diffusion-model qwen-image-2.1-turbo-Q4_K_M.gguf --vae qwen_image_2.1_v
 | `l4-vid-wan22-ti2v-5b-720p` | Wan 2.2 TI2V 5B | 1280x704 24fps | Yes | L4 (GCE g2) | 885.7 | 4.06 | 14.56 GB | $2.51 |
 | `g4-full-vid-wan22-a14b-lightx2v-4step-480p` | Wan 2.2 A14B LightX2V (480p) | 832x480 16fps | No | RTX PRO 6000 ×1 (GCE g4-48) | 27.4 | 131.48 | 67.85 GB | $0.20 |
 | `g4-full-vid-wan22-a14b-lightx2v-4step-720p` | Wan 2.2 A14B LightX2V (720p) | 1280x720 16fps | No | RTX PRO 6000 ×1 (GCE g4-48) | 93.8 | 38.4 | 72.44 GB | $0.69 |
+| `l4-vid-wan21-1.3b-causvid-4step` | Wan 2.1 1.3B CausVid (4-step) | 832x480 16fps | No | L4 (GCE g2) | 49.0 | 73.39 | 15.04 GB | $0.14 |
+| `g4-quarter-vid-wan21-1.3b-causvid-4step` | Wan 2.1 1.3B CausVid (4-step) | 832x480 16fps | No | RTX PRO 6000 ×¼ (GCE g4-12) | 36.4 | 98.98 | 15.04 GB | $0.08 |
 
 ### Deploy commands
 
@@ -199,6 +201,20 @@ NAME=lbhp-vid TIER=g4-full PROV=FLEX_START bash scripts/deploy-vm.sh
 python3 -c 'import torch; from diffusers import WanPipeline; from huggingface_hub import hf_hub_download; p=WanPipeline.from_pretrained("Wan-AI/Wan2.2-T2V-A14B-Diffusers",torch_dtype=torch.bfloat16); p.load_lora_weights(hf_hub_download("lightx2v/Wan2.2-Distill-Loras","wan2.2_t2v_A14b_high_noise_lora_rank64_lightx2v_4step_1217.safetensors"),adapter_name="hi"); p.load_lora_weights(hf_hub_download("lightx2v/Wan2.2-Distill-Loras","wan2.2_t2v_A14b_low_noise_lora_rank64_lightx2v_4step_1217.safetensors"),adapter_name="lo",load_into_transformer_2=True); p.fuse_lora(adapter_names=["hi"],components=["transformer"]); p.fuse_lora(adapter_names=["lo"],components=["transformer_2"]); p.unload_lora_weights(); p.vae.enable_tiling(); p.to("cuda"); p("...",width=1280,height=720,num_frames=81,num_inference_steps=4,guidance_scale=1.0,guidance_scale_2=1.0)'
 ```
 
+#### `l4-vid-wan21-1.3b-causvid-4step` (Wan 2.1 1.3B CausVid (4-step) on L4)
+
+```bash
+NAME=lbhp-vid TIER=l4 PROV=STANDARD bash scripts/deploy-vm.sh
+python3 -c 'import torch; from diffusers import WanPipeline; from huggingface_hub import hf_hub_download; p=WanPipeline.from_pretrained("Wan-AI/Wan2.1-T2V-1.3B-Diffusers",torch_dtype=torch.bfloat16); p.load_lora_weights(hf_hub_download("Kijai/WanVideo_comfy","Wan21_CausVid_bidirect2_T2V_1_3B_lora_rank32.safetensors"),adapter_name="c"); p.fuse_lora(adapter_names=["c"]); p.unload_lora_weights(); p.vae.enable_tiling(); p.to("cuda"); p("...",width=832,height=480,num_frames=81,num_inference_steps=4,guidance_scale=1.0)'
+```
+
+#### `g4-quarter-vid-wan21-1.3b-causvid-4step` (Wan 2.1 1.3B CausVid (4-step) on RTX PRO 6000 ×¼)
+
+```bash
+NAME=lbhp-vid TIER=g4-quarter PROV=FLEX_START bash scripts/deploy-vm.sh
+python3 -c 'import torch; from diffusers import WanPipeline; from huggingface_hub import hf_hub_download; p=WanPipeline.from_pretrained("Wan-AI/Wan2.1-T2V-1.3B-Diffusers",torch_dtype=torch.bfloat16); p.load_lora_weights(hf_hub_download("Kijai/WanVideo_comfy","Wan21_CausVid_bidirect2_T2V_1_3B_lora_rank32.safetensors"),adapter_name="c"); p.fuse_lora(adapter_names=["c"]); p.unload_lora_weights(); p.vae.enable_tiling(); p.to("cuda"); p("...",width=832,height=480,num_frames=81,num_inference_steps=4,guidance_scale=1.0)'
+```
+
 ## Speech (TTS) and music generation
 
 | Recipe ID | Model | Type | Speech Elo | NVIDIA GPU (GCP SKU) | Speed | Peak VRAM | $/hr audio |
@@ -219,6 +235,9 @@ python3 -c 'import torch; from diffusers import WanPipeline; from huggingface_hu
 | `t4-tts-qwen3-1.7b` | Qwen3-TTS 1.7B | TTS | 932 | T4 (GCE n1) | 0.38x RT | 4.31 GB | $1.4211 |
 | `g4-quarter-tts-phonon-31m` | Phonon 31M | TTS | 1108 | RTX PRO 6000 ×¼ (GCE g4-12) | 6.9x RT | 0.07 GB | $0.0938 |
 | `g4-full-tts-phonon-31m` | Phonon 31M | TTS | 1108 | RTX PRO 6000 ×1 (GCE g4-48) | 5.3x RT | 0.07 GB | $0.4245 |
+| `l4-tts-phonon-31m` | Phonon 31M | TTS | 1108 | L4 (GCE g2) | 3.19x RT | 0.07 GB | $0.2674 |
+| `l4-tts-omnivoice` | OmniVoice (600+ lang) | TTS | - | L4 (GCE g2) | 7.72x RT | 2.11 GB | $0.1105 |
+| `g4-quarter-tts-omnivoice` | OmniVoice (600+ lang) | TTS | - | RTX PRO 6000 ×¼ (GCE g4-12) | 18.12x RT | 2.15 GB | $0.0357 |
 
 ### Deploy commands
 
@@ -332,4 +351,25 @@ python3 -c 'from transformers import AutoProcessor, GradiumPhononTTSForCondition
 ```bash
 NAME=lbhp-aud TIER=g4-full PROV=FLEX_START bash scripts/deploy-vm.sh
 python3 -c 'from transformers import AutoProcessor, GradiumPhononTTSForConditionalGeneration; from huggingface_hub import hf_hub_download; from safetensors.torch import load_file; p=AutoProcessor.from_pretrained("gradium/phonon-31m-en"); m=GradiumPhononTTSForConditionalGeneration.from_pretrained("gradium/phonon-31m-en").to("cuda"); v=load_file(hf_hub_download("gradium/phonon-voices","voices/LMDIYE0Oa377Qh6Z.safetensors"))["speaker_wavs"][0].T.float(); inp=p.apply_chat_template([{"role":"user","content":[{"type":"audio"},{"type":"text","text":"Hello from Phonon."}]}],tokenize=True,return_dict=True,add_generation_prompt=True,processor_kwargs={"audio_prompt_latents":[v]}).to("cuda"); o=m.generate(**inp); p.save_audio(p.decode(o.audio_latents,o.audio_latents_mask),"out.wav")'
+```
+
+#### `l4-tts-phonon-31m` (Phonon 31M on L4)
+
+```bash
+NAME=lbhp-aud TIER=l4 PROV=STANDARD bash scripts/deploy-vm.sh
+python3 -c 'from transformers import AutoProcessor, GradiumPhononTTSForConditionalGeneration; from huggingface_hub import hf_hub_download; from safetensors.torch import load_file; p=AutoProcessor.from_pretrained("gradium/phonon-31m-en"); m=GradiumPhononTTSForConditionalGeneration.from_pretrained("gradium/phonon-31m-en").to("cuda"); v=load_file(hf_hub_download("gradium/phonon-voices","voices/LMDIYE0Oa377Qh6Z.safetensors"))["speaker_wavs"][0].T.float(); inp=p.apply_chat_template([{"role":"user","content":[{"type":"audio"},{"type":"text","text":"Hello."}]}],tokenize=True,return_dict=True,add_generation_prompt=True,processor_kwargs={"audio_prompt_latents":[v]}).to("cuda"); o=m.generate(**inp); p.save_audio(p.decode(o.audio_latents,o.audio_latents_mask),"out.wav")'
+```
+
+#### `l4-tts-omnivoice` (OmniVoice (600+ lang) on L4)
+
+```bash
+NAME=lbhp-aud TIER=l4 PROV=STANDARD bash scripts/deploy-vm.sh
+pip install omnivoice && python3 -c 'import torch, soundfile as sf; from omnivoice import OmniVoice; m=OmniVoice.from_pretrained("k2-fsa/OmniVoice",device_map="cuda:0",dtype=torch.float16); sf.write("out.wav",m.generate(text="Hello from OmniVoice.")[0],24000)'
+```
+
+#### `g4-quarter-tts-omnivoice` (OmniVoice (600+ lang) on RTX PRO 6000 ×¼)
+
+```bash
+NAME=lbhp-aud TIER=g4-quarter PROV=FLEX_START bash scripts/deploy-vm.sh
+pip install omnivoice && python3 -c 'import torch, soundfile as sf; from omnivoice import OmniVoice; m=OmniVoice.from_pretrained("k2-fsa/OmniVoice",device_map="cuda:0",dtype=torch.float16); sf.write("out.wav",m.generate(text="Hello from OmniVoice.")[0],24000)'
 ```

@@ -1,0 +1,19 @@
+{
+  "tag": "l4-tts-phonon-31m",
+  "category": "audio",
+  "sub": "tts",
+  "model": "Phonon 31M",
+  "hf_id": "gradium/phonon-31m-en",
+  "engine": "transformers",
+  "status": "ok",
+  "elo": 1108,
+  "clone": false,
+  "load_s": 3.0,
+  "sec_median": 4.157,
+  "audio_sec": 13.28,
+  "rtf_median": 3.19,
+  "chars_per_sec": 59.2,
+  "peak_vram_gib": 0.07,
+  "gpu": "NVIDIA L4",
+  "timestamp": "2026-12-02T18:34:15Z"
+}

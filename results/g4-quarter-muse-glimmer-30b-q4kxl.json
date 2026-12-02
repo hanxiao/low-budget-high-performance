@@ -1,0 +1,72 @@
+{
+  "tag": "g4-quarter-muse-glimmer-30b-q4kxl",
+  "status": "loaded",
+  "repo": "unsloth/Muse-Glimmer-30B-GGUF",
+  "filename": "Muse-Glimmer-30B-UD-Q4_K_XL.gguf",
+  "mmproj": null,
+  "served_ctx": 65536,
+  "dl_s": 49.4,
+  "load_s": 2.0,
+  "prefill": [
+    {
+      "wall_s": 1.665,
+      "prompt_n": 1162,
+      "prefill_tps": 1172.2,
+      "predicted_n": 16,
+      "decode_tps": 22.7
+    },
+    {
+      "wall_s": 4.321,
+      "prompt_n": 4494,
+      "prefill_tps": 1238.9,
+      "predicted_n": 16,
+      "decode_tps": 22.4
+    }
+  ],
+  "thinking_off": {
+    "runs": [
+      {
+        "wall_s": 7.938,
+        "prompt_n": 28,
+        "prefill_tps": 200.2,
+        "predicted_n": 180,
+        "decode_tps": 23.0
+      },
+      {
+        "wall_s": 7.876,
+        "prompt_n": 5,
+        "prefill_tps": 55.8,
+        "predicted_n": 180,
+        "decode_tps": 23.0
+      },
+      {
+        "wall_s": 7.875,
+        "prompt_n": 5,
+        "prefill_tps": 56.5,
+        "predicted_n": 180,
+        "decode_tps": 23.0
+      }
+    ],
+    "decode_tps_median": 23.0
+  },
+  "thinking_on": {
+    "runs": [
+      {
+        "wall_s": 9.666,
+        "prompt_n": 33,
+        "prefill_tps": 231.2,
+        "predicted_n": 220,
+        "decode_tps": 23.0
+      },
+      {
+        "wall_s": 9.613,
+        "prompt_n": 5,
+        "prefill_tps": 56.3,
+        "predicted_n": 220,
+        "decode_tps": 23.0
+      }
+    ],
+    "decode_tps_median": 23.0
+  },
+  "timestamp": "2026-12-02T18:43:35Z"
+}

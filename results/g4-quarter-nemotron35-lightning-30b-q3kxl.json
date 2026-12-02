@@ -1,0 +1,72 @@
+{
+  "tag": "g4-quarter-nemotron35-lightning-30b-q3kxl",
+  "status": "loaded",
+  "repo": "unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+  "filename": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-UD-Q3_K_XL.gguf",
+  "mmproj": null,
+  "served_ctx": 32768,
+  "dl_s": 64.0,
+  "load_s": 2.0,
+  "prefill": [
+    {
+      "wall_s": 0.552,
+      "prompt_n": 1123,
+      "prefill_tps": 2630.5,
+      "predicted_n": 13,
+      "decode_tps": 107.7
+    },
+    {
+      "wall_s": 1.297,
+      "prompt_n": 5140,
+      "prefill_tps": 4537.9,
+      "predicted_n": 16,
+      "decode_tps": 106.3
+    }
+  ],
+  "thinking_off": {
+    "runs": [
+      {
+        "wall_s": 1.726,
+        "prompt_n": 34,
+        "prefill_tps": 467.3,
+        "predicted_n": 180,
+        "decode_tps": 109.1
+      },
+      {
+        "wall_s": 1.679,
+        "prompt_n": 4,
+        "prefill_tps": 144.1,
+        "predicted_n": 180,
+        "decode_tps": 109.1
+      },
+      {
+        "wall_s": 1.677,
+        "prompt_n": 4,
+        "prefill_tps": 153.1,
+        "predicted_n": 180,
+        "decode_tps": 109.2
+      }
+    ],
+    "decode_tps_median": 109.1
+  },
+  "thinking_on": {
+    "runs": [
+      {
+        "wall_s": 2.093,
+        "prompt_n": 41,
+        "prefill_tps": 550.8,
+        "predicted_n": 220,
+        "decode_tps": 109.1
+      },
+      {
+        "wall_s": 2.047,
+        "prompt_n": 4,
+        "prefill_tps": 149.9,
+        "predicted_n": 220,
+        "decode_tps": 109.1
+      }
+    ],
+    "decode_tps_median": 109.1
+  },
+  "timestamp": "2026-12-02T18:40:21Z"
+}

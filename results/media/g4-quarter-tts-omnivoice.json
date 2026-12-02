@@ -1,0 +1,19 @@
+{
+  "tag": "g4-quarter-tts-omnivoice",
+  "category": "audio",
+  "sub": "tts",
+  "model": "OmniVoice (600+ lang)",
+  "hf_id": "k2-fsa/OmniVoice",
+  "engine": "omnivoice",
+  "status": "ok",
+  "elo": null,
+  "clone": true,
+  "load_s": 13.4,
+  "sec_median": 0.859,
+  "audio_sec": 15.56,
+  "rtf_median": 18.12,
+  "chars_per_sec": 286.5,
+  "peak_vram_gib": 2.15,
+  "gpu": "NVIDIA RTX Pro 6000 Blackwell DC-1-24Q MIG 1g.24gb",
+  "timestamp": "2026-12-02T18:45:31Z"
+}

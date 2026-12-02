@@ -1,0 +1,72 @@
+{
+  "tag": "l4-gpt-oss-20b-q4kxl",
+  "status": "loaded",
+  "repo": "unsloth/gpt-oss-20b-GGUF",
+  "filename": "gpt-oss-20b-UD-Q4_K_XL.gguf",
+  "mmproj": null,
+  "served_ctx": 65536,
+  "dl_s": 47.2,
+  "load_s": 5.0,
+  "prefill": [
+    {
+      "wall_s": 0.629,
+      "prompt_n": 1173,
+      "prefill_tps": 2700.4,
+      "predicted_n": 16,
+      "decode_tps": 85.9
+    },
+    {
+      "wall_s": 1.521,
+      "prompt_n": 4495,
+      "prefill_tps": 3479.0,
+      "predicted_n": 16,
+      "decode_tps": 82.3
+    }
+  ],
+  "thinking_off": {
+    "runs": [
+      {
+        "wall_s": 2.133,
+        "prompt_n": 29,
+        "prefill_tps": 369.4,
+        "predicted_n": 180,
+        "decode_tps": 89.1
+      },
+      {
+        "wall_s": 2.071,
+        "prompt_n": 5,
+        "prefill_tps": 135.1,
+        "predicted_n": 180,
+        "decode_tps": 88.9
+      },
+      {
+        "wall_s": 2.071,
+        "prompt_n": 5,
+        "prefill_tps": 146.1,
+        "predicted_n": 180,
+        "decode_tps": 88.8
+      }
+    ],
+    "decode_tps_median": 88.9
+  },
+  "thinking_on": {
+    "runs": [
+      {
+        "wall_s": 2.562,
+        "prompt_n": 33,
+        "prefill_tps": 419.9,
+        "predicted_n": 220,
+        "decode_tps": 89.0
+      },
+      {
+        "wall_s": 2.52,
+        "prompt_n": 5,
+        "prefill_tps": 145.1,
+        "predicted_n": 220,
+        "decode_tps": 88.8
+      }
+    ],
+    "decode_tps_median": 88.9
+  },
+  "timestamp": "2026-12-02T18:24:51Z"
+}

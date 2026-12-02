@@ -1,0 +1,72 @@
+{
+  "tag": "t4-gemma4-e4b-q4kxl",
+  "status": "loaded",
+  "repo": "unsloth/gemma-4-E4B-it-GGUF",
+  "filename": "gemma-4-E4B-it-UD-Q4_K_XL.gguf",
+  "mmproj": "mmproj-F16.gguf",
+  "served_ctx": 65536,
+  "dl_s": 32.2,
+  "load_s": 4.0,
+  "prefill": [
+    {
+      "wall_s": 0.757,
+      "prompt_n": 1116,
+      "prefill_tps": 2412.8,
+      "predicted_n": 16,
+      "decode_tps": 52.0
+    },
+    {
+      "wall_s": 2.095,
+      "prompt_n": 4817,
+      "prefill_tps": 2748.7,
+      "predicted_n": 16,
+      "decode_tps": 48.0
+    }
+  ],
+  "thinking_off": {
+    "runs": [
+      {
+        "wall_s": 3.427,
+        "prompt_n": 32,
+        "prefill_tps": 651.0,
+        "predicted_n": 180,
+        "decode_tps": 53.5
+      },
+      {
+        "wall_s": 3.419,
+        "prompt_n": 5,
+        "prefill_tps": 121.8,
+        "predicted_n": 180,
+        "decode_tps": 53.1
+      },
+      {
+        "wall_s": 3.449,
+        "prompt_n": 5,
+        "prefill_tps": 126.5,
+        "predicted_n": 180,
+        "decode_tps": 52.6
+      }
+    ],
+    "decode_tps_median": 53.1
+  },
+  "thinking_on": {
+    "runs": [
+      {
+        "wall_s": 4.295,
+        "prompt_n": 46,
+        "prefill_tps": 570.8,
+        "predicted_n": 220,
+        "decode_tps": 52.1
+      },
+      {
+        "wall_s": 4.318,
+        "prompt_n": 5,
+        "prefill_tps": 125.6,
+        "predicted_n": 220,
+        "decode_tps": 51.3
+      }
+    ],
+    "decode_tps_median": 51.7
+  },
+  "timestamp": "2026-12-02T18:17:16Z"
+}

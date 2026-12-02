@@ -1,0 +1,26 @@
+{
+  "tag": "g4-quarter-vid-wan21-1.3b-causvid-4step",
+  "category": "video",
+  "model": "Wan 2.1 T2V 1.3B (CausVid 4-step)",
+  "hf_id": "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
+  "distill": "Kijai/WanVideo_comfy CausVid 4-step",
+  "engine": "diffusers+causvid",
+  "status": "ok",
+  "resolution": "832x480",
+  "frames": 81,
+  "fps": 16,
+  "clip_sec": 5.06,
+  "steps": 4,
+  "offload": false,
+  "load_s": 92.7,
+  "warmup_s": 37.67,
+  "sec_runs": [
+    36.37,
+    36.37
+  ],
+  "sec_median": 36.37,
+  "clips_per_hr": 98.98,
+  "peak_vram_gib": 15.04,
+  "gpu": "NVIDIA RTX Pro 6000 Blackwell DC-1-24Q MIG 1g.24gb",
+  "timestamp": "2026-12-02T18:48:55Z"
+}

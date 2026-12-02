@@ -1,0 +1,72 @@
+{
+  "tag": "l4-qwen36-35b-a3b-iq4xs",
+  "status": "loaded",
+  "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+  "filename": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+  "mmproj": "mmproj-BF16.gguf",
+  "served_ctx": 65536,
+  "dl_s": 71.2,
+  "load_s": 16.0,
+  "prefill": [
+    {
+      "wall_s": 0.777,
+      "prompt_n": 1118,
+      "prefill_tps": 2063.3,
+      "predicted_n": 16,
+      "decode_tps": 75.0
+    },
+    {
+      "wall_s": 1.85,
+      "prompt_n": 4500,
+      "prefill_tps": 2824.4,
+      "predicted_n": 16,
+      "decode_tps": 72.3
+    }
+  ],
+  "thinking_off": {
+    "runs": [
+      {
+        "wall_s": 2.485,
+        "prompt_n": 35,
+        "prefill_tps": 344.0,
+        "predicted_n": 180,
+        "decode_tps": 77.0
+      },
+      {
+        "wall_s": 2.422,
+        "prompt_n": 4,
+        "prefill_tps": 60.9,
+        "predicted_n": 180,
+        "decode_tps": 77.1
+      },
+      {
+        "wall_s": 2.426,
+        "prompt_n": 4,
+        "prefill_tps": 63.9,
+        "predicted_n": 180,
+        "decode_tps": 76.9
+      }
+    ],
+    "decode_tps_median": 77.0
+  },
+  "thinking_on": {
+    "runs": [
+      {
+        "wall_s": 2.988,
+        "prompt_n": 39,
+        "prefill_tps": 388.2,
+        "predicted_n": 220,
+        "decode_tps": 76.8
+      },
+      {
+        "wall_s": 2.955,
+        "prompt_n": 4,
+        "prefill_tps": 63.3,
+        "predicted_n": 220,
+        "decode_tps": 76.7
+      }
+    ],
+    "decode_tps_median": 76.8
+  },
+  "timestamp": "2026-12-02T18:20:08Z"
+}
