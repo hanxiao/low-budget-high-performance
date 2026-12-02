@@ -80,6 +80,17 @@ per-token kernel chain rather than bandwidth.
 The whole card only pays when the model does not fit anywhere else, which for
 this set means Flash-Next.
 
+### Context ceilings
+
+The Context column is what llama.cpp's `--fit` planner picks with a 768 MiB
+margin, which is the number to ship. The hard ceiling was probed separately on
+the L4 by loading explicit sizes: Qwen3.8-27B at `UD-Q4_K_XL` with a q4_0 cache
+loads 215,040 tokens and fails at 235,520; Inkling-2-Mini loads 460,800 and
+fails at 512,000. So the planner leaves 12% and 15% of the card unused, and the
+shipping number is the safe one. On Cloud Run the planner stops at the model's
+own limit (262,144 and 1,048,576) long before the card runs out, and
+Flash-Next loaded at 131,072 with 61.8 GB of weights resident.
+
 ## What each setting was worth
 
 ### MTP depth, on the L4, Qwen3.8-27B `UD-Q4_K_XL`
