@@ -4,19 +4,25 @@
   </a>
 </p>
 
-# Low-budget, high-performance model serving
+<p align="center">Make your RSI agent knows how to run the strongest baseline with cheapest GPU</p>
 
-Interactive Pareto explorer and provisioning workbench: **[hanxiao.io/low-budget-high-performance-model](https://hanxiao.io/low-budget-high-performance-model/)** · Remote MCP server: **`https://mcp.hanxiao.io/low-budget`**
+<p align="center">
+  <a href="https://hanxiao.io/low-budget-high-performance-model/"><b>Interactive explorer</b></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://mcp.hanxiao.io/low-budget"><b>MCP</b></a>
+</p>
 
-This repository is not for you to run frontier open-weight models on low-budget GPUs. It is for teaching agents to run them.
+## Why
 
-One of the core success metrics of recursive self-improvement (RSI) is a cheaper and faster experiment cycle, where agents explore ideas and architectures at scale. In practice, however, an AI research agent spins up an A100 or RTX PRO 6000 and then runs an old 3B model on it. This creates two problems: first, those old models have no value in current AI research, not even as a baseline; second, it is a complete waste of hardware, with VRAM utilization sitting below 20% because the agent plays too conservatively when provisioning.
+One of the core success metrics of recursive self-improvement (RSI) is a cheaper and faster experiment cycle, where agents explore ideas and architectures at scale. In practice, however, an AI research agent spins up an A100 or RTX PRO 6000 and then runs an old 3B model on it. This creates two problems: first, those old models have no value in current AI research, not even as a baseline; second, it is a complete waste of hardware, with VRAM utilization sitting below 20% because the agent plays too conservatively when provisioning. Many frontier models do not have exclusive knowledge of such deploy recipe as they usually spreaded over by X/reddit community
 
-The natural question is: how do we make an agent run the strongest open-weight model under the cheapest GPU, and retain that as reusable knowledge? That is what this repository solves.
+The natural question is: how do we make an agent run the strongest open-weight model under the cheapest GPU, and retain that as reusable knowledge? 
+
+That is what this repository solves: give a low-budget GPU, it gives the **deploy recipe** of the best performant model that can be run on that GPU, in 2026 December standard, covering LLMs, ImageGen, VideoGen AudioGen models. So your RSI agent knows how to run the strongest baseline with cheapest hardware.
 
 We benchmark 114 serving configurations across eight hardware tiers (measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed) and four modalities: language models (71 configurations across 25 models from 4B to 763B), image generation (15 configurations), video generation (9 configurations), and speech and music generation (19 configurations). Language models are ranked first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so agents can query the current frontier on demand instead of guessing. NVIDIA announced Nemotron 4 at GTC Washington on 2026-12-01 with Nemotron 4 Super scheduled for early 2027; we benchmark all four shipped NVIDIA Nemotron 3.5 open-weight models (`Super-VL-120B`, `Bolt-74B`, `Lightning-30B-A3B`, and `Bolt-E4B`).
 
-## Remote MCP server
+## Get started
 
 Agents do not need to clone this repository. Connect them to the Streamable HTTP MCP server at **`https://mcp.hanxiao.io/low-budget`** (source in [`mcp/`](mcp/)) to query the live catalog and retrieve self-contained, secret-free provisioning commands on demand. Every account-specific value in MCP outputs uses `$ENV_VAR` placeholders (`$GCP_PROJECT`, `$GCP_ZONE`, `$VM_NAME`, `$GCP_REGION`, `$GCP_WEIGHTS_BUCKET`, `$GCP_LLAMA_IMAGE`) paired with a `required_env_vars` checklist.
 
