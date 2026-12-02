@@ -8,14 +8,23 @@ in the "total" column where measured.
 
 | Machine | GPU memory | Bandwidth | GPU $/h | Machine $/h | Total $/h | Available on 2026-12-01 |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| T4 (`n1` + `nvidia-tesla-t4`) | 16 GB | 320 GB/s | 0.35 | ~0.35 | ~0.70 | yes |
-| L4 (`g2-standard-8`) | 24 GB | 300 GB/s | 0.56 | ~0.30 | ~0.86 | US: no. asia-southeast1-a: yes |
-| RTX PRO 6000 (`g4-standard-24`) | 96 GB | 1,524 GB/s | 1.10 | ~0.55 | ~1.65 | on demand: no. spot: preempted in <1 min. DWS Flex: yes |
-| A100 40 GB (`a2-highgpu-1g`) | 40 GB | 2,039 GB/s | 2.93 | ~0.60 | ~3.53 | us-central1-f: yes |
-| A100 80 GB (`a2-highgpu-1g`) | 80 GB | 2,039 GB/s | 3.93 | ~0.60 | ~4.53 | quota is 0 in this project |
+| T4 (`n1` + `nvidia-tesla-t4`) | 16 GB | 320 GB/s | 0.35 | — | — | yes |
+| L4 (`g2-standard-8`) | 24 GB | 300 GB/s | 0.56 | 0.293 | 0.853 | US: no. asia-southeast1-a: yes, GPU $0.69 |
+| L4 spot (`g2-standard-8`) | 24 GB | 300 GB/s | 0.335 | 0.177 | 0.512 | US: no |
+| RTX PRO 6000 (`g4-standard-24`) | 96 GB | 1,524 GB/s | 1.10 | 1.705 | 2.80 | on demand: no. spot: preempted in <1 min. DWS Flex: yes, GPU $0.548 |
+| A100 40 GB (`a2-highgpu-1g`) | 40 GB | 2,039 GB/s | 2.93 | 0.736 | 3.670 | us-central1-f: yes |
+| A100 40 GB spot | 40 GB | 2,039 GB/s | 1.76 | 0.44 | 2.20 | — |
+| A100 80 GB (`a2-highgpu-1g`) | 80 GB | 2,039 GB/s | 3.93 | 0.736 | 4.67 | quota is 0 in this project |
 | V100 | 16 GB | 900 GB/s | 2.48 | — | — | present, older than the models here |
-| Cloud Run, RTX PRO 6000 ×1 | 96 GB | 1,524 GB/s | 1.31 | ~1.87 | ~3.19 | yes, own quota |
-| Cloud Run, RTX PRO 6000 ×0.5 (MIG `2g.48gb`) | 47.6 GB | 765 GB/s | 0.66 | ~0.94 | ~1.60 | yes |
+| Cloud Run, RTX PRO 6000 ×1 | 96 GB | 1,524 GB/s | 1.31 | 1.87 | 3.187 | yes, own quota |
+| Cloud Run, RTX PRO 6000 ×0.5 (MIG `2g.48gb`) | 47.6 GB | 765 GB/s | 0.66 | 0.94 | 1.593 | yes |
+| Cloud Run, L4 (4 vCPU, 16 GiB) | 24 GB | 300 GB/s | 0.67 | 0.37 | 1.047 | yes |
+
+Machine prices from the billing SKU list: G2 $0.0250/vCPU-h and $0.0029/GB-h,
+A2 $0.0316 and $0.0042, G4 $0.0489 and $0.0059 (Iowa), spot G2 $0.0149 and
+$0.0018, spot A2 $0.0190 and $0.0025. So `g2-standard-8` (8 vCPU, 32 GB) is
+$0.293/h of machine, `a2-highgpu-1g` (12 vCPU, 85 GB) $0.736, `g4-standard-24`
+(24 vCPU, 90 GB) $1.705.
 
 Cloud Run prices: GPU `nvidia-rtx-pro-6000` non-zonal $0.00036522/s, `nvidia-l4`
 $0.0001867/s, CPU $0.000018/vCPU-s, memory $0.000002/GiB-s
@@ -80,3 +89,13 @@ median; "decode on" and "decode off" are the same three prompts with
 The context figure is what llama.cpp's `--fit` planner picks for a 768 MiB
 (resp. 1024 MiB on the 40/96 GB cards) margin, and the ceiling was then probed
 by loading explicit larger contexts until the load fails.
+
+Decode on a short prompt is not decode at depth, so `bench/longctx.py` fills the
+context to about 150k, prefills it, and then decodes 512 tokens on top. Both
+cards measured lose 34% of their short-prompt rate at that depth.
+
+One confound to keep in mind when reading the tables: each machine was measured
+with the smallest quant that leaves a usable context on that machine, so the
+A100 and the whole card also carry 6-bit and 8-bit rows that the L4 and the half
+card cannot hold. The quant-matched comparison of Qwen3.8-27B at `UD-Q4_K_XL`
+across all four machines is the table in the README that isolates the card.

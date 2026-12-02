@@ -6,40 +6,95 @@ quality, with multi-token prediction on.
 
 | | |
 | --- | --- |
-| Measured | 2026-12-01, project us-central1, GCP on-demand and Cloud Run |
+| Measured | 2026-12-01 and 2026-12-02, project us-central1 |
 | Engine | Unsloth `llama.cpp` build `b12858-mix-86f7dbf`, CUDA 12 portable |
 | Models | Qwen3.8-27B, Inkling-2-Mini, Qwen3.8-Flash-Next, DeepSeek-V4.1-Flash-1017 |
-| Harness | `bench/bench.py`, one config per row, raw JSON in `results/` |
+| Harness | `bench/bench.py` for the sweeps, `bench/longctx.py` for decode at depth |
+| Raw | one JSON and one server log per configuration in `results/` |
 
 ## The answer
 
 Nine configurations, each the best decode rate found on that machine for that
-model, with the smallest quant that fits, MTP or DSpark enabled, thinking on and
-off, and the largest context the card will load.
+model with the smallest quant that fits, MTP or DSpark enabled, and the largest
+context the card will load.
 
 | Machine | $/h | Model | Quant | Context | Prefill tok/s (short / long) | Decode thinking on | Decode thinking off | $/M output tokens |
 | --- | ---: | --- | --- | ---: | --- | ---: | ---: | ---: |
 | L4 24 GB (`g2-standard-8`) | 0.85 | Qwen3.8-27B | `UD-Q4_K_XL` 16.4 GB | 191,744 | 764 / 622 | 41.0 | 43.5 | 5.45 |
 | L4 24 GB | 0.85 | Inkling-2-Mini | `UD-Q4_K_XL` 16.4 GB | 399,360 | 970 / 861 | 58.8 | 58.7 | 4.03 |
-| A100 40 GB (`a2-highgpu-1g`) | 3.67 | Qwen3.8-27B | `UD-Q6_K_XL` 23.6 GB | 262,144 | 1,259 / 1,159 | 89.1 | 97.2 | 10.49 |
+| A100 40 GB (`a2-highgpu-1g`) | 3.67 | Qwen3.8-27B | `UD-Q4_K_XL` 16.4 GB | 262,144 | 1,153 / 1,074 | 106.8 | 118.8 | 8.58 |
+| A100 40 GB | 3.67 | Qwen3.8-27B | `UD-Q6_K_XL` 23.6 GB | 262,144 | 1,259 / 1,159 | 89.1 | 97.2 | 10.49 |
 | A100 40 GB | 3.67 | Inkling-2-Mini | `UD-Q8_K_XL` 21.3 GB | 1,048,576 | 1,540 / 1,404 | 89.6 | 89.6 | 11.38 |
 | Cloud Run RTX PRO 6000 ×0.5 | 1.59 | Qwen3.8-27B | `UD-Q4_K_XL` 16.4 GB | 262,144 | 1,926 / 1,789 | 101.5 | 106.9 | 4.14 |
 | Cloud Run RTX PRO 6000 ×0.5 | 1.59 | Inkling-2-Mini | `UD-Q4_K_XL` 16.4 GB | 1,048,576 | 2,632 / 2,536 | 135.1 | 135.0 | 3.28 |
+| Cloud Run RTX PRO 6000 ×1 | 3.19 | Qwen3.8-27B | `UD-Q4_K_XL` 16.4 GB | 262,144 | 3,005 / 3,043 | 172.2 | 180.9 | 4.90 |
 | Cloud Run RTX PRO 6000 ×1 | 3.19 | Qwen3.8-27B | `UD-Q8_K_XL` 29.3 GB | 262,144 | 3,554 / 3,171 | 124.2 | 127.7 | 6.93 |
 | Cloud Run RTX PRO 6000 ×1 | 3.19 | Inkling-2-Mini | `UD-Q8_K_XL` 21.3 GB | 1,048,576 | 3,500 / 3,513 | 165.1 | 165.5 | 5.35 |
 | Cloud Run RTX PRO 6000 ×1 | 3.19 | Qwen3.8-Flash-Next | `UD-IQ1_S` 61.8 GB | 65,536 | 2,651 / — | 193.1 | see below | 4.59 |
 
 Cost per million output tokens is the hourly price divided by the decode rate,
-which is the number that decides between these machines. The half card wins for
-everything that fits in 47.6 GB, the L4 wins on nothing except that it is the
-only sub-dollar machine, and the A100 costs two to three times as much per token
-as the card that replaced it.
+which is the number that decides between these machines.
 
 Three results are the point of the exercise. Inkling-2-Mini serves a million
 tokens of context at 135 tok/s on half a card for $1.59/h. Qwen3.8-Flash-Next,
 125B parameters with 6B active plus a 51B n-gram table, serves 193 tok/s on one
 card at 1 bit. And a 24 GB L4 still runs both 2026 mid-size models at 41 and 59
 tok/s with 190k and 400k of context, for 85 cents an hour.
+
+## The same quant on four machines
+
+Qwen3.8-27B at `UD-Q4_K_XL`, the same 16.4 GB of weights everywhere, MTP at
+depth 4, q4_0 KV cache, so the only variable is the card.
+
+| Machine | Bandwidth | $/h | Decode off | Prefill (short) | $/M tokens | tok/s per dollar-hour |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| L4 24 GB | 300 GB/s | 0.85 | 43.5 | 764 | 5.45 | 51 |
+| A100 40 GB | 2,039 GB/s | 3.67 | 118.8 | 1,153 | 8.58 | 32 |
+| RTX PRO 6000 ×0.5 | 765 GB/s | 1.59 | 106.9 | 1,926 | 4.14 | 67 |
+| RTX PRO 6000 ×1 | 1,524 GB/s | 3.19 | 180.9 | 3,005 | 4.90 | 57 |
+
+Decode tracks bandwidth but sub-linearly: the whole card has five times the
+bandwidth of the L4 and decodes 4.2 times as fast, the half card has 2.5 times
+the bandwidth and decodes 2.5 times as fast. The A100 has the most bandwidth of
+any of them and lands in the middle, because Ampere's dequantization kernels do
+more work per byte at 4 bits than the Blackwell ones.
+
+Price does not track bandwidth at all. The A100 costs 2.3 times the half card
+for 11% more decode, so it is the worst value on the board for both models, and
+the half card is the best. That is the whole finding: on these models the
+cheapest tokens come from the card with the most bandwidth per dollar, not the
+most bandwidth.
+
+## Spot changes the answer at the bottom
+
+Every price above is on demand. A spot L4 (`g2-standard-8`, $0.3352 for the GPU
+and $0.177 for the machine) is $0.51/h, which puts Qwen3.8-27B at $3.27 per
+million output tokens and Inkling at $2.42, both below every on-demand
+configuration here. A spot A100 is $2.20/h and still loses at $5.15.
+
+Spot capacity was not available for the L4 in the US on the day of measurement
+and was preempted within a minute for the RTX PRO 6000, so no spot numbers are
+in the table. The arithmetic is above; the risk is a preemption mid-request.
+
+Cloud Run bills per second and scales to zero, which is the other side of the
+same coin: the $1.59 half card is $0.80/h of wall clock at 50% duty cycle, so a
+service that is busy half the day beats an always-on L4 even under a dollar an
+hour.
+
+## Decode at depth
+
+The table's decode figures are on a short prompt. A request that arrives with
+context already in the cache decodes slower, because every token re-reads the
+KV cache.
+
+| Machine | Context filled | Prefill | Decode | Decode at short context |
+| --- | ---: | ---: | ---: | ---: |
+| RTX PRO 6000 ×0.5 | 148,801 | 1,298 | 69.8 | 106.9 |
+| RTX PRO 6000 ×1 | 148,801 | 2,265 | 119.7 | 180.9 |
+
+Both cards lose 34% of their decode rate at 150k of context, and the ratio
+between them is unchanged, so the cost per token at depth is the short-context
+cost divided by 0.66 on either card.
 
 ## What each machine will and will not run
 
@@ -61,35 +116,8 @@ hardware table puts the minimum at 128 to 145 GB of RAM plus VRAM. No machine
 here has that: the L4 has 24 GB, the A100 40 GB, half a card 47.6 GB, a whole
 card 96 GB of VRAM and 80 GiB of system memory. The smallest thing in this
 catalogue that could hold it is two whole cards, which was not available to
-provision on 2026-12-01. It was not run, and the number is arithmetic from the
+provision on 2026-12-01. It was not run, and that number is arithmetic from the
 file sizes, not a measurement.
-
-## The cheapest GPU is not the cheapest tokens
-
-At $0.85/h the L4 looks like the budget answer, and it is the only machine that
-serves both mid-size models for under a dollar. Per token it loses to half a
-card: 58.8 tok/s at $0.85 is $4.03 per million output tokens, while 135.1 tok/s
-at $1.59 is $3.28. The half card also carries 1M context against the L4's 400k,
-and 2.6k prefill against 970.
-
-The A100 is the trap. At $3.67/h it decodes Qwen3.8-27B at 97 tok/s, slower than
-a $1.59 half card at 107, and Inkling at 90 tok/s against 135. Its 2 TB/s of HBM
-buys nothing on a 5.4B-active MoE at batch 1, where the bottleneck is the
-per-token kernel chain rather than bandwidth.
-
-The whole card only pays when the model does not fit anywhere else, which for
-this set means Flash-Next.
-
-### Context ceilings
-
-The Context column is what llama.cpp's `--fit` planner picks with a 768 MiB
-margin, which is the number to ship. The hard ceiling was probed separately on
-the L4 by loading explicit sizes: Qwen3.8-27B at `UD-Q4_K_XL` with a q4_0 cache
-loads 215,040 tokens and fails at 235,520; Inkling-2-Mini loads 460,800 and
-fails at 512,000. So the planner leaves 12% and 15% of the card unused, and the
-shipping number is the safe one. On Cloud Run the planner stops at the model's
-own limit (262,144 and 1,048,576) long before the card runs out, and
-Flash-Next loaded at 131,072 with 61.8 GB of weights resident.
 
 ## What each setting was worth
 
@@ -128,11 +156,24 @@ this model. The q4_0 KV cache again doubles context for about 1.4 tok/s.
 | --- | ---: | ---: | ---: |
 | `UD-Q8_K_XL` 29.3 GB | 199,168 | 83.1 | 89.8 |
 | `UD-Q6_K_XL` 23.6 GB | 262,144 | 89.1 | 97.2 |
+| `UD-Q4_K_XL` 16.4 GB | 262,144 | 106.8 | 118.8 |
 
-Q6 is both faster and longer-context than Q8 on a 40 GB card, because the extra
-6 GB of Q8 leaves too little for the KV cache and for the 40 GB card's own
-overhead. This is the general shape of the trade: the quant that fits with a
-real context beats the biggest quant that fits.
+Every step down in precision is faster, because decode reads the weights every
+token. Q8 costs 24% of the decode rate against Q4 and 63k of context, so on a
+40 GB card Q4 is the right default and Q8 is only for a use that can measure the
+quality difference. The same ordering holds on the whole card: 127.7 tok/s at Q8
+against 180.9 at Q4.
+
+### Context ceilings
+
+The Context column is what llama.cpp's `--fit` planner picks with a 768 MiB
+margin, which is the number to ship. The hard ceiling was probed separately on
+the L4 by loading explicit sizes: Qwen3.8-27B at `UD-Q4_K_XL` with a q4_0 cache
+loads 215,040 tokens and fails at 235,520; Inkling-2-Mini loads 460,800 and
+fails at 512,000. So the planner leaves 12% and 15% of the card unused, and the
+shipping number is the safe one. On Cloud Run the planner stops at the model's
+own limit (262,144 and 1,048,576) long before the card runs out, and
+Flash-Next loaded at 131,072 with 61.8 GB of weights resident.
 
 ### Prefill
 
@@ -159,7 +200,7 @@ both driver 580.178 and 595.99, on both the Deep Learning CUDA image and GCP's
 `ubuntu-accelerator-2204-amd64-with-nvidia-595`. Cloud Run's RTX PRO 6000 does
 not have this problem, so every whole-card and half-card number here was taken
 on Cloud Run. A GCE G4 needs a driver this project could not find, and the
-Cloud Run route also has the nicer property that the half card is a first-class
+Cloud Run route has the nicer property that the half card is a first-class
 product.
 
 ## Flash-Next on a whole card, and what the page cache costs
@@ -182,7 +223,7 @@ this repository are the warm ones, and the cold ones are recorded beside them.
 ## Reproducing
 
 ```bash
-# a VM box: L4, A100, or a G4 that has a working driver
+# a VM box: L4 or A100
 NAME=lbhp-l4 MACHINE=g2-standard-8 ZONE=asia-southeast1-a \
 MODELS=$'unsloth/Inkling-2-Mini-GGUF|*UD-Q4_K_XL.gguf *dspark-Inkling-2-Mini-Q8_0.gguf|inkling' \
 bash scripts/provision.sh
@@ -198,6 +239,10 @@ python3 bench/bench.py --tag <name> --out results/<name>.json \
 python3 bench/summarize.py   # the tables above, from results/*.json
 ```
 
+The weights are staged in `gs://jinaai-dev-lbhp-weights` (186 GB) and mounted
+into Cloud Run as a read-only volume; `scripts/stage-cpu.sh` rebuilds that
+bucket from Hugging Face on a CPU box, so no GPU hour is spent on downloads.
+
 `notes.md` holds the price and stock evidence, the model facts, and the
 measurement method. `cloudrun/half-qwen.yaml` and `cloudrun/half-inkling.yaml`
 are the fractional-GPU services; `gcloud run deploy` cannot set the BETA launch
@@ -208,11 +253,13 @@ stage that a fractional RTX PRO 6000 needs, so those two are applied with
 
 | Path | What |
 | --- | --- |
-| `bench/bench.py` | one configuration: start, load, prefill, decode both thinking modes, context |
+| `bench/bench.py` | one configuration: start, load, prefill, decode in both thinking modes, context |
+| `bench/longctx.py` | fill the context, then measure prefill and decode at that depth |
 | `bench/run.py` | drive `bench.py` over SSH, pull the JSONs |
 | `bench/summarize.py` | the tables above from `results/` |
 | `bench/configs/` | every sweep that was run |
-| `scripts/provision.sh` | one VM box, CUDA image, ECC off, engine, weights |
+| `scripts/provision.sh` | one VM box: CUDA image, ECC off, engine, weights |
 | `scripts/up.sh` | same, retrying zones until a GPU is in stock |
-| `cloudrun/` | image, entrypoint, deploy script, the two fractional-GPU services |
+| `scripts/stage-cpu.sh` | download the GGUFs on a CPU box and push them to the bucket |
+| `cloudrun/` | image, entrypoint, deploy script, the fractional-GPU services |
 | `results/` | raw measurements, one JSON and one server log per configuration |

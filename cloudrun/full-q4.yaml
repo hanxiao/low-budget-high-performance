@@ -1,0 +1,83 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    run.googleapis.com/ingress: all
+    run.googleapis.com/ingress-status: all
+  labels:
+    cloud.googleapis.com/location: us-central1
+  name: lbhp-full-q4
+  namespace: '366646433082'
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '1'
+        autoscaling.knative.dev/minScale: '1'
+        run.googleapis.com/client-name: gcloud
+        run.googleapis.com/client-version: 553.0.0
+        run.googleapis.com/cpu-throttling: 'false'
+        run.googleapis.com/execution-environment: gen2
+        run.googleapis.com/gpu-zonal-redundancy-disabled: 'true'
+        run.googleapis.com/startup-cpu-boost: 'true'
+      labels:
+        client.knative.dev/nonce: mcrauagdrs
+        run.googleapis.com/startupProbeType: Custom
+    spec:
+      containerConcurrency: 80
+      containers:
+      - env:
+        - name: MODEL
+          value: /weights/models/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf
+        - name: MMPROJ
+          value: /weights/models/qwen38-27b/mmproj-F16.gguf
+        - name: DRAFT
+          value: /weights/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf
+        - name: SPEC_TYPE
+          value: draft-mtp
+        - name: SPEC_N
+          value: '4'
+        - name: KV
+          value: q4_0
+        - name: FIT_TARGET
+          value: '768'
+        - name: UB
+          value: '256'
+        - name: BATCH
+          value: '2048'
+        - name: PARALLEL
+          value: '1'
+        image: us-central1-docker.pkg.dev/jinaai-dev/lbhp/llama-b12858
+        ports:
+        - containerPort: 8080
+          name: http1
+        resources:
+          limits:
+            cpu: '20'
+            memory: 80Gi
+            nvidia.com/gpu: '1'
+        startupProbe:
+          failureThreshold: 10
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 240
+          timeoutSeconds: 239
+        volumeMounts:
+        - mountPath: /weights
+          name: weights
+      nodeSelector:
+        run.googleapis.com/accelerator: nvidia-rtx-pro-6000
+      serviceAccountName: 366646433082-compute@developer.gserviceaccount.com
+      timeoutSeconds: 3600
+      volumes:
+      - csi:
+          driver: gcsfuse.run.googleapis.com
+          readOnly: true
+          volumeAttributes:
+            bucketName: jinaai-dev-lbhp-weights
+        name: weights
+  traffic:
+  - latestRevision: true
+    percent: 100

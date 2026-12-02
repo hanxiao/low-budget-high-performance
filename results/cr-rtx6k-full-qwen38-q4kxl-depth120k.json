@@ -1,0 +1,27 @@
+{
+  "base_url": "https://lbhp-full-q4-366646433082.us-central1.run.app",
+  "requested_tokens": 120000,
+  "runs": [
+    {
+      "prompt_n": 148801,
+      "prefill_tps": 2267.5523756124066,
+      "decode_tps": 119.6972479471102,
+      "predicted_n": 512,
+      "draft_n": 408,
+      "accept": 1.0,
+      "wall_seconds": 70.6
+    },
+    {
+      "prompt_n": 148801,
+      "prefill_tps": 2261.907143377013,
+      "decode_tps": 119.62674582476906,
+      "predicted_n": 512,
+      "draft_n": 408,
+      "accept": 1.0,
+      "wall_seconds": 70.6
+    }
+  ],
+  "depth": 148801,
+  "prefill_tps": 2264.7,
+  "decode_tps": 119.7
+}

@@ -1,0 +1,27 @@
+{
+  "base_url": "https://lbhp-half-qwen-366646433082.us-central1.run.app",
+  "requested_tokens": 120000,
+  "runs": [
+    {
+      "prompt_n": 148801,
+      "prefill_tps": 1293.4940762455044,
+      "decode_tps": 69.57429111490009,
+      "predicted_n": 512,
+      "draft_n": 408,
+      "accept": 1.0,
+      "wall_seconds": 123.0
+    },
+    {
+      "prompt_n": 148801,
+      "prefill_tps": 1301.9929291584194,
+      "decode_tps": 70.02518988337448,
+      "predicted_n": 512,
+      "draft_n": 408,
+      "accept": 1.0,
+      "wall_seconds": 122.2
+    }
+  ],
+  "depth": 148801,
+  "prefill_tps": 1297.7,
+  "decode_tps": 69.8
+}

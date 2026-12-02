@@ -1,0 +1,15 @@
+[
+  {
+    "tag": "a100-qwen38-q4kxl-mtp4-kvq4",
+    "model": "/opt/models/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf",
+    "mmproj": "/opt/models/qwen38-27b/mmproj-F16.gguf",
+    "draft": "/opt/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf",
+    "spec_type": "draft-mtp",
+    "spec_n_max": 4,
+    "kv": "q4_0",
+    "ctx": "auto",
+    "fit_target": 1024,
+    "ub": 256,
+    "batch": 2048
+  }
+]
