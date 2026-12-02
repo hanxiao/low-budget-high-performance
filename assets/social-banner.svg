@@ -24,6 +24,7 @@
     <text x="398" y="16" font-family="Georgia, 'Times New Roman', serif" font-size="146" font-weight="300" fill="#8C8F96">)</text>
   </g>
 
-  <!-- Subtle bottom signature -->
-  <text x="640" y="566" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="14" letter-spacing="2.2" fill="#8C8F96">for faster &amp; cheaper RSI experiment cycle</text>
+  <!-- High-contrast slogan pill (solid ink background, crisp white text) -->
+  <rect x="330" y="514" width="620" height="46" rx="3" fill="#111214"/>
+  <text x="640" y="544" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="19" font-weight="600" letter-spacing="1.2" fill="#F8F7F4">for faster &amp; cheaper RSI experiment cycle</text>
 </svg>

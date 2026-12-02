@@ -18,17 +18,17 @@ One of the core success metrics of recursive self-improvement (RSI) is a cheaper
 
 The natural question is: _how do we make an agent run the strongest open-weight model under the cheapest GPU, and retain that as reusable knowledge?_
 
-That is what this repository solves: given a low-budget GPU, it returns the **deploy recipe** for the strongest open-weight model that card can run by December 2026 standards—covering LLM, image, video, and audio generation—so your RSI agent knows how to run the strongest baseline on the cheapest hardware.
+That is what this repository solves: given a low-budget GPU, it returns the **deploy recipe** for the strongest open-weight model that card can run by December 2026 standards, covering LLM, image, video, and audio generation, so your RSI agent knows how to run the strongest baseline on the cheapest hardware.
 
 ## How
 
-We benchmark 114 verified serving configurations (i.e. recipes) across eight hardware tiers (measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed) and four modalities: language models (71 configurations across 25 models from 4B to 763B), image generation (15 configurations), video generation (9 configurations), and speech and music generation (19 configurations). Language models are ranked first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so your agent queries the December 2026 frontier on demand instead of guessing. NVIDIA announced Nemotron 4 at GTC Washington on 2026-12-01 with Nemotron 4 Super scheduled for early 2027; we benchmark all four shipped NVIDIA Nemotron 3.5 open-weight models (`Super-VL-120B`, `Bolt-74B`, `Lightning-30B-A3B`, and `Bolt-E4B`).
+We benchmark 114 verified serving configurations (recipes) across eight hardware tiers, measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed, across four modalities: language models (71 configurations across 25 models from 4B to 763B), image generation (15 configurations), video generation (9 configurations), and speech and music generation (19 configurations). We rank language models first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so your agent can query the December 2026 frontier on demand.
 
 We did that once, so RSI agents do not need to figure out those recipes again and again.
 
 ## Get started
 
-Your RSI agent does not need to clone this repository or scrape X and Reddit for flags. Connect it to the Streamable HTTP MCP server at **`https://mcp.hanxiao.io/low-budget`** (source in [`mcp/`](mcp/)) to query the live catalog and retrieve self-contained, secret-free deploy recipes on demand. Every account-specific value in MCP outputs uses `$ENV_VAR` placeholders (`$GCP_PROJECT`, `$GCP_ZONE`, `$VM_NAME`, `$GCP_REGION`, `$GCP_WEIGHTS_BUCKET`, `$GCP_LLAMA_IMAGE`) paired with a `required_env_vars` checklist.
+Connect your RSI agent to the Streamable HTTP MCP server at **`https://mcp.hanxiao.io/low-budget`** (source in [`mcp/`](mcp/)) to query the live catalog and retrieve self-contained, secret-free deploy recipes without cloning this repository. Account-specific values in MCP outputs use `$ENV_VAR` placeholders (`$GCP_PROJECT`, `$GCP_ZONE`, `$VM_NAME`, `$GCP_REGION`, `$GCP_WEIGHTS_BUCKET`, `$GCP_LLAMA_IMAGE`) paired with a `required_env_vars` checklist.
 
 ```bash
 # Claude Code
@@ -54,7 +54,7 @@ claude mcp add --transport http low-budget https://mcp.hanxiao.io/low-budget
 
 ## Hardware tiers
 
-Table 1 pairs every NVIDIA GPU model with its Google Cloud machine type or serverless SKU, `us-central1` hourly price, highest intelligence score runnable on that tier, peak decode throughput, and direct deployment recipe. For GCE G4 instances we report DWS Flex-Start rates, which are non-preemptible for durations up to seven days and priced at half the on-demand rate.
+The table below pairs every NVIDIA GPU model with its machine type or serverless SKU, `us-central1` hourly price, highest runnable intelligence score, peak decode throughput, and deployment recipe. For GCE G4 instances we report DWS Flex-Start rates, which are non-preemptible for durations up to seven days and priced at half the on-demand rate.
 
 | NVIDIA GPU | GCP SKU | VRAM | RAM | $/h | Peak AA v5 | Strongest model | Peak tok/s | Lowest $/M | Recipe |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | --- |
@@ -67,17 +67,15 @@ Table 1 pairs every NVIDIA GPU model with its Google Cloud machine type or serve
 | RTX PRO 6000 x1 | Cloud Run 1 GPU | 96 GB | 80 GB | $3.19 | 28.0 | Qwen3.8-Flash-Next 125B / SGLang NVFP4 | 235.4 | $3.76 | [cloudrun-full.md](recipes/cloudrun-full.md) |
 | A100 | GCE `a2-highgpu-1g` | 40 GB | 85 GB | $3.67 | 20.1 | Qwen3.8-27B Q4 / Inkling Q8 | 118.8 | $8.58 | [notes.md](notes.md) |
 
-### Why Cloud Run GPU and GCE G4 are listed separately
+### Cloud Run GPU vs GCE G4
 
-Although Cloud Run GPU and GCE G4 attach the same NVIDIA RTX PRO 6000 silicon (48 GB half-card or 96 GB full-card), they do not share the same capability ceiling, throughput, or billing model:
+Cloud Run GPU and GCE G4 attach the same NVIDIA RTX PRO 6000 silicon (48 GB half-card or 96 GB full-card), but they differ in host memory, local storage, ECC configuration, and billing. Our 125B to 763B MoE recipes rely on hybrid VRAM, host RAM, and NVMe offloading. Cloud Run provides 40 GB RAM on the half-card compared with 90 GB on GCE `g4-standard-24`, and 80 GB RAM on the full-card compared with 180 GB plus 1.5 TB NVMe RAID0 on GCE `g4-standard-48`, mounting weights over GCS FUSE with no local NVMe. As a result, Qwen3.8-Flash-Next 125B (AA 28.0) runs out of memory on Cloud Run 0.5 GPU, capping that tier at AA 20.1, and 320B to 763B models (DeepSeek-V4.1-Flash AA 32.0, Inkling-2-Small AA 31.0, Ling-3.1-Flash AA 30.0) only run on GCE `g4-standard-48`.
 
-- **Half the host RAM and no local NVMe RAID0.** Our 125B to 763B MoE recipes rely on hybrid VRAM, host RAM, and NVMe offloading. Cloud Run allocates 40 GB RAM on the half-card (vs 90 GB on GCE `g4-standard-24`) and 80 GB RAM on the full-card (vs 180 GB plus 1.5 TB NVMe RAID0 on GCE `g4-standard-48`), with weights mounted over GCS FUSE. Consequently, `Qwen3.8-Flash-Next 125B` (AA 28.0) OOMs on Cloud Run 0.5 GPU (capping it at AA 20.1), and 320B to 763B models (`DeepSeek-V4.1-Flash` AA 32.0, `Inkling-2-Small` AA 31.0, `Ling-3.1-Flash` AA 30.0) cannot run on Cloud Run 1 GPU.
-- **ECC stays enabled on Cloud Run.** On the full 96 GB card, `Qwen3.8-27B` in `llama.cpp` decodes at 180.9 tok/s on Cloud Run vs 244.8 tok/s on GCE `g4-48` (where `nvidia-smi -e 0` disables ECC and frees bandwidth). Using 8-slot SGLang NVFP4 on Cloud Run recovers 235.4 tok/s decode and 12,003 tok/s prefill. On 27B models on the half-card, decode rates are identical (161.2 vs 161.5 tok/s).
-- **Scale-to-zero vs sustained Flex-Start pricing.** Cloud Run costs 23% to 42% more per active GPU-hour ($1.59/h vs $1.29/h half; $3.19/h vs $2.25/h full), but scales to $0/h when idle behind managed HTTPS with zero VM ops. Use GCE G4 for sustained high-utilization RSI sweeps or frontier 125B–763B models; use Cloud Run for bursty or low-duty-cycle services up to 27B–33B.
+ECC also remains enabled on Cloud Run. On the full 96 GB card, Qwen3.8-27B in `llama.cpp` decodes at 180.9 tok/s on Cloud Run compared with 244.8 tok/s on GCE `g4-48` after disabling ECC with `nvidia-smi -e 0`, though 8-slot SGLang NVFP4 on Cloud Run recovers 235.4 tok/s decode and 12,003 tok/s prefill. On 27B models on the half-card, both tiers match at 161 tok/s. Cloud Run costs 23% to 42% more per active GPU-hour ($1.59/h vs $1.29/h half; $3.19/h vs $2.25/h full), while scaling to $0/h when idle behind managed HTTPS. GCE G4 fits sustained RSI sweeps and 125B to 763B frontier baselines; Cloud Run fits bursty or low-duty-cycle services up to 27B to 33B.
 
 ## Pareto frontier
 
-Figure 1 plots Artificial Analysis Intelligence Index v5.0 against output token cost across all rated configurations, with marker area encoding decode throughput. Six configurations define the intelligence-to-cost frontier: Gemma-4-26B-A4B QAT on RTX PRO 6000 x1/4 at $0.94/M (AA 4.0, 191.5 tok/s), Nemotron-3.5-Lightning-30B-A3B on RTX PRO 6000 x1/4 at $1.65/M (AA 6.0, 109.1 tok/s), Qwen3.6-35B-A3B on RTX PRO 6000 x1/4 at $1.73/M (AA 19.0, 104.1 tok/s), Qwen3.8-27B DFlash2 on RTX PRO 6000 x1/4 at $2.04/M (AA 20.1, 88.3 tok/s), Qwen3.8-Flash-Next 125B on RTX PRO 6000 x1/2 (`g4-standard-24`) at $2.11/M (AA 28.0, 170.1 tok/s), and DeepSeek-V4.1-Flash-1017 763B on RTX PRO 6000 x1 (`g4-standard-48`) at $8.22/M (AA 32.0, 76.0 tok/s). Five of the six support native image input.
+The figure below plots Artificial Analysis Intelligence Index v5.0 against output token cost across all rated configurations, with marker area encoding decode throughput. Six configurations define the intelligence-to-cost frontier: Gemma-4-26B-A4B QAT on RTX PRO 6000 x1/4 at $0.94/M (AA 4.0, 191.5 tok/s), Nemotron-3.5-Lightning-30B-A3B on RTX PRO 6000 x1/4 at $1.65/M (AA 6.0, 109.1 tok/s), Qwen3.6-35B-A3B on RTX PRO 6000 x1/4 at $1.73/M (AA 19.0, 104.1 tok/s), Qwen3.8-27B DFlash2 on RTX PRO 6000 x1/4 at $2.04/M (AA 20.1, 88.3 tok/s), Qwen3.8-Flash-Next 125B on RTX PRO 6000 x1/2 (`g4-standard-24`) at $2.11/M (AA 28.0, 170.1 tok/s), and DeepSeek-V4.1-Flash-1017 763B on RTX PRO 6000 x1 (`g4-standard-48`) at $8.22/M (AA 32.0, 76.0 tok/s). Five of the six support native image input.
 
 <p align="center">
   <img src="assets/pareto-frontier.svg" alt="Pareto frontier of Artificial Analysis Intelligence Index v5.0 against cost per million output tokens" width="100%" />
@@ -85,9 +83,9 @@ Figure 1 plots Artificial Analysis Intelligence Index v5.0 against output token 
 
 ## Inference engines
 
-We use Unsloth `llama.cpp` build `b12858-mix-86f7dbf` as the primary engine across all eight tiers because it supports sub-4-bit Unsloth Dynamic GGUF quantization (`UD-IQ1_S`, `UD-Q2_K_XL`), `q4_0` KV caches that multiply context capacity on 16 to 24 GB cards, unified draft heads (`draft-dflash2`, `draft-dflash`, `draft-mtp`, `draft-dspark`, `draft-lilicorr`), and hybrid VRAM plus host RAM plus NVMe offloading (`--override-tensor per_layer_token_embd.weight=CPU` and `--n-cpu-moe`). That hybrid path places the 26.8 GB per-layer n-gram table of Qwen3.8-Flash-Next in host RAM on a 48 GB half-card (`g4-standard-24`) and maps the 110.6 GB Engram table of 763B DeepSeek-V4.1-Flash from local NVMe on a single 96 GB card (`g4-standard-48`).
+We use Unsloth `llama.cpp` build `b12858-mix-86f7dbf` as the primary engine across all eight tiers. It combines sub-4-bit Unsloth Dynamic GGUF quantization (`UD-IQ1_S`, `UD-Q2_K_XL`), `q4_0` KV caches that expand context capacity on 16 to 24 GB cards, unified speculative draft heads (`draft-dflash2`, `draft-dflash`, `draft-mtp`, `draft-dspark`, `draft-lilicorr`), and hybrid VRAM, host RAM, and NVMe offloading (`--override-tensor per_layer_token_embd.weight=CPU` and `--n-cpu-moe`). This hybrid path keeps the 26.8 GB per-layer n-gram table of Qwen3.8-Flash-Next in host RAM on a 48 GB half-card (`g4-standard-24`) and maps the 110.6 GB Engram table of 763B DeepSeek-V4.1-Flash from local NVMe on a single 96 GB card (`g4-standard-48`).
 
-On a full 96 GB RTX PRO 6000 serving 27B to 33B dense models at higher concurrency, SGLang v0.5.22 with ModelOpt NVFP4/FP8 quantization delivers higher prefill throughput and multi-slot batching. Table 2 includes verified 8-slot SGLang NVFP4 Cloud Run deployments for Qwen3.8-27B (12,003 tok/s prefill, 235.4 tok/s decode) and Nanbeige4.3-33B (4,779 tok/s prefill, 78.9 tok/s decode).
+For 27B to 33B dense models at higher concurrency on a full 96 GB RTX PRO 6000, SGLang v0.5.22 with ModelOpt NVFP4/FP8 quantization delivers higher prefill throughput and multi-slot batching. We include verified 8-slot SGLang NVFP4 Cloud Run deployments for Qwen3.8-27B (12,003 tok/s prefill, 235.4 tok/s decode) and Nanbeige4.3-33B (4,779 tok/s prefill, 78.9 tok/s decode).
 
 ## Benchmarks
 
@@ -256,7 +254,7 @@ Applying 4-step distribution distillation (`lightx2v/Wan2.2-Distill-Loras`, `gui
 
 ## Ablations
 
-Table 2 isolates GPU architecture and drafter choice on a single checkpoint, Qwen3.8-27B `UD-Q4_K_XL` with `q4_0` KV cache. Replacing the 1.37 GB MTP head with the 1.14 GB DFlash2 drafter (`draft-dflash2`, `n=7`) raises decode throughput by 16% to 51% across every tested card.
+The first ablation isolates GPU architecture and speculative drafter choice on a single checkpoint, Qwen3.8-27B `UD-Q4_K_XL` with `q4_0` KV cache. Replacing the 1.37 GB MTP head with the 1.14 GB DFlash2 drafter (`draft-dflash2`, `n=7`) raises decode throughput by 16% to 51% across every tested card.
 
 | NVIDIA GPU (GCP SKU) | Bandwidth | $/h | MTP n=4 (tok/s) | DFlash2 n=7 (tok/s) | Speedup | Best $/M out |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -267,7 +265,7 @@ Table 2 isolates GPU architecture and drafter choice on a single checkpoint, Qwe
 | A100 40 GB (GCE `a2-highgpu-1g`) | 2,039 GB/s | $3.67 | 118.8 | **152.6** | +28.5% | $6.68 |
 | RTX PRO 6000 x1 (GCE `g4-standard-48`) | 1,524 GB/s | $2.25 | 181.5 | **244.8** | +34.9% | $2.55 |
 
-Table 3 isolates speculative decoding lift on the remaining model families. On 320B GLM-5.3-Flash and 763B DeepSeek-V4.1-Flash-1017, built-in MTP and DSpark add 47% to 50% decode throughput on a single RTX PRO 6000.
+The second ablation isolates speculative decoding gain on the remaining model families. On 320B GLM-5.3-Flash and 763B DeepSeek-V4.1-Flash-1017, built-in MTP and DSpark add 47% to 50% decode throughput on a single RTX PRO 6000.
 
 | Model | NVIDIA GPU | No speculation (tok/s) | With speculation (tok/s) | Speedup |
 | --- | --- | ---: | ---: | ---: |
