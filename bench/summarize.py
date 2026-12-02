@@ -34,6 +34,8 @@ def validate_catalog(path="catalog.json"):
     errors = []
     for r in cat["recipes"]:
         rf = r["result_file"]
+        if rf.startswith("external:"):
+            continue
         if not os.path.exists(rf):
             errors.append(f"{r['id']}: missing {rf}")
             continue

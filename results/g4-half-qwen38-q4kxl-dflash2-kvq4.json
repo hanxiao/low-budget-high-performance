@@ -1,0 +1,138 @@
+{
+  "tag": "g4-half-qwen38-q4kxl-dflash2-kvq4",
+  "started": "2026-12-02T06:13:54Z",
+  "model": "/opt/models_active/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf",
+  "model_gib": 16.45,
+  "draft": "/opt/models_active/dflash2/Qwen3.8-27B-DFlash2-Q4_K_M.gguf",
+  "spec_type": "draft-dflash2",
+  "spec_n_max": "7",
+  "ctx_arg": "auto",
+  "fit_target": "768",
+  "ub": "512",
+  "batch": "2048",
+  "kv": "q4_0",
+  "ngl": "99",
+  "extra": "",
+  "gpus": [
+    "NVIDIA RTX Pro 6000 Blackwell DC-2-48Q, 49152 MiB, 580.159.03, [N/A]"
+  ],
+  "vram_idle": [
+    {
+      "used_mib": 1,
+      "total_mib": 49152
+    }
+  ],
+  "notes": "",
+  "server_args": "-m /opt/models_active/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf -ngl 99 -ub 512 -b 2048 --parallel 1 --jinja --fit-target 768 --mmproj /opt/models_active/qwen38-27b/mmproj-F16.gguf -md /opt/models_active/dflash2/Qwen3.8-27B-DFlash2-Q4_K_M.gguf --spec-type draft-dflash2 --spec-draft-n-max 7 -fa on --cache-type-k q4_0 --cache-type-v q4_0",
+  "status": "loaded",
+  "load_seconds": 48.0,
+  "vram_loaded": [
+    {
+      "used_mib": 24631,
+      "total_mib": 49152
+    }
+  ],
+  "log": {
+    "n_ubatch": 64
+  },
+  "served_ctx": 262144,
+  "prefill": [
+    {
+      "target": 4000,
+      "prompt_n": 6301,
+      "prefill_tps": 2210.3,
+      "spread": 228.5,
+      "runs": 3
+    },
+    {
+      "target": 32000,
+      "prompt_n": 50401,
+      "prefill_tps": 1967.3,
+      "spread": 1.0,
+      "runs": 3
+    }
+  ],
+  "thinking_on": {
+    "thinking": true,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    },
+    "prompts": {
+      "prose": {
+        "decode_tps": 141.5,
+        "spread": 0.2,
+        "predicted_n": 512,
+        "draft_n": 773,
+        "accept": 0.517,
+        "prefill_tps": 722.3,
+        "runs": 2
+      },
+      "code": {
+        "decode_tps": 93.8,
+        "spread": 0.3,
+        "predicted_n": 512,
+        "draft_n": 1177,
+        "accept": 0.291,
+        "prefill_tps": 612.3,
+        "runs": 2
+      },
+      "math": {
+        "decode_tps": 158.0,
+        "spread": 0.1,
+        "predicted_n": 512,
+        "draft_n": 687,
+        "accept": 0.6,
+        "prefill_tps": 760.1,
+        "runs": 2
+      }
+    },
+    "decode_tps_median": 141.5,
+    "decode_tps_min": 93.8,
+    "decode_tps_max": 158.0
+  },
+  "thinking_off": {
+    "thinking": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "prompts": {
+      "prose": {
+        "decode_tps": 127.4,
+        "spread": 0.0,
+        "predicted_n": 512,
+        "draft_n": 868,
+        "accept": 0.446,
+        "prefill_tps": 826.1,
+        "runs": 2
+      },
+      "code": {
+        "decode_tps": 161.5,
+        "spread": 0.0,
+        "predicted_n": 512,
+        "draft_n": 678,
+        "accept": 0.611,
+        "prefill_tps": 662.8,
+        "runs": 2
+      },
+      "math": {
+        "decode_tps": 175.6,
+        "spread": 0.1,
+        "predicted_n": 512,
+        "draft_n": 616,
+        "accept": 0.685,
+        "prefill_tps": 853.9,
+        "runs": 2
+      }
+    },
+    "decode_tps_median": 161.5,
+    "decode_tps_min": 127.4,
+    "decode_tps_max": 175.6
+  },
+  "vram_end": [
+    {
+      "used_mib": 24796,
+      "total_mib": 49152
+    }
+  ],
+  "finished": "2026-12-02T06:16:56Z"
+}
