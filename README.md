@@ -4,13 +4,43 @@
   </a>
 </p>
 
-# Low-budget, high-performance model serving on GCP
+# Low-budget, high-performance model serving
 
 Interactive Pareto explorer and provisioning workbench: **[hanxiao.io/low-budget-high-performance-model](https://hanxiao.io/low-budget-high-performance-model/)** · Remote MCP server: **`https://mcp.hanxiao.io/low-budget`**
 
-Autonomous research and recursive self-improvement (RSI) loops routinely provision fleets of GPUs under tight cost and cycle-time budgets. Left without grounded hardware limits, LLM agents fail in two predictable ways: they remain unaware of the current open-weight frontier, and they act conservatively on strong GPUs by launching tiny 0.6B to 4B models that leave most of the VRAM and bandwidth idle. We build this benchmark and [`catalog.json`](catalog.json) as a direct reference for agents and operators: given a Google Cloud GPU, it identifies the strongest open model that saturates the card across four modalities and supplies the exact deployment recipe.
+This repository is not for you to run frontier open-weight models on low-budget GPUs. It is for teaching agents to run them.
 
-We evaluate 114 serving configurations across eight Google Cloud GPU tiers and four modalities: language models (71 configurations across 25 models from 4B to 763B), image generation (15 configurations), video generation (9 configurations), and speech and music generation (19 configurations). For language models we rank first by intelligence using the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Raw measurements live in `results/`. NVIDIA announced Nemotron 4 at GTC Washington on 2026-12-01 with Nemotron 4 Super scheduled for early 2027; we benchmark all four shipped NVIDIA Nemotron 3.5 open-weight models (`Super-VL-120B`, `Bolt-74B`, `Lightning-30B-A3B`, and `Bolt-E4B`).
+One of the core success metrics of recursive self-improvement (RSI) is a cheaper and faster experiment cycle, where agents explore ideas and architectures at scale. In practice, however, an AI research agent spins up an A100 or RTX PRO 6000 and then runs an old 3B model on it. This creates two problems: first, those old models have no value in current AI research, not even as a baseline; second, it is a complete waste of hardware, with VRAM utilization sitting below 20% because the agent plays too conservatively when provisioning.
+
+The natural question is: how do we make an agent run the strongest open-weight model under the cheapest GPU, and retain that as reusable knowledge? That is what this repository solves.
+
+We benchmark 114 serving configurations across eight hardware tiers (measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed) and four modalities: language models (71 configurations across 25 models from 4B to 763B), image generation (15 configurations), video generation (9 configurations), and speech and music generation (19 configurations). Language models are ranked first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so agents can query the current frontier on demand instead of guessing. NVIDIA announced Nemotron 4 at GTC Washington on 2026-12-01 with Nemotron 4 Super scheduled for early 2027; we benchmark all four shipped NVIDIA Nemotron 3.5 open-weight models (`Super-VL-120B`, `Bolt-74B`, `Lightning-30B-A3B`, and `Bolt-E4B`).
+
+## Remote MCP server
+
+Agents do not need to clone this repository. Connect them to the Streamable HTTP MCP server at **`https://mcp.hanxiao.io/low-budget`** (source in [`mcp/`](mcp/)) to query the live catalog and retrieve self-contained, secret-free provisioning commands on demand. Every account-specific value in MCP outputs uses `$ENV_VAR` placeholders (`$GCP_PROJECT`, `$GCP_ZONE`, `$VM_NAME`, `$GCP_REGION`, `$GCP_WEIGHTS_BUCKET`, `$GCP_LLAMA_IMAGE`) paired with a `required_env_vars` checklist.
+
+```bash
+# Claude Code
+claude mcp add --transport http low-budget https://mcp.hanxiao.io/low-budget
+```
+
+```json
+{
+  "mcpServers": {
+    "low-budget": {
+      "type": "http",
+      "url": "https://mcp.hanxiao.io/low-budget"
+    }
+  }
+}
+```
+
+| Tool | Purpose |
+| --- | --- |
+| `list_gpus` | List all eight GPU tiers with NVIDIA GPU name, cloud SKU, VRAM, RAM, pricing, and capability ceiling |
+| `recommend_model` | Solve `min_cost(max_perf(model))` for a modality, GPU, budget, vision/edit/I2V/clone, or context constraint |
+| `get_recipe` | Return self-contained launch and serving commands or Cloud Run YAML with `required_env_vars` |
 
 ## Hardware tiers
 
@@ -262,32 +292,6 @@ HOST=<vm-ip> RECIPE=g4-full-ds41-flash bash scripts/serve.sh
 scripts/g beta run services replace cloudrun/services/half-qwen38-27b-dflash2.yaml --region=us-central1
 scripts/g beta run services replace cloudrun/services/half-gemma4-26b.yaml --region=us-central1
 ```
-
-## Remote MCP server
-
-Agents can query the live catalog and retrieve self-contained, secret-free provisioning commands on demand without cloning this repository through the Streamable HTTP MCP server at **`https://mcp.hanxiao.io/low-budget`** (source in [`mcp/`](mcp/)). All account-specific values in MCP outputs use `$ENV_VAR` placeholders (`$GCP_PROJECT`, `$GCP_ZONE`, `$VM_NAME`, `$GCP_REGION`, `$GCP_WEIGHTS_BUCKET`, `$GCP_LLAMA_IMAGE`) paired with a `required_env_vars` checklist.
-
-```bash
-# Claude Code
-claude mcp add --transport http low-budget https://mcp.hanxiao.io/low-budget
-```
-
-```json
-{
-  "mcpServers": {
-    "low-budget": {
-      "type": "http",
-      "url": "https://mcp.hanxiao.io/low-budget"
-    }
-  }
-}
-```
-
-| Tool | Purpose |
-| --- | --- |
-| `list_gpus` | List all eight GCP GPU tiers with NVIDIA GPU name, GCP SKU, VRAM, RAM, pricing, and capability ceiling |
-| `recommend_model` | Solve `min_cost(max_perf(model))` for a modality, GPU, budget, vision/edit/I2V/clone, or context constraint |
-| `get_recipe` | Return self-contained `gcloud` and serving commands or Cloud Run YAML with `required_env_vars` |
 
 ## Repository layout
 

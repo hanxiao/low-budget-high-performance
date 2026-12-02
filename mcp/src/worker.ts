@@ -15,7 +15,7 @@ export interface Env {
 
 const SERVER_INFO = {
   name: "low-budget-high-performance",
-  title: "min_cost(max_perf(model)) — GCP GPU Serving Frontier",
+  title: "min_cost(max_perf(model)) — for faster & cheaper RSI experiment cycle",
   version: "1.0.0",
   websiteUrl: "https://hanxiao.io/low-budget-high-performance-model/",
 };
