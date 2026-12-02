@@ -1,0 +1,22 @@
+{
+  "category": "image",
+  "model": "Qwen-Image-2.1-Turbo (GGUF Q4)",
+  "hf_id": "unsloth/Qwen-Image-2.1-Turbo-GGUF",
+  "engine": "sd.cpp",
+  "status": "ok",
+  "elo": 1064,
+  "edit": true,
+  "resolution": "1024x1024",
+  "steps": 8,
+  "sec_runs": [
+    4.06,
+    2.83,
+    2.83
+  ],
+  "sec_median": 2.83,
+  "imgs_per_hr": 1272.1,
+  "peak_vram_gib": null,
+  "tag": "g4-full-img-qwen-image-2.1-turbo-q4km-sdcpp",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB",
+  "timestamp": "2026-12-02T10:24:05Z"
+}

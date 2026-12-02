@@ -1,0 +1,22 @@
+{
+  "category": "image",
+  "model": "FLUX.3 Image Klein (Q8)",
+  "hf_id": "unsloth/flux-3-image-klein-GGUF",
+  "engine": "sd.cpp",
+  "status": "ok",
+  "elo": 1039,
+  "edit": true,
+  "resolution": "1024x1024",
+  "steps": 4,
+  "sec_runs": [
+    2.78,
+    1.21,
+    1.21
+  ],
+  "sec_median": 1.21,
+  "imgs_per_hr": 2975.2,
+  "peak_vram_gib": null,
+  "tag": "g4-full-img-flux3-klein-q80-sdcpp",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB",
+  "timestamp": "2026-12-02T10:36:24Z"
+}

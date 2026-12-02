@@ -1,0 +1,25 @@
+{
+  "tag": "g4-full-vid-wan22-a14b-lightx2v-4step-480p",
+  "category": "video",
+  "model": "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+  "distill": "lightx2v/Wan2.2-Distill-Loras (4-step)",
+  "engine": "diffusers+lightx2v",
+  "status": "ok",
+  "resolution": "832x480",
+  "frames": 81,
+  "fps": 16,
+  "clip_sec": 5.06,
+  "steps": 4,
+  "offload": false,
+  "load_s": 126.2,
+  "warmup_s": 29.32,
+  "sec_runs": [
+    27.31,
+    27.45
+  ],
+  "sec_median": 27.38,
+  "clips_per_hr": 131.48,
+  "peak_vram_gib": 67.85,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "timestamp": "2026-12-02T10:56:33Z"
+}

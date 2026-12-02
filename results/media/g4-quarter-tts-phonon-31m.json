@@ -1,0 +1,17 @@
+{
+  "category": "audio",
+  "sub": "tts",
+  "model": "gradium/phonon-31m-en",
+  "engine": "transformers",
+  "status": "ok",
+  "load_s": 6.2,
+  "prompt_chars": 196,
+  "audio_sec": 10.16,
+  "sec_median": 1.481,
+  "rtf_median": 6.9,
+  "chars_per_sec": 132.3,
+  "peak_vram_gib": 0.07,
+  "tag": "g4-quarter-tts-phonon-31m",
+  "gpu": "NVIDIA RTX Pro 6000 Blackwell DC-1-24Q, 24576 MiB",
+  "timestamp": "2026-12-02T10:27:42Z"
+}

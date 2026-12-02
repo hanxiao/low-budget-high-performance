@@ -10,9 +10,11 @@ Boots `common-cu129-ubuntu-2404-nvidia-580` on `hyperdisk-balanced` with 0 or 4 
 | --- | --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: |
 | `g4-full-ds41-flash` | DeepSeek-V4.1-Flash-1017 | llama.cpp | 32 | Yes | UD-IQ1_S (233 GB, 122 GB active + NVMe Engram) | draft-dspark n=2 (Q8_0) | 131,072 | 679 / 691 | 67.7 / 76.0 | $8.22 |
 | `g4-full-inkling2-small` | Inkling-2-Small | llama.cpp | 31 | Yes | UD-IQ1_S (171.7 GB) | none | 131,072 | 315 / 328 | 35.5 / 35.3 | $17.61 |
+| `g4-full-ling31-flash-1019` | Ling-3.1-Flash-1019 | llama.cpp | 30 | No | IQ1_S (131.0 GB) | none | 131,072 | 623 / 621 | 52.9 / 52.9 | $11.81 |
 | `g4-full-minimax-m31-flash` | MiniMax-M3.1-Flash | llama.cpp | 29 | Yes | UD-IQ1_M (129.4 GB) | draft-dspark n=2 (Q8_0) | 131,072 | 336 / 308 | 35.5 / 35.5 | $17.61 |
 | `g4-full-flashnext-iq1s` | Qwen3.8-Flash-Next | llama.cpp | 28 | Yes | UD-IQ1_S (66.4 GB) | draft-mtp n=5 | 262,144 | 4171 / 3946 | 226.5 / 237.9 | $2.63 |
 | `g4-full-glm53-flash` | GLM-5.3-Flash | llama.cpp | 28 | Yes | UD-IQ1_S (93.1 GB) | draft-mtp n=2 (built-in) | 382,720 | 1925 / 1568 | 129.1 / 124.0 | $4.84 |
+| `g4-full-mimo-v26-flash-nvfp4` | MiMo-V2.6-Flash-MOPD | llama.cpp | 27 | Yes | NVFP4 exact + GPU expert cache | draft-dflash (Q8_0) | 524,288 | 5300 / 4500 | 77.0 / 77.0 | $8.12 |
 | `g4-full-qwen38-27b-dflash2` | Qwen3.8-27B | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 262,144 | 3938 / 3602 | 212.0 / 244.8 | $2.55 |
 | `g4-full-nanbeige43-33b` | Nanbeige4.3-33B | llama.cpp | 20 | No | Q4_K_M (20.8 GB) | none | 524,288 | 3665 / 2416 | 60.4 / 60.4 | $10.35 |
 | `g4-full-nemotron35-super-120b` | Nemotron-3.5-Super-VL-120B | llama.cpp | 13.6 | Yes | NVFP4 (77.7 GB) | draft-lilicorr n=3 | 1,048,576 | 3966 / 4231 | 146.1 / 167.7 | $3.73 |
@@ -46,6 +48,19 @@ HOST=<vm-ip> RECIPE=g4-full-inkling2-small bash scripts/serve.sh
 
 # Direct llama-server command (runs on VM):
 /opt/llama/llama-server -m /opt/models_active/inkling2-small/UD-IQ1_S/Inkling-2-Small-UD-IQ1_S-00001-of-00005.gguf --mmproj /opt/models_active/inkling2-small/mmproj-F16.gguf -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 -c 131072 -ub 512 -b 2048 --n-cpu-moe 24 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-ling31-flash-1019` (Ling-3.1-Flash-1019)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='bartowski/Ling-3.1-flash-1019-GGUF|Ling-3.1-flash-1019-IQ1_S/*|ling31' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-ling31-flash-1019 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/ling31/Ling-3.1-flash-1019-IQ1_S/Ling-3.1-flash-1019-IQ1_S-00001-of-00004.gguf -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 -c 131072 -ub 512 -b 2048 --n-cpu-moe 20 --jinja --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-full-minimax-m31-flash` (MiniMax-M3.1-Flash)
@@ -85,6 +100,19 @@ HOST=<vm-ip> RECIPE=g4-full-glm53-flash bash scripts/serve.sh
 
 # Direct llama-server command (runs on VM):
 /opt/llama/llama-server -m /opt/models_active/glm53-flash/UD-IQ1_S/GLM-5.3-Flash-UD-IQ1_S-00001-of-00003.gguf --spec-type draft-mtp --spec-draft-n-max 2 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-mimo-v26-flash-nvfp4` (MiMo-V2.6-Flash-MOPD)
+
+```bash
+# 1. Provision VM and download weights
+git clone https://github.com/SSHdotCodes/mimo-v2.6-flash-pro6000 && cd mimo-v2.6-flash-pro6000 && scripts/build.sh && python3 scripts/download.py && python3 scripts/run.py start
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-mimo-v26-flash-nvfp4 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+https://github.com/SSHdotCodes/mimo-v2.6-flash-pro6000
 ```
 
 ### `g4-full-qwen38-27b-dflash2` (Qwen3.8-27B)

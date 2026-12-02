@@ -1,0 +1,22 @@
+{
+  "category": "image",
+  "model": "FLUX.3 Image Klein",
+  "hf_id": "unsloth/flux-3-image-klein-GGUF",
+  "engine": "sd.cpp",
+  "status": "ok",
+  "elo": 1039,
+  "edit": true,
+  "resolution": "1024x1024",
+  "steps": 4,
+  "sec_runs": [
+    4.82,
+    4.12,
+    4.04
+  ],
+  "sec_median": 4.08,
+  "imgs_per_hr": 882.4,
+  "peak_vram_gib": null,
+  "tag": "g4-quarter-img-flux3-klein-q4km-sdcpp",
+  "gpu": "NVIDIA RTX Pro 6000 Blackwell DC-1-24Q, 24576 MiB",
+  "timestamp": "2026-12-02T10:28:22Z"
+}
