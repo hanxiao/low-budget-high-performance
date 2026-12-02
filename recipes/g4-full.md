@@ -1,35 +1,90 @@
-# GCE G4 1x RTX PRO 6000 (`g4-standard-48`, 96 GB VRAM + 180 GiB RAM + 1.5 TB NVMe)
+# RTX PRO 6000 x1 96 GB (GCE `g4-standard-48`)
 
-96 GB GDDR7 Blackwell, 1,524 GB/s bandwidth, 48 vCPU, 180 GiB host RAM, 4 x 375 GiB Local Titanium NVMe SSDs ($0/h extra). $2.25/h DWS Flex-Start, $4.50/h on-demand, $1.74/h Spot.
+96 GB GDDR7 Blackwell, 1,524 GB/s bandwidth, 48 vCPU, 180 GiB host RAM, 4 x 375 GiB Local Titanium NVMe RAID0 ($0/h extra). $2.25/h DWS Flex-Start, $4.50/h on-demand, $1.74/h Spot.
 
-Requires `hyperdisk-balanced` boot disk and either 0 or 4 local NVMe SSDs. Uses standard `common-cu129-ubuntu-2404-nvidia-580` DLVM image (no GRID driver needed for full 1x card).
-
-276 GB combined RAM+VRAM plus 1.5 TB local NVMe eliminates Cloud Run's GCS page-cache cliff and fits 763B DeepSeek-V4.1-Flash-1017 (76.0 tok/s, 131k ctx) and 320B GLM-5.3-Flash (129.1 tok/s, 383k ctx) on one GPU.
+Boots `common-cu129-ubuntu-2404-nvidia-580` on `hyperdisk-balanced` with 0 or 4 local NVMe SSDs. Serves 763B DeepSeek-V4.1-Flash-1017 (AA 32.0, 76.0 tok/s), 594B Inkling-2-Small (AA 31.0), MiniMax-M3.1-Flash (AA 29.0), and 320B GLM-5.3-Flash (AA 28.0, 129.1 tok/s) on one GPU.
 
 ## Verified models
 
-| Recipe ID | Model | Quant | Speculation | Context | Prefill (short / long) | Decode on / off | $/M out (best) |
-| --- | --- | --- | --- | ---: | --- | --- | ---: |
-| `g4-full-gemma4-26b-a4b` | Gemma-4-26B-A4B-it-QAT | UD-Q4_K_XL (14.3 GB) | draft-mtp n=4 | 262,144 | 12671 / 10386 | 433.1 / 476.5 | $1.31 |
-| `g4-full-qwen38-27b-dflash2` | Qwen3.8-27B | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 262,144 | 3938 / 3602 | 212.0 / 244.8 | $2.55 |
-| `g4-full-flashnext-iq1s` | Qwen3.8-Flash-Next | UD-IQ1_S (66.4 GB) | draft-mtp n=5 | 262,144 | 4171 / 3946 | 226.5 / 237.9 | $2.63 |
-| `g4-full-gemma4-31b-qat` | Gemma-4-31B-it-QAT | UD-Q4_K_XL (17.3 GB) | draft-mtp n=4 | 262,144 | 3750 / 2580 | 181.4 / 190.2 | $3.29 |
-| `g4-full-nemotron35-super-120b` | Nemotron-3.5-Super-VL-120B | NVFP4 (77.7 GB) | draft-lilicorr n=3 | 1,048,576 | 3966 / 4231 | 146.1 / 167.7 | $3.73 |
-| `g4-full-glm53-flash` | GLM-5.3-Flash | UD-IQ1_S (93.1 GB) | draft-mtp n=2 (built-in) | 382,720 | 1925 / 1568 | 129.1 / 124.0 | $4.84 |
-| `g4-full-ornith15-122b` | Ornith-1.5-122B | UD-Q4_K_XL (79.7 GB) | none | 262,144 | 4830 / 4504 | 111.6 / 111.6 | $5.60 |
-| `g4-full-ds41-flash` | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (233 GB, 122 GB active + NVMe Engram) | draft-dspark n=2 (Q8_0) | 131,072 | 679 / 691 | 67.7 / 76.0 | $8.22 |
-| `g4-full-nanbeige43-33b` | Nanbeige4.3-33B | Q4_K_M (20.8 GB) | none | 524,288 | 3665 / 2416 | 60.4 / 60.4 | $10.35 |
+| Recipe ID | Model | Engine | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M out |
+| --- | --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: |
+| `g4-full-ds41-flash` | DeepSeek-V4.1-Flash-1017 | llama.cpp | 32 | Yes | UD-IQ1_S (233 GB, 122 GB active + NVMe Engram) | draft-dspark n=2 (Q8_0) | 131,072 | 679 / 691 | 67.7 / 76.0 | $8.22 |
+| `g4-full-inkling2-small` | Inkling-2-Small | llama.cpp | 31 | Yes | UD-IQ1_S (171.7 GB) | none | 131,072 | 315 / 328 | 35.5 / 35.3 | $17.61 |
+| `g4-full-minimax-m31-flash` | MiniMax-M3.1-Flash | llama.cpp | 29 | Yes | UD-IQ1_M (129.4 GB) | draft-dspark n=2 (Q8_0) | 131,072 | 336 / 308 | 35.5 / 35.5 | $17.61 |
+| `g4-full-flashnext-iq1s` | Qwen3.8-Flash-Next | llama.cpp | 28 | Yes | UD-IQ1_S (66.4 GB) | draft-mtp n=5 | 262,144 | 4171 / 3946 | 226.5 / 237.9 | $2.63 |
+| `g4-full-glm53-flash` | GLM-5.3-Flash | llama.cpp | 28 | Yes | UD-IQ1_S (93.1 GB) | draft-mtp n=2 (built-in) | 382,720 | 1925 / 1568 | 129.1 / 124.0 | $4.84 |
+| `g4-full-qwen38-27b-dflash2` | Qwen3.8-27B | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 262,144 | 3938 / 3602 | 212.0 / 244.8 | $2.55 |
+| `g4-full-nanbeige43-33b` | Nanbeige4.3-33B | llama.cpp | 20 | No | Q4_K_M (20.8 GB) | none | 524,288 | 3665 / 2416 | 60.4 / 60.4 | $10.35 |
+| `g4-full-nemotron35-super-120b` | Nemotron-3.5-Super-VL-120B | llama.cpp | 13.6 | Yes | NVFP4 (77.7 GB) | draft-lilicorr n=3 | 1,048,576 | 3966 / 4231 | 146.1 / 167.7 | $3.73 |
+| `g4-full-gemma4-31b-qat` | Gemma-4-31B-it-QAT | llama.cpp | 4.4 | Yes | UD-Q4_K_XL (17.3 GB) | draft-mtp n=4 | 262,144 | 3750 / 2580 | 181.4 / 190.2 | $3.29 |
+| `g4-full-gemma4-26b-a4b` | Gemma-4-26B-A4B-it-QAT | llama.cpp | 4 | Yes | UD-Q4_K_XL (14.3 GB) | draft-mtp n=4 | 262,144 | 12671 / 10386 | 433.1 / 476.5 | $1.31 |
+| `g4-full-ornith15-122b` | Ornith-1.5-122B | llama.cpp | - | Yes | UD-Q4_K_XL (79.7 GB) | none | 262,144 | 4830 / 4504 | 111.6 / 111.6 | $5.60 |
 
 ## Deploy commands
 
-### `g4-full-gemma4-26b-a4b` (Gemma-4-26B-A4B-it-QAT)
+### `g4-full-ds41-flash` (DeepSeek-V4.1-Flash-1017)
 
 ```bash
 # 1. Provision VM and download weights
-NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/gemma-4-26B-A4B-it-qat-GGUF|*UD-Q4_K_XL.gguf mtp-gemma-4-26B-A4B-it.gguf mmproj-F16.gguf|gemma4-26b' bash scripts/deploy-vm.sh
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/DeepSeek-V4.1-Flash-1017-GGUF|UD-IQ1_S/* *dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf|ds41-flash' bash scripts/deploy-vm.sh
 
 # 2. Start OpenAI-compatible server on port 8080
-HOST=<vm-ip> RECIPE=g4-full-gemma4-26b-a4b bash scripts/serve.sh
+HOST=<vm-ip> RECIPE=g4-full-ds41-flash bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/ds41-flash/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf -md /opt/models_active/ds41-flash/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 2 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 -c 131072 -ub 512 -b 2048 --load-mode mmap --lazy-mode on --override-tensor per_layer_token_embd.weight=CPU --n-cpu-moe 12 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-inkling2-small` (Inkling-2-Small)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/Inkling-2-Small-GGUF|UD-IQ1_S/* mmproj-F16.gguf|inkling2-small' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-inkling2-small bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/inkling2-small/UD-IQ1_S/Inkling-2-Small-UD-IQ1_S-00001-of-00005.gguf --mmproj /opt/models_active/inkling2-small/mmproj-F16.gguf -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 -c 131072 -ub 512 -b 2048 --n-cpu-moe 24 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-minimax-m31-flash` (MiniMax-M3.1-Flash)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/MiniMax-M3.1-Flash-GGUF|UD-IQ1_M/* *dspark-MiniMax-M3.1-Flash-Q8_0.gguf mmproj-BF16.gguf|minimax-m31-flash' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-minimax-m31-flash bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/minimax-m31-flash/UD-IQ1_M/MiniMax-M3.1-Flash-UD-IQ1_M-00001-of-00004.gguf --mmproj /opt/models_active/minimax-m31-flash/mmproj-BF16.gguf -md /opt/models_active/minimax-m31-flash/dspark-MiniMax-M3.1-Flash-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 2 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 -c 131072 -ub 512 -b 2048 --n-cpu-moe 28 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-flashnext-iq1s` (Qwen3.8-Flash-Next)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/Qwen3.8-Flash-Next-GGUF|UD-IQ1_S/* *mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf|flashnext' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-flashnext-iq1s bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/flashnext/UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00001-of-00003.gguf -md /opt/models_active/flashnext/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf --spec-type draft-mtp --spec-draft-n-max 5 -ngl 99 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-glm53-flash` (GLM-5.3-Flash)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/GLM-5.3-Flash-GGUF|UD-IQ1_S/*|glm53-flash' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-glm53-flash bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/glm53-flash/UD-IQ1_S/GLM-5.3-Flash-UD-IQ1_S-00001-of-00003.gguf --spec-type draft-mtp --spec-draft-n-max 2 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-full-qwen38-27b-dflash2` (Qwen3.8-27B)
@@ -41,66 +96,9 @@ z-lab/Qwen3.8-27B-DFlash2-GGUF|*Q4_K_M.gguf|dflash2' bash scripts/deploy-vm.sh
 
 # 2. Start OpenAI-compatible server on port 8080
 HOST=<vm-ip> RECIPE=g4-full-qwen38-27b-dflash2 bash scripts/serve.sh
-```
 
-### `g4-full-flashnext-iq1s` (Qwen3.8-Flash-Next)
-
-```bash
-# 1. Provision VM and download weights
-NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/Qwen3.8-Flash-Next-GGUF|UD-IQ1_S/* *mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf|flashnext' bash scripts/deploy-vm.sh
-
-# 2. Start OpenAI-compatible server on port 8080
-HOST=<vm-ip> RECIPE=g4-full-flashnext-iq1s bash scripts/serve.sh
-```
-
-### `g4-full-gemma4-31b-qat` (Gemma-4-31B-it-QAT)
-
-```bash
-# 1. Provision VM and download weights
-NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/gemma-4-31B-it-qat-GGUF|*UD-Q4_K_XL.gguf mtp-gemma-4-31B-it.gguf mmproj-F16.gguf|gemma4-31b' bash scripts/deploy-vm.sh
-
-# 2. Start OpenAI-compatible server on port 8080
-HOST=<vm-ip> RECIPE=g4-full-gemma4-31b-qat bash scripts/serve.sh
-```
-
-### `g4-full-nemotron35-super-120b` (Nemotron-3.5-Super-VL-120B)
-
-```bash
-# 1. Provision VM and download weights
-NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF|NVFP4/* LiLiCorr/*|nemotron-super' bash scripts/deploy-vm.sh
-
-# 2. Start OpenAI-compatible server on port 8080
-HOST=<vm-ip> RECIPE=g4-full-nemotron35-super-120b bash scripts/serve.sh
-```
-
-### `g4-full-glm53-flash` (GLM-5.3-Flash)
-
-```bash
-# 1. Provision VM and download weights
-NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/GLM-5.3-Flash-GGUF|UD-IQ1_S/*|glm53-flash' bash scripts/deploy-vm.sh
-
-# 2. Start OpenAI-compatible server on port 8080
-HOST=<vm-ip> RECIPE=g4-full-glm53-flash bash scripts/serve.sh
-```
-
-### `g4-full-ornith15-122b` (Ornith-1.5-122B)
-
-```bash
-# 1. Provision VM and download weights
-NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/Ornith-1.5-122B-GGUF|UD-Q4_K_XL/*|ornith122b' bash scripts/deploy-vm.sh
-
-# 2. Start OpenAI-compatible server on port 8080
-HOST=<vm-ip> RECIPE=g4-full-ornith15-122b bash scripts/serve.sh
-```
-
-### `g4-full-ds41-flash` (DeepSeek-V4.1-Flash-1017)
-
-```bash
-# 1. Provision VM and download weights
-NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/DeepSeek-V4.1-Flash-1017-GGUF|UD-IQ1_S/* *dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf|ds41-flash' bash scripts/deploy-vm.sh
-
-# 2. Start OpenAI-compatible server on port 8080
-HOST=<vm-ip> RECIPE=g4-full-ds41-flash bash scripts/serve.sh
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf --mmproj /opt/models_active/qwen38-27b/mmproj-F16.gguf -md /opt/models_active/dflash2/Qwen3.8-27B-DFlash2-Q4_K_M.gguf --spec-type draft-dflash2 --spec-draft-n-max 7 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-full-nanbeige43-33b` (Nanbeige4.3-33B)
@@ -111,4 +109,59 @@ NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='bartowski/Nanbeige_Nanbeige4.3
 
 # 2. Start OpenAI-compatible server on port 8080
 HOST=<vm-ip> RECIPE=g4-full-nanbeige43-33b bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/nanbeige43/Nanbeige_Nanbeige4.3-33B-Q4_K_M.gguf -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-nemotron35-super-120b` (Nemotron-3.5-Super-VL-120B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF|NVFP4/* LiLiCorr/*|nemotron-super' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-nemotron35-super-120b bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/nemotron-super/NVFP4/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4-00001-of-00003.gguf -md /opt/models_active/nemotron-super/LiLiCorr/lilicorr-NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4.gguf --spec-type draft-lilicorr --spec-draft-n-max 3 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-gemma4-31b-qat` (Gemma-4-31B-it-QAT)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/gemma-4-31B-it-qat-GGUF|*UD-Q4_K_XL.gguf mtp-gemma-4-31B-it.gguf mmproj-F16.gguf|gemma4-31b' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-gemma4-31b-qat bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/gemma4-31b/gemma-4-31B-it-qat-UD-Q4_K_XL.gguf --mmproj /opt/models_active/gemma4-31b/mmproj-F16.gguf -md /opt/models_active/gemma4-31b/mtp-gemma-4-31B-it.gguf --spec-type draft-mtp --spec-draft-n-max 4 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-gemma4-26b-a4b` (Gemma-4-26B-A4B-it-QAT)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/gemma-4-26B-A4B-it-qat-GGUF|*UD-Q4_K_XL.gguf mtp-gemma-4-26B-A4B-it.gguf mmproj-F16.gguf|gemma4-26b' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-gemma4-26b-a4b bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/gemma4-26b/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf --mmproj /opt/models_active/gemma4-26b/mmproj-F16.gguf -md /opt/models_active/gemma4-26b/mtp-gemma-4-26B-A4B-it.gguf --spec-type draft-mtp --spec-draft-n-max 4 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-ornith15-122b` (Ornith-1.5-122B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/Ornith-1.5-122B-GGUF|UD-Q4_K_XL/*|ornith122b' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-ornith15-122b bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/ornith122b/UD-Q4_K_XL/Ornith-1.5-122B-UD-Q4_K_XL-00001-of-00002.gguf -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
 ```

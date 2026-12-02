@@ -1,46 +1,96 @@
 # RTX PRO 6000 x1/2 48 GB (GCE `g4-standard-24`, MIG `2g.48gb`)
 
-48 GB GDDR7 Blackwell, 765 GB/s bandwidth, 24 vCPU, 90 GiB host RAM, 750 GiB Local Titanium SSD. $1.29/h DWS Flex-Start (non-preemptible up to 7 days), $2.59/h on-demand, $1.00/h Spot.
+48 GB GDDR7 Blackwell, 765 GB/s bandwidth, 24 vCPU, 90 GiB host RAM, 750 GiB Local SSD. $1.29/h DWS Flex-Start, $2.59/h on-demand, $1.00/h Spot.
 
-Boots clean `ubuntu-2404-lts-amd64` with `hyperdisk-balanced`, `--scopes=cloud-platform`, the official GCP GRID vGPU driver (`580.159.03`), and pip CUDA 12 runtime libraries. `scripts/deploy-vm.sh` automates this.
-
-With 48 GB VRAM plus 90 GiB host RAM, `g4-standard-24` runs 125B Qwen3.8-Flash-Next (`UD-IQ1_S`, AA Index 28.0) with vision and MTP at 170.1 tok/s ($2.11/M Flex) by placing the 26.8 GB per-layer n-gram table in host RAM via `--override-tensor per_layer_token_embd.weight=CPU`.
+Uses the same GRID vGPU driver and CUDA 12 runtime bootstrap automated by `scripts/deploy-vm.sh`. With 48 GB VRAM plus 90 GiB RAM, `g4-standard-24` runs 125B Qwen3.8-Flash-Next (`UD-IQ1_S`, AA 28.0) with vision and MTP at 170.1 tok/s ($2.11/M Flex) by placing the 26.8 GB per-layer n-gram table in host RAM.
 
 ## Verified models
 
-| Recipe ID | Model | AA v5 | Vision | Quant | Speculation | Context | Prefill | Decode on / off | $/M Flex |
-| --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: |
-| `g4-half-flashnext-iq1s` | Qwen3.8-Flash-Next | 28.0 | Yes | UD-IQ1_S (66.4 GB) | draft-mtp n=5 | 262,144 | 2473 / 2278 | 140.1 / 170.1 | $2.11 |
-| `g4-half-qwen38-27b-dflash2` | Qwen3.8-27B | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 262,144 | 2210 / 1967 | 141.5 / 161.5 | $2.23 |
-| `g4-half-inkling-q8` | Inkling-2-Mini | 20.1 | Yes | UD-Q8_K_XL (21.3 GB, lossless) | draft-dspark n=3 | 1,048,576 | 3367 / 3017 | 124.6 / 124.6 | $2.88 |
-| `g4-half-gemma4-26b-a4b` | Gemma-4-26B-A4B-it-QAT | 4.0 | Yes | UD-Q4_K_XL (14.3 GB) | draft-mtp n=4 | 262,144 | 7739 / 5356 | 301.1 / 304.3 | $1.18 |
+| Recipe ID | Model | Engine | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M out |
+| --- | --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: |
+| `g4-half-flashnext-iq1s` | Qwen3.8-Flash-Next | llama.cpp | 28 | Yes | UD-IQ1_S (66.4 GB) | draft-mtp n=5 | 262,144 | 2473 / 2278 | 140.1 / 170.1 | $2.11 |
+| `g4-half-qwen38-27b-dflash2` | Qwen3.8-27B | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 262,144 | 2210 / 1967 | 141.5 / 161.5 | $2.23 |
+| `g4-half-inkling-q8` | Inkling-2-Mini | llama.cpp | 20.1 | Yes | UD-Q8_K_XL (21.3 GB, lossless) | draft-dspark n=3 | 1,048,576 | 3367 / 3017 | 124.6 / 124.6 | $2.88 |
+| `g4-half-nemotron35-lightning-30b` | Nemotron-3.5-Lightning-30B-A3B | llama.cpp | 6 | No | UD-Q4_K_XL (25.5 GB) | none | 1,048,576 | 7551 / 7413 | 182.5 / 182.5 | $1.97 |
+| `g4-half-gemma4-26b-a4b` | Gemma-4-26B-A4B-it-QAT | llama.cpp | 4 | Yes | UD-Q4_K_XL (14.3 GB) | draft-mtp n=4 | 262,144 | 7739 / 5356 | 301.1 / 304.3 | $1.18 |
+| `g4-half-nemotron35-bolt-74b-q3` | Nemotron-3.5-Bolt-74B-A9B | llama.cpp | - | Yes | UD-Q3_K_XL (39.0 GB) | draft-dflash n=5 | 262,144 | 2555 / 2534 | 161.6 / 167.8 | $2.14 |
 
 ## Deploy commands
 
 ### `g4-half-flashnext-iq1s` (Qwen3.8-Flash-Next)
 
 ```bash
+# 1. Provision VM and download weights
 NAME=lbhp-g4h TIER=g4-half PROV=FLEX_START MODELS='unsloth/Qwen3.8-Flash-Next-GGUF|UD-IQ1_S/* *mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf mmproj-F16.gguf|flashnext' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
 HOST=<vm-ip> RECIPE=g4-half-flashnext-iq1s bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/flashnext/UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00001-of-00003.gguf --mmproj /opt/models_active/flashnext/mmproj-F16.gguf -md /opt/models_active/flashnext/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf --spec-type draft-mtp --spec-draft-n-max 5 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 1024 -ub 512 -b 2048 --load-mode mmap --lazy-mode on --override-tensor per_layer_token_embd.weight=CPU --jinja --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-half-qwen38-27b-dflash2` (Qwen3.8-27B)
 
 ```bash
+# 1. Provision VM and download weights
 NAME=lbhp-g4h TIER=g4-half PROV=FLEX_START MODELS=$'unsloth/Qwen3.8-27B-GGUF|*UD-Q4_K_XL.gguf mmproj-F16.gguf|qwen38-27b\nz-lab/Qwen3.8-27B-DFlash2-GGUF|*Q4_K_M.gguf|dflash2' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
 HOST=<vm-ip> RECIPE=g4-half-qwen38-27b-dflash2 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf --mmproj /opt/models_active/qwen38-27b/mmproj-F16.gguf -md /opt/models_active/dflash2/Qwen3.8-27B-DFlash2-Q4_K_M.gguf --spec-type draft-dflash2 --spec-draft-n-max 7 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 768 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-half-inkling-q8` (Inkling-2-Mini)
 
 ```bash
+# 1. Provision VM and download weights
 NAME=lbhp-g4h TIER=g4-half PROV=FLEX_START MODELS='unsloth/Inkling-2-Mini-GGUF|*UD-Q8_K_XL.gguf *dspark-Inkling-2-Mini-Q8_0.gguf mmproj-F16.gguf|inkling' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
 HOST=<vm-ip> RECIPE=g4-half-inkling-q8 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/inkling/Inkling-2-Mini-UD-Q8_K_XL.gguf --mmproj /opt/models_active/inkling/mmproj-F16.gguf -md /opt/models_active/inkling/dspark-Inkling-2-Mini-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 3 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 768 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-half-nemotron35-lightning-30b` (Nemotron-3.5-Lightning-30B-A3B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4h TIER=g4-half PROV=FLEX_START MODELS='unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF|*UD-Q4_K_XL.gguf|nem-lightning' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-half-nemotron35-lightning-30b bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/nem-lightning/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-UD-Q4_K_XL.gguf -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 768 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-half-gemma4-26b-a4b` (Gemma-4-26B-A4B-it-QAT)
 
 ```bash
+# 1. Provision VM and download weights
 NAME=lbhp-g4h TIER=g4-half PROV=FLEX_START MODELS='unsloth/gemma-4-26B-A4B-it-qat-GGUF|*UD-Q4_K_XL.gguf mtp-gemma-4-26B-A4B-it.gguf mmproj-F16.gguf|gemma4-26b' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
 HOST=<vm-ip> RECIPE=g4-half-gemma4-26b-a4b bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/gemma4-26b/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf --mmproj /opt/models_active/gemma4-26b/mmproj-F16.gguf -md /opt/models_active/gemma4-26b/mtp-gemma-4-26B-A4B-it.gguf --spec-type draft-mtp --spec-draft-n-max 4 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 768 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-half-nemotron35-bolt-74b-q3` (Nemotron-3.5-Bolt-74B-A9B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4h TIER=g4-half PROV=FLEX_START MODELS='unsloth/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-GGUF|*UD-Q3_K_XL.gguf *dflash-NVIDIA-Nemotron-3.5-Bolt-74B-A9B-NVFP4.gguf mmproj-BF16.gguf|nem-bolt74' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-half-nemotron35-bolt-74b-q3 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/nem-bolt74/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-UD-Q3_K_XL.gguf --mmproj /opt/models_active/nem-bolt74/mmproj-BF16.gguf -md /opt/models_active/nem-bolt74/dflash-NVIDIA-Nemotron-3.5-Bolt-74B-A9B-NVFP4.gguf --spec-type draft-dflash --spec-draft-n-max 5 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 768 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
 ```

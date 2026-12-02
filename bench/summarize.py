@@ -32,26 +32,40 @@ def row(d):
 def validate_catalog(path="catalog.json"):
     cat = json.load(open(path))
     errors = []
+    # 1. Validate all LLM recipes
     for r in cat["recipes"]:
         rf = r["result_file"]
-        if rf.startswith("external:"):
-            continue
-        if not os.path.exists(rf):
-            errors.append(f"{r['id']}: missing {rf}")
-            continue
-        raw = json.load(open(rf))
-        if raw.get("served_ctx") != r["ctx"]:
-            errors.append(f"{r['id']}: ctx mismatch {r['ctx']} vs {raw.get('served_ctx')}")
-        on = (raw.get("thinking_on") or {}).get("decode_tps_median")
-        off = (raw.get("thinking_off") or {}).get("decode_tps_median")
-        if on != r["decode_thinking_on_tps"] or off != r["decode_thinking_off_tps"]:
-            errors.append(f"{r['id']}: decode mismatch {r['decode_thinking_on_tps']}/{r['decode_thinking_off_tps']} vs {on}/{off}")
+        if not rf.startswith("external:"):
+            if not os.path.exists(rf):
+                errors.append(f"{r['id']}: missing {rf}")
+            else:
+                raw = json.load(open(rf))
+                if raw.get("served_ctx") != r["ctx"]:
+                    errors.append(f"{r['id']}: ctx mismatch {r['ctx']} vs {raw.get('served_ctx')}")
+                on = (raw.get("thinking_on") or {}).get("decode_tps_median")
+                off = (raw.get("thinking_off") or {}).get("decode_tps_median")
+                if on != r["decode_thinking_on_tps"] or off != r["decode_thinking_off_tps"]:
+                    errors.append(f"{r['id']}: decode mismatch {r['decode_thinking_on_tps']}/{r['decode_thinking_off_tps']} vs {on}/{off}")
+        doc = cat["machines"][r["machine_key"]]["recipe_doc"]
+        if doc.startswith("recipes/"):
+            if not os.path.exists(doc) or f"`{r['id']}`" not in open(doc).read():
+                errors.append(f"{r['id']}: missing from {doc}")
+    # 2. Validate all media recipes (image, video, audio)
+    media_doc = open("recipes/media.md").read() if os.path.exists("recipes/media.md") else ""
+    media_cnt = 0
+    for mod, items in (cat.get("media") or {}).items():
+        for r in items:
+            media_cnt += 1
+            if not os.path.exists(r["result_file"]):
+                errors.append(f"{r['id']}: missing {r['result_file']}")
+            if f"`{r['id']}`" not in media_doc:
+                errors.append(f"{r['id']}: missing from recipes/media.md")
     if errors:
         print("CATALOG VALIDATION FAILED:", file=sys.stderr)
         for e in errors:
             print("  -", e, file=sys.stderr)
         return 1
-    print(f"OK: all {len(cat['recipes'])} recipes in {path} match raw results/*.json")
+    print(f"OK: all {len(cat['recipes'])} LLM + {media_cnt} media ({len(cat['recipes'])+media_cnt} total) recipes match raw results and recipes/*.md")
     return 0
 
 
