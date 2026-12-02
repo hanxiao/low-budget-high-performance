@@ -12,6 +12,20 @@
   <a href="https://mcp.hanxiao.io/low-budget"><b>MCP</b></a>
 </p>
 
+<p align="center">
+  <a href="#t4-16-gb-gce-n1-standard-4-054h-od-031h-spot">T4 16GB</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#l4-24-gb-gce-g2-standard-8-085h-od-051h-spot">L4 24GB</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#rtx-pro-6000-x14-24-gb-gce-g4-standard-12-mig-1g24gb-065h-flex-129h-od">RTX PRO 6000 &times;1/4 (24GB)</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#rtx-pro-6000-x12-48-gb-gce-g4-standard-24-129h-flex-and-cloud-run-159h">RTX PRO 6000 &times;1/2 (48GB)</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#rtx-pro-6000-x1-96-gb-gce-g4-standard-48-225h-flex-and-cloud-run-319h">RTX PRO 6000 &times;1 (96GB)</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#a100-40-gb-gce-a2-highgpu-1g-367h-od">A100 40GB</a>
+</p>
+
 ## Why
 
 One of the core success metrics of recursive self-improvement (RSI) is a cheaper and faster experiment cycle, where agents explore ideas and architectures at scale. In practice, however, an AI research agent spins up an A100 or RTX PRO 6000 and then runs an old 3B model on it. This creates two problems: first, those old models have no value in current AI research, not even as a baseline; second, it is a complete waste of hardware, with VRAM utilization sitting below 20% because the agent plays too conservatively when provisioning. Frontier models rarely have up-to-date knowledge of these deployment recipes, which are scattered across X, Reddit, and release threads.
