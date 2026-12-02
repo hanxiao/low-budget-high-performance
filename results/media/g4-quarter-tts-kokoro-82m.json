@@ -1,0 +1,20 @@
+{
+  "category": "audio",
+  "sub": "tts",
+  "model": "hexgrad/Kokoro-82M",
+  "status": "ok",
+  "load_s": 8.1,
+  "prompt_chars": 196,
+  "audio_sec": 13.35,
+  "sec_median": 0.1186,
+  "rtf_median": 112.6,
+  "chars_per_sec": 1652.6,
+  "peak_vram_gib": 0.82,
+  "tag": "g4-quarter-tts-kokoro-82m",
+  "hardware": {
+    "gpu": "NVIDIA RTX Pro 6000 Blackwell DC-1-24Q MIG 1g.24gb",
+    "vram_gib": 23.69,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T07:25:17Z"
+}

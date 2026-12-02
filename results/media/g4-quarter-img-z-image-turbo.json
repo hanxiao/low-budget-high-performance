@@ -1,0 +1,25 @@
+{
+  "category": "image",
+  "model": "Tongyi-MAI/Z-Image-Turbo",
+  "status": "ok",
+  "resolution": "1024x1024",
+  "steps": 8,
+  "offload": false,
+  "dtype": "torch.bfloat16",
+  "load_s": 95.4,
+  "sec_runs": [
+    8.401,
+    8.334,
+    8.333
+  ],
+  "sec_median": 8.334,
+  "imgs_per_hr": 432.0,
+  "peak_vram_gib": 21.67,
+  "tag": "g4-quarter-img-z-image-turbo",
+  "hardware": {
+    "gpu": "NVIDIA RTX Pro 6000 Blackwell DC-1-24Q MIG 1g.24gb",
+    "vram_gib": 23.69,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T07:29:16Z"
+}

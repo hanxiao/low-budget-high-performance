@@ -1,0 +1,25 @@
+{
+  "category": "image",
+  "model": "Qwen/Qwen-Image-2.1-Turbo",
+  "status": "ok",
+  "resolution": "1024x1024",
+  "steps": 8,
+  "offload": false,
+  "dtype": "torch.bfloat16",
+  "load_s": 28.2,
+  "sec_runs": [
+    2.033,
+    2.033,
+    2.034
+  ],
+  "sec_median": 2.033,
+  "imgs_per_hr": 1770.8,
+  "peak_vram_gib": 36.82,
+  "tag": "g4-full-img-qwen-image-2.1-turbo",
+  "hardware": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "vram_gib": 94.97,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T07:36:36Z"
+}

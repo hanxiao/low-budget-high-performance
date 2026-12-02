@@ -1,0 +1,20 @@
+{
+  "category": "audio",
+  "sub": "tts",
+  "model": "ResembleAI/chatterbox",
+  "status": "ok",
+  "load_s": 14.1,
+  "prompt_chars": 196,
+  "audio_sec": 9.48,
+  "sec_median": 2.068,
+  "rtf_median": 4.58,
+  "chars_per_sec": 94.8,
+  "peak_vram_gib": 3.24,
+  "tag": "g4-full-tts-chatterbox",
+  "hardware": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "vram_gib": 94.97,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T07:34:50Z"
+}

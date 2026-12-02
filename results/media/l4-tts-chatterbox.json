@@ -1,0 +1,20 @@
+{
+  "category": "audio",
+  "sub": "tts",
+  "model": "ResembleAI/chatterbox",
+  "status": "ok",
+  "load_s": 42.5,
+  "prompt_chars": 196,
+  "audio_sec": 9.76,
+  "sec_median": 8.715,
+  "rtf_median": 1.12,
+  "chars_per_sec": 22.5,
+  "peak_vram_gib": 3.27,
+  "tag": "l4-tts-chatterbox",
+  "hardware": {
+    "gpu": "NVIDIA L4",
+    "vram_gib": 23.53,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T07:27:55Z"
+}

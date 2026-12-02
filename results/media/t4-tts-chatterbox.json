@@ -1,0 +1,20 @@
+{
+  "category": "audio",
+  "sub": "tts",
+  "model": "ResembleAI/chatterbox",
+  "status": "ok",
+  "load_s": 38.4,
+  "prompt_chars": 196,
+  "audio_sec": 9.6,
+  "sec_median": 8.745,
+  "rtf_median": 1.1,
+  "chars_per_sec": 22.4,
+  "peak_vram_gib": 3.23,
+  "tag": "t4-tts-chatterbox",
+  "hardware": {
+    "gpu": "Tesla T4",
+    "vram_gib": 15.56,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T07:30:46Z"
+}

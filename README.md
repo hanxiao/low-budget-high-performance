@@ -8,7 +8,7 @@
 
 Interactive Pareto explorer and provisioning workbench: **[hanxiao.io/low-budget-high-performance-model](https://hanxiao.io/low-budget-high-performance-model/)**
 
-We evaluate 46 serving configurations across eight Google Cloud GPU tiers and 14 open-weight models released in 2026, spanning 12B to 763B parameters. We rank models first by intelligence using the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Raw measurements live in `results/` and the deployment index lives in [`catalog.json`](catalog.json).
+We evaluate 77 serving configurations across eight Google Cloud GPU tiers and four modalities: language models (48 configurations across 16 models from 12B to 763B), image generation (10 configurations), video generation (5 configurations), and speech and music generation (14 configurations). For language models we rank first by intelligence using the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Raw measurements live in `results/` and the deployment index lives in [`catalog.json`](catalog.json).
 
 ## Hardware tiers
 
@@ -96,6 +96,8 @@ We measure prefill throughput on 6.3k and 50k token prompts over three runs and 
 | GCP SKU | Engine | Model | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M out | Recipe |
 | --- | --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: | --- |
 | GCE `g4-48` | llama.cpp | DeepSeek-V4.1-Flash 763B | **32.0** | Yes | `UD-IQ1_S` 233 GB | `draft-dspark` n=2 | 131,072 | 679 / 691 | 67.7 / 76.0 | $8.22 | [deploy](recipes/g4-full.md#g4-full-ds41-flash-deepseek-v41-flash-1017) |
+| GCE `g4-48` | llama.cpp | Inkling-2-Small 594B | 31.0 | Yes | `UD-IQ1_S` 172 GB | none | 131,072 | 315 / 328 | 35.5 / 35.3 | $17.71 | [deploy](recipes/g4-full.md) |
+| GCE `g4-48` | llama.cpp | MiniMax-M3.1-Flash | 29.0 | Yes | `UD-IQ1_M` 129 GB | `draft-dspark` n=2 | 131,072 | 336 / 308 | 35.5 / 35.5 | $17.61 | [deploy](recipes/g4-full.md) |
 | GCE `g4-48` | llama.cpp | Qwen3.8-Flash-Next 125B | 28.0 | Yes | `UD-IQ1_S` 66.4 GB | `draft-mtp` n=5 | 262,144 | 4,171 / 3,946 | 226.5 / 237.9 | $2.63 | [deploy](recipes/g4-full.md#g4-full-flashnext-iq1s-qwen38-flash-next) |
 | GCE `g4-48` | llama.cpp | GLM-5.3-Flash 320B | 28.0 | Yes | `UD-IQ1_S` 93.1 GB | `draft-mtp` n=2 | 382,720 | 1,925 / 1,568 | 129.1 / 124.0 | $4.84 | [deploy](recipes/g4-full.md#g4-full-glm53-flash-glm-53-flash) |
 | GCE `g4-48` | llama.cpp | Qwen3.8-27B | 20.1 | Yes | `UD-Q4_K_XL` 16.4 GB | `draft-dflash2` n=7 | 262,144 | 3,938 / 3,602 | 212.0 / 244.8 | $2.55 | [deploy](recipes/g4-full.md#g4-full-qwen38-27b-dflash2-qwen38-27b) |
@@ -112,6 +114,50 @@ We measure prefill throughput on 6.3k and 50k token prompts over three runs and 
 | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: | --- |
 | Qwen3.8-27B | **20.1** | Yes | `UD-Q4_K_XL` 16.4 GB | `draft-mtp` n=4 | 262,144 | 1,153 / 1,074 | 106.8 / **118.8** | **$8.58** | [notes.md](notes.md) |
 | Inkling-2-Mini | **20.1** | Yes | `UD-Q8_K_XL` 21.3 GB | `draft-dspark` n=3 | **1,048,576** | **1,540** / **1,404** | 89.6 / 89.6 | $11.38 | [notes.md](notes.md) |
+
+## Image, video, speech, and music benchmarks
+
+We benchmark image, video, speech, and music generation with PyTorch 2.11 (`cu128`) and `diffusers` using one warmup pass followed by two to five timed passes. Full commands live in [recipes/media.md](recipes/media.md) and raw JSON outputs live in `results/media/`.
+
+### Image generation (1024x1024)
+
+| Model | AA-Image Elo | Edit | NVIDIA GPU (GCP SKU) | Steps | sec/img | imgs/hr | Peak VRAM | $/1k imgs |
+| --- | ---: | :---: | --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen-Image-2.1-Turbo | **1064** | Yes | RTX PRO 6000 x1 (`g4-48` Flex) | 8 | 2.03 | 1,771 | 36.8 GB | **$1.27** |
+| Qwen-Image-2.1-Turbo | **1064** | Yes | RTX PRO 6000 x1/4 (`g4-12` Flex) | 8 | 18.87 | 191 | 16.4 GB | $3.39 |
+| Qwen-Image-2.1 | 1047 | Yes | RTX PRO 6000 x1 (`g4-48` Flex) | 40 | 9.39 | 383 | 36.8 GB | $5.87 |
+| Z-Image-Turbo | 936 | No | RTX PRO 6000 x1 (`g4-48` Flex) | 8 | 1.90 | 1,897 | 21.7 GB | $1.19 |
+| Z-Image-Turbo | 936 | No | RTX PRO 6000 x1/4 (`g4-12` Flex) | 8 | 8.33 | 432 | 21.7 GB | $1.50 |
+| Z-Image-Turbo | 936 | No | L4 (`g2-8` OD) | 8 | 12.24 | 294 | 21.7 GB | $2.90 |
+| FLUX.2-klein-4B | 931 | Yes | RTX PRO 6000 x1 (`g4-48` Flex) | 4 | **0.66** | **5,422** | 17.3 GB | **$0.41** |
+| FLUX.2-klein-4B | 931 | Yes | RTX PRO 6000 x1/4 (`g4-12` Flex) | 4 | 2.51 | 1,432 | 17.3 GB | $0.45 |
+| FLUX.2-klein-4B | 931 | Yes | L4 (`g2-8` OD) | 4 | 3.84 | 937 | 17.3 GB | $0.91 |
+
+### Video generation (5s clips, 30 steps)
+
+| Model | Output | I2V | NVIDIA GPU (GCP SKU) | sec/clip | clips/hr | Peak VRAM | $/clip | $/min video |
+| --- | --- | :---: | --- | ---: | ---: | ---: | ---: | ---: |
+| Wan 2.2 TI2V 5B | 1280x704 24fps | Yes | RTX PRO 6000 x1 (`g4-48` Flex) | **143.6** | **25.1** | 26.5 GB | **$0.090** | **$1.07** |
+| Wan 2.2 TI2V 5B | 1280x704 24fps | Yes | RTX PRO 6000 x1/4 (`g4-12` Flex) | 577.5 | 6.2 | 14.6 GB | $0.104 | $1.24 |
+| Wan 2.2 TI2V 5B | 1280x704 24fps | Yes | L4 (`g2-8` OD) | 885.7 | 4.1 | 14.6 GB | $0.210 | $2.51 |
+| Wan 2.2 A14B (27B MoE) | 832x480 16fps | No | RTX PRO 6000 x1 (`g4-48` Flex) | 351.1 | 10.3 | 67.9 GB | $0.219 | $2.62 |
+| HunyuanVideo 1.5 (8.3B) | 832x480 16fps | No | RTX PRO 6000 x1 (`g4-48` Flex) | 448.2 | 8.0 | 40.7 GB | $0.280 | $3.35 |
+
+### Speech (TTS) and music generation
+
+| Model | Type | Speech Elo | NVIDIA GPU (GCP SKU) | Speed (RTF) | Peak VRAM | $/1M chars | $/hr audio |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Kokoro 82M | TTS | **1060** | RTX PRO 6000 x1/4 (`g4-12` Flex) | 112.6x | 0.8 GB | **$0.11** | **$0.006** |
+| Kokoro 82M | TTS | **1060** | RTX PRO 6000 x1 (`g4-48` Flex) | **289.6x** | 0.8 GB | $0.15 | $0.008 |
+| Kokoro 82M | TTS | **1060** | L4 (`g2-8` OD) | 85.6x | 0.8 GB | $0.18 | $0.010 |
+| Kokoro 82M | TTS | **1060** | T4 (`n1-4` OD) | 44.4x | 0.8 GB | $0.22 | $0.012 |
+| Chatterbox | TTS (Clone) | 1023 | RTX PRO 6000 x1/4 (`g4-12` Flex) | 2.89x | 3.2 GB | $2.95 | $0.224 |
+| Chatterbox | TTS (Clone) | 1023 | RTX PRO 6000 x1 (`g4-48` Flex) | 4.58x | 3.2 GB | $6.70 | $0.491 |
+| Qwen3-TTS 1.7B | TTS (Clone) | 932 | RTX PRO 6000 x1/4 (`g4-12` Flex) | 1.48x | 4.3 GB | $7.35 | $0.437 |
+| Qwen3-TTS 1.7B | TTS (Clone) | 932 | RTX PRO 6000 x1 (`g4-48` Flex) | 1.62x | 4.3 GB | $23.95 | $1.389 |
+| ACE-Step 3.5B | Music (60s) | - | RTX PRO 6000 x1/4 (`g4-12` Flex) | 10.45x | 8.5 GB | - | **$0.062** |
+| ACE-Step 3.5B | Music (60s) | - | RTX PRO 6000 x1 (`g4-48` Flex) | **30.03x** | 8.5 GB | - | $0.075 |
+| ACE-Step 3.5B | Music (60s) | - | L4 (`g2-8` OD) | 8.54x | 8.5 GB | - | $0.100 |
 
 ## Ablations
 
@@ -166,8 +212,8 @@ scripts/g beta run services replace cloudrun/services/half-gemma4-26b.yaml --reg
 
 | Path | Contents |
 | --- | --- |
-| `catalog.json` | Index of all 46 verified recipes, validated by `python3 bench/summarize.py --validate` |
-| `recipes/` | Per-tier playbooks: `t4.md`, `l4.md`, `g4-quarter.md`, `g4-half.md`, `cloudrun-half.md`, `g4-full.md`, `cloudrun-full.md` |
+| `catalog.json` | Index of all 77 verified recipes across LLM, image, video, and audio, validated by `python3 bench/summarize.py --validate` |
+| `recipes/` | Per-tier playbooks (`t4.md`, `l4.md`, `g4-quarter.md`, `g4-half.md`, `cloudrun-half.md`, `g4-full.md`, `cloudrun-full.md`) and `media.md` |
 | `scripts/deploy-vm.sh` | Unified GCE VM deployer for T4, L4, G4 fractional, G4 full, and A100 |
 | `scripts/serve.sh` | Starts `llama-server` on a provisioned VM from a `catalog.json` recipe ID |
 | `scripts/stage-cpu.sh` | Stages GGUF weights into `gs://jinaai-dev-lbhp-weights` from a CPU VM |

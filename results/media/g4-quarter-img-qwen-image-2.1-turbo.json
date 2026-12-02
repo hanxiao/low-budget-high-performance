@@ -1,0 +1,25 @@
+{
+  "category": "image",
+  "model": "Qwen/Qwen-Image-2.1-Turbo",
+  "status": "ok",
+  "resolution": "1024x1024",
+  "steps": 8,
+  "offload": true,
+  "dtype": "torch.bfloat16",
+  "load_s": 63.0,
+  "sec_runs": [
+    19.057,
+    18.871,
+    18.819
+  ],
+  "sec_median": 18.871,
+  "imgs_per_hr": 190.8,
+  "peak_vram_gib": 16.39,
+  "tag": "g4-quarter-img-qwen-image-2.1-turbo",
+  "hardware": {
+    "gpu": "NVIDIA RTX Pro 6000 Blackwell DC-1-24Q MIG 1g.24gb",
+    "vram_gib": 23.69,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T07:32:16Z"
+}

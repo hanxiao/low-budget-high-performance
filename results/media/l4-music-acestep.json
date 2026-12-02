@@ -1,0 +1,23 @@
+{
+  "tag": "l4-music-acestep",
+  "category": "audio",
+  "sub": "music",
+  "model": "ACE-Step/ACE-Step-v1-3.5B",
+  "status": "ok",
+  "load_s": 54.7,
+  "audio_sec": 60.0,
+  "sec_runs": [
+    6.995,
+    7.027,
+    7.112
+  ],
+  "sec_median": 7.027,
+  "rtf_median": 8.54,
+  "peak_vram_gib": 8.48,
+  "hardware": {
+    "gpu": "NVIDIA L4",
+    "vram_gib": 23.53,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T08:22:14Z"
+}

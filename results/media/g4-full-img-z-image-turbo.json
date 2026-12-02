@@ -1,0 +1,25 @@
+{
+  "category": "image",
+  "model": "Tongyi-MAI/Z-Image-Turbo",
+  "status": "ok",
+  "resolution": "1024x1024",
+  "steps": 8,
+  "offload": false,
+  "dtype": "torch.bfloat16",
+  "load_s": 27.8,
+  "sec_runs": [
+    1.897,
+    1.898,
+    1.898
+  ],
+  "sec_median": 1.898,
+  "imgs_per_hr": 1896.7,
+  "peak_vram_gib": 21.67,
+  "tag": "g4-full-img-z-image-turbo",
+  "hardware": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "vram_gib": 94.97,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T07:35:59Z"
+}

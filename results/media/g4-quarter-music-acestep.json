@@ -1,0 +1,23 @@
+{
+  "tag": "g4-quarter-music-acestep",
+  "category": "audio",
+  "sub": "music",
+  "model": "ACE-Step/ACE-Step-v1-3.5B",
+  "status": "ok",
+  "load_s": 27.0,
+  "audio_sec": 60.0,
+  "sec_runs": [
+    5.723,
+    5.739,
+    5.754
+  ],
+  "sec_median": 5.739,
+  "rtf_median": 10.45,
+  "peak_vram_gib": 8.48,
+  "hardware": {
+    "gpu": "NVIDIA RTX Pro 6000 Blackwell DC-1-24Q MIG 1g.24gb",
+    "vram_gib": 23.69,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T08:03:48Z"
+}

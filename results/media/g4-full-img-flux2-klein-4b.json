@@ -1,0 +1,25 @@
+{
+  "category": "image",
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "status": "ok",
+  "resolution": "1024x1024",
+  "steps": 4,
+  "offload": false,
+  "dtype": "torch.bfloat16",
+  "load_s": 16.0,
+  "sec_runs": [
+    0.665,
+    0.664,
+    0.663
+  ],
+  "sec_median": 0.664,
+  "imgs_per_hr": 5421.7,
+  "peak_vram_gib": 17.33,
+  "tag": "g4-full-img-flux2-klein-4b",
+  "hardware": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "vram_gib": 94.97,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T07:35:23Z"
+}

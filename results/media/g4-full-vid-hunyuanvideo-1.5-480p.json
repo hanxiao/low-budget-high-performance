@@ -1,0 +1,28 @@
+{
+  "category": "video",
+  "model": "hunyuanvideo-community/HunyuanVideo-1.5-Diffusers-480p_t2v",
+  "status": "ok",
+  "resolution": "832x480",
+  "frames": 81,
+  "fps": 16,
+  "clip_sec": 5.06,
+  "steps": 30,
+  "offload": false,
+  "dtype": "torch.bfloat16",
+  "load_s": 43.2,
+  "warmup_s": 448.2,
+  "sec_runs": [
+    448.18,
+    448.18
+  ],
+  "sec_median": 448.18,
+  "clips_per_hr": 8.03,
+  "peak_vram_gib": 40.74,
+  "tag": "g4-full-vid-hunyuanvideo-1.5-480p",
+  "hardware": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "vram_gib": 94.97,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T08:27:43Z"
+}

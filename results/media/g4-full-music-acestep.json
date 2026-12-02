@@ -1,0 +1,23 @@
+{
+  "tag": "g4-full-music-acestep",
+  "category": "audio",
+  "sub": "music",
+  "model": "ACE-Step/ACE-Step-v1-3.5B",
+  "status": "ok",
+  "load_s": 10.6,
+  "audio_sec": 60.0,
+  "sec_runs": [
+    1.998,
+    2.001,
+    1.996
+  ],
+  "sec_median": 1.998,
+  "rtf_median": 30.03,
+  "peak_vram_gib": 8.48,
+  "hardware": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "vram_gib": 94.97,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T08:28:17Z"
+}

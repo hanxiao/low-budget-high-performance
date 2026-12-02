@@ -1,0 +1,20 @@
+{
+  "category": "audio",
+  "sub": "tts",
+  "model": "hexgrad/Kokoro-82M",
+  "status": "ok",
+  "load_s": 12.5,
+  "prompt_chars": 196,
+  "audio_sec": 13.35,
+  "sec_median": 0.3007,
+  "rtf_median": 44.4,
+  "chars_per_sec": 651.8,
+  "peak_vram_gib": 0.79,
+  "tag": "t4-tts-kokoro-82m",
+  "hardware": {
+    "gpu": "Tesla T4",
+    "vram_gib": 15.56,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T07:29:19Z"
+}

@@ -1,0 +1,25 @@
+{
+  "category": "image",
+  "model": "Tongyi-MAI/Z-Image-Turbo",
+  "status": "ok",
+  "resolution": "1024x1024",
+  "steps": 8,
+  "offload": true,
+  "dtype": "torch.float16",
+  "load_s": 365.3,
+  "sec_runs": [
+    396.986,
+    394.775,
+    367.128
+  ],
+  "sec_median": 394.775,
+  "imgs_per_hr": 9.1,
+  "peak_vram_gib": 12.04,
+  "tag": "t4-img-z-image-turbo",
+  "hardware": {
+    "gpu": "Tesla T4",
+    "vram_gib": 15.56,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T08:12:48Z"
+}

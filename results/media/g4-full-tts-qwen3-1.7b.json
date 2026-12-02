@@ -1,0 +1,20 @@
+{
+  "tag": "g4-full-tts-qwen3-1.7b",
+  "category": "audio",
+  "sub": "tts",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "status": "ok",
+  "load_s": 14.5,
+  "prompt_chars": 196,
+  "audio_sec": 12.16,
+  "sec_median": 7.504,
+  "rtf_median": 1.62,
+  "chars_per_sec": 26.1,
+  "peak_vram_gib": 4.28,
+  "hardware": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "vram_gib": 94.97,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T08:30:43Z"
+}

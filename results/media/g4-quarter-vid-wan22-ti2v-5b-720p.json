@@ -1,0 +1,28 @@
+{
+  "category": "video",
+  "model": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+  "status": "ok",
+  "resolution": "1280x704",
+  "frames": 121,
+  "fps": 24,
+  "clip_sec": 5.04,
+  "steps": 30,
+  "offload": true,
+  "dtype": "torch.bfloat16",
+  "load_s": 78.1,
+  "warmup_s": 595.39,
+  "sec_runs": [
+    577.65,
+    577.27
+  ],
+  "sec_median": 577.46,
+  "clips_per_hr": 6.23,
+  "peak_vram_gib": 14.56,
+  "tag": "g4-quarter-vid-wan22-ti2v-5b-720p",
+  "hardware": {
+    "gpu": "NVIDIA RTX Pro 6000 Blackwell DC-1-24Q MIG 1g.24gb",
+    "vram_gib": 23.69,
+    "torch": "2.11.0+cu128"
+  },
+  "timestamp": "2026-12-02T08:02:46Z"
+}
