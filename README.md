@@ -16,11 +16,15 @@
 
 One of the core success metrics of recursive self-improvement (RSI) is a cheaper and faster experiment cycle, where agents explore ideas and architectures at scale. In practice, however, an AI research agent spins up an A100 or RTX PRO 6000 and then runs an old 3B model on it. This creates two problems: first, those old models have no value in current AI research, not even as a baseline; second, it is a complete waste of hardware, with VRAM utilization sitting below 20% because the agent plays too conservatively when provisioning. Frontier models rarely have up-to-date knowledge of these deployment recipes, which are scattered across X, Reddit, and release threads.
 
-The natural question is: how do we make an agent run the strongest open-weight model under the cheapest GPU, and retain that as reusable knowledge?
+The natural question is: _how do we make an agent run the strongest open-weight model under the cheapest GPU, and retain that as reusable knowledge?_
 
 That is what this repository solves: given a low-budget GPU, it returns the **deploy recipe** for the strongest open-weight model that card can run by December 2026 standards—covering LLM, image, video, and audio generation—so your RSI agent knows how to run the strongest baseline on the cheapest hardware.
 
-We benchmark 114 verified serving configurations across eight hardware tiers (measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed) and four modalities: language models (71 configurations across 25 models from 4B to 763B), image generation (15 configurations), video generation (9 configurations), and speech and music generation (19 configurations). Language models are ranked first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so your agent queries the December 2026 frontier on demand instead of guessing. NVIDIA announced Nemotron 4 at GTC Washington on 2026-12-01 with Nemotron 4 Super scheduled for early 2027; we benchmark all four shipped NVIDIA Nemotron 3.5 open-weight models (`Super-VL-120B`, `Bolt-74B`, `Lightning-30B-A3B`, and `Bolt-E4B`).
+## How
+
+We benchmark 114 verified serving configurations (i.e. recipes) across eight hardware tiers (measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed) and four modalities: language models (71 configurations across 25 models from 4B to 763B), image generation (15 configurations), video generation (9 configurations), and speech and music generation (19 configurations). Language models are ranked first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so your agent queries the December 2026 frontier on demand instead of guessing. NVIDIA announced Nemotron 4 at GTC Washington on 2026-12-01 with Nemotron 4 Super scheduled for early 2027; we benchmark all four shipped NVIDIA Nemotron 3.5 open-weight models (`Super-VL-120B`, `Bolt-74B`, `Lightning-30B-A3B`, and `Bolt-E4B`).
+
+We did that once, so RSI agents do not need to figure out those recipes again and again.
 
 ## Get started
 
