@@ -4,11 +4,13 @@
   </a>
 </p>
 
-# Low-budget, high-performance LLM serving on GCP
+# Low-budget, high-performance model serving on GCP
 
 Interactive Pareto explorer and provisioning workbench: **[hanxiao.io/low-budget-high-performance-model](https://hanxiao.io/low-budget-high-performance-model/)**
 
-We evaluate 77 serving configurations across eight Google Cloud GPU tiers and four modalities: language models (48 configurations across 16 models from 12B to 763B), image generation (10 configurations), video generation (5 configurations), and speech and music generation (14 configurations). For language models we rank first by intelligence using the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Raw measurements live in `results/` and the deployment index lives in [`catalog.json`](catalog.json).
+Autonomous research and recursive self-improvement (RSI) loops routinely provision fleets of GPUs under tight cost and cycle-time budgets. Left without grounded hardware limits, LLM agents fail in two predictable ways: they remain unaware of the current open-weight frontier, and they act conservatively on strong GPUs by launching tiny 0.6B to 4B models that leave most of the VRAM and bandwidth idle. We build this benchmark and [`catalog.json`](catalog.json) as a direct reference for agents and operators: given a Google Cloud GPU, it identifies the strongest open model that saturates the card across four modalities and supplies the exact deployment recipe.
+
+We evaluate 80 serving configurations across eight Google Cloud GPU tiers and four modalities: language models (51 configurations across 18 models from 4B to 763B), image generation (10 configurations), video generation (5 configurations), and speech and music generation (14 configurations). For language models we rank first by intelligence using the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Raw measurements live in `results/`. NVIDIA announced Nemotron 4 at GTC Washington on 2026-12-01 with Nemotron 4 Super scheduled for early 2027; we benchmark all four shipped NVIDIA Nemotron 3.5 open-weight models (`Super-VL-120B`, `Bolt-74B`, `Lightning-30B-A3B`, and `Bolt-E4B`).
 
 ## Hardware tiers
 
@@ -53,6 +55,7 @@ We measure prefill throughput on 6.3k and 50k token prompts over three runs and 
 | Gemma-4-26B-A4B-it-QAT | 4.0 | Yes | `UD-Q4_K_XL` 14.3 GB | `draft-mtp` n=4 | 94,976 | 865 / 615 | **83.8** / 78.1 | **$1.79** | **$1.03** | [deploy](recipes/t4.md#t4-gemma4-26b-a4b-gemma-4-26b-a4b-it-qat) |
 | LFM2.5-24B-A2B | - | No | `UD-Q4_K_XL` 14.9 GB | none | 131,072 | **1,120** / **914** | 83.4 / **83.2** | $1.80 | $1.04 | [deploy](recipes/t4.md#t4-lfm25-24b-a2b-lfm25-24b-a2b) |
 | Gemma-4-12B-it | - | Yes | `UD-Q4_K_XL` 7.4 GB | `draft-mtp` n=4 | 262,144 | 572 / 404 | 33.7 / 31.8 | $4.45 | $2.57 | [deploy](recipes/t4.md#t4-gemma4-12b-gemma-4-12b-it) |
+| Nemotron-3.5-Bolt-E4B | - | Yes | `UD-Q4_K_XL` 5.1 GB | `draft-dflash` n=5 | 131,072 | **1,563** / **1,017** | 66.7 / 64.6 | $2.25 | $1.30 | [deploy](recipes/t4.md) |
 
 ### L4 24 GB (GCE `g2-standard-8`, $0.85/h OD, $0.51/h Spot)
 
@@ -84,7 +87,9 @@ We measure prefill throughput on 6.3k and 50k token prompts over three runs and 
 | GCE `g4-24` | Qwen3.8-Flash-Next 125B | **28.0** | Yes | `UD-IQ1_S` (PLE CPU) | `draft-mtp` n=5 | 262,144 | 2,473 / 2,278 | 140.1 / 170.1 | $2.11 | [deploy](recipes/g4-half.md#g4-half-flashnext-iq1s-qwen38-flash-next) |
 | GCE `g4-24` | Qwen3.8-27B | 20.1 | Yes | `UD-Q4_K_XL` 16.4 GB | `draft-dflash2` n=7 | 262,144 | 2,210 / 1,967 | 141.5 / 161.5 | $2.22 | [deploy](recipes/g4-half.md#g4-half-qwen38-27b-dflash2-qwen38-27b) |
 | GCE `g4-24` | Inkling-2-Mini | 20.1 | Yes | `UD-Q8_K_XL` 21.3 GB | `draft-dspark` n=3 | **1,048,576** | 3,367 / 3,017 | 124.6 / 124.6 | $2.88 | [deploy](recipes/g4-half.md#g4-half-inkling-q8-inkling-2-mini) |
-| GCE `g4-24` | Gemma-4-26B-A4B-it-QAT | 4.0 | Yes | `UD-Q4_K_XL` 14.3 GB | `draft-mtp` n=4 | 262,144 | **7,739** / **5,356** | **301.1** / **304.3** | **$1.18** | [deploy](recipes/g4-half.md#g4-half-gemma4-26b-a4b-gemma-4-26b-a4b-it-qat) |
+| GCE `g4-24` | Nemotron-3.5-Lightning-30B | 6.0 | No | `UD-Q4_K_XL` 25.5 GB | none | **1,048,576** | 7,551 / **7,413** | 182.5 / 182.5 | $1.97 | [deploy](recipes/g4-half.md) |
+| GCE `g4-24` | Nemotron-3.5-Bolt-74B | - | Yes | `UD-Q3_K_XL` 39.0 GB | `draft-dflash` n=5 | 262,144 | 2,555 / 2,534 | 161.6 / 167.8 | $2.14 | [deploy](recipes/g4-half.md) |
+| GCE `g4-24` | Gemma-4-26B-A4B-it-QAT | 4.0 | Yes | `UD-Q4_K_XL` 14.3 GB | `draft-mtp` n=4 | 262,144 | **7,739** / 5,356 | **301.1** / **304.3** | **$1.18** | [deploy](recipes/g4-half.md#g4-half-gemma4-26b-a4b-gemma-4-26b-a4b-it-qat) |
 | Cloud Run | Qwen3.8-27B | 20.1 | Yes | `UD-Q4_K_XL` 16.4 GB | `draft-dflash2` n=7 | 262,144 | 2,091 / 1,841 | 141.3 / 161.2 | $2.75 | [YAML](cloudrun/services/half-qwen38-27b-dflash2.yaml) |
 | Cloud Run | Inkling-2-Mini | 20.1 | Yes | `UD-Q4_K_XL` 16.4 GB | `draft-dspark` n=3 | **1,048,576** | 2,632 / 2,536 | 135.1 / 135.0 | $3.28 | [YAML](cloudrun/services/half-inkling-q4.yaml) |
 | Cloud Run | Inkling-2-Mini | 20.1 | Yes | `UD-Q8_K_XL` 21.3 GB | `draft-dspark` n=3 | **1,048,576** | 2,341 / 2,253 | 124.5 / 124.4 | $3.55 | [YAML](cloudrun/services/half-inkling-q8.yaml) |
@@ -212,7 +217,7 @@ scripts/g beta run services replace cloudrun/services/half-gemma4-26b.yaml --reg
 
 | Path | Contents |
 | --- | --- |
-| `catalog.json` | Index of all 77 verified recipes across LLM, image, video, and audio, validated by `python3 bench/summarize.py --validate` |
+| `catalog.json` | Index of all 80 verified recipes across LLM, image, video, and audio, validated by `python3 bench/summarize.py --validate` |
 | `recipes/` | Per-tier playbooks (`t4.md`, `l4.md`, `g4-quarter.md`, `g4-half.md`, `cloudrun-half.md`, `g4-full.md`, `cloudrun-full.md`) and `media.md` |
 | `scripts/deploy-vm.sh` | Unified GCE VM deployer for T4, L4, G4 fractional, G4 full, and A100 |
 | `scripts/serve.sh` | Starts `llama-server` on a provisioned VM from a `catalog.json` recipe ID |
