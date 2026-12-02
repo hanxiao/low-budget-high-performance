@@ -1,0 +1,41 @@
+{
+  "tag": "g4-full-ds41-flash-iq1s-nospec-kvq4",
+  "started": "2026-12-02T03:58:04Z",
+  "model": "/opt/models_active/ds41-flash/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf",
+  "model_gib": 0.01,
+  "draft": null,
+  "spec_type": null,
+  "spec_n_max": null,
+  "ctx_arg": "auto",
+  "fit_target": "2048",
+  "ub": "512",
+  "batch": "2048",
+  "kv": "q4_0",
+  "ngl": "99",
+  "extra": "--load-mode mmap --lazy-mode on --override-tensor per_layer_token_embd.weight=CPU",
+  "gpus": [
+    "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 580.178.04, 12481 MHz"
+  ],
+  "vram_idle": [
+    {
+      "used_mib": 0,
+      "total_mib": 97887
+    }
+  ],
+  "notes": "",
+  "server_args": "-m /opt/models_active/ds41-flash/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf -ngl 99 -ub 512 -b 2048 --parallel 1 --jinja --fit-target 2048 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --load-mode mmap --lazy-mode on --override-tensor per_layer_token_embd.weight=CPU",
+  "status": "load_failed",
+  "load_seconds": 2.0,
+  "log": {
+    "log_errors": [
+      "0.00.522.660 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+      "0.00.655.417 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 116191.42 MiB on device 0: cudaMalloc failed: out of memory",
+      "0.00.655.423 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 121835532928",
+      "0.00.685.768 E llama_model_load: error loading model: unable to allocate CUDA0 buffer",
+      "0.00.685.774 E llama_model_load_from_file_impl: failed to load model",
+      "0.00.685.782 E cmn  common_init_: failed to load model '/opt/models_active/ds41-flash/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf'",
+      "0.00.685.787 E srv    load_model: failed to load model, '/opt/models_active/ds41-flash/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf'",
+      "0.00.686.768 E srv  server_run_i: exiting due to model loading error"
+    ]
+  }
+}

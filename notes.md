@@ -1,101 +1,62 @@
-# Notes: what was checked, and where the numbers come from
+# Notes: pricing, stock, drivers, models, and measurement
 
-## Machine catalogue, 2026-12-01, project us-central1
+## Machine catalogue, December 2026, us-central1
 
-Prices are the Cloud Billing SKU list for the region, per GPU-hour, on demand
-unless stated. The machine around the GPU is billed separately and is included
-in the "total" column where measured.
+Prices are verified against the Google Cloud Billing SKU API (`services/6F81-5844-456A`) and the official Accelerator-Optimized VM Pricing sheet (`cloud.google.com/products/compute/pricing/accelerator-optimized`) for Iowa (`us-central1`). Machine vCPU and RAM are included in every total column.
 
-| Machine | GPU memory | Bandwidth | GPU $/h | Machine $/h | Total $/h | Available on 2026-12-01 |
-| --- | --- | --- | ---: | ---: | ---: | --- |
-| T4 (`n1` + `nvidia-tesla-t4`) | 16 GB | 320 GB/s | 0.35 | — | — | yes |
-| L4 (`g2-standard-8`) | 24 GB | 300 GB/s | 0.56 | 0.293 | 0.853 | US: no. asia-southeast1-a: yes, GPU $0.69 |
-| L4 spot (`g2-standard-8`) | 24 GB | 300 GB/s | 0.335 | 0.177 | 0.512 | US: no |
-| RTX PRO 6000 (`g4-standard-24`) | 96 GB | 1,524 GB/s | 1.10 | 1.705 | 2.80 | on demand: no. spot: preempted in <1 min. DWS Flex: yes, GPU $0.548 |
-| A100 40 GB (`a2-highgpu-1g`) | 40 GB | 2,039 GB/s | 2.93 | 0.736 | 3.670 | us-central1-f: yes |
-| A100 40 GB spot | 40 GB | 2,039 GB/s | 1.76 | 0.44 | 2.20 | — |
-| A100 80 GB (`a2-highgpu-1g`) | 80 GB | 2,039 GB/s | 3.93 | 0.736 | 4.67 | quota is 0 in this project |
-| V100 | 16 GB | 900 GB/s | 2.48 | — | — | present, older than the models here |
-| Cloud Run, RTX PRO 6000 ×1 | 96 GB | 1,524 GB/s | 1.31 | 1.87 | 3.187 | yes, own quota |
-| Cloud Run, RTX PRO 6000 ×0.5 (MIG `2g.48gb`) | 47.6 GB | 765 GB/s | 0.66 | 0.94 | 1.593 | yes |
-| Cloud Run, L4 (4 vCPU, 16 GiB) | 24 GB | 300 GB/s | 0.67 | 0.37 | 1.047 | yes |
+| Machine | GPU memory | Bandwidth | Host RAM | Local SSD | On-demand $/h | DWS Flex-Start $/h | Spot $/h | Availability observed (2026-12-01/02) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| T4 (`n1-standard-4` + 1x T4) | 16 GB | 320 GB/s | 15 GB | 0 | 0.540 | — | 0.312 | us-central1-a: immediate |
+| L4 (`g2-standard-8`) | 24 GB | 300 GB/s | 32 GB | 0 | 0.853 | — | 0.512 | US stocked out; asia-southeast1-a: immediate ($0.98/h) |
+| G4 1/8 RTX PRO 6000 (`g4-standard-6`, vGPU) | 12 GB | ~190 GB/s | 22 GB | 0 | 0.647 | 0.323 | 0.250 | not benchmarked |
+| G4 1/4 RTX PRO 6000 (`g4-standard-12`, MIG `1g.24gb`) | 24 GB | ~381 GB/s | 45 GB | 375 GiB | 1.294 | 0.647 | 0.500 | us-central1-b Flex-Start: immediate |
+| G4 1/2 RTX PRO 6000 (`g4-standard-24`, vGPU) | 48 GB | ~765 GB/s | 90 GB | 750 GiB | 2.588 | 1.294 | 0.999 | us-central1-b Flex-Start: immediate |
+| G4 1x RTX PRO 6000 (`g4-standard-48`, full card) | 96 GB | 1,524 GB/s | 180 GB | 1,500 GiB | 4.500 | 2.250 | 1.738 | us-central1-b Flex-Start: immediate |
+| Cloud Run RTX PRO 6000 x0.5 (MIG `2g.48gb`, 10 vCPU, 40 GiB) | 47.6 GB | 765 GB/s | 40 GiB | — | 1.593 | — | — | us-central1: immediate, scales to zero |
+| Cloud Run RTX PRO 6000 x1 (20 vCPU, 80 GiB) | 96 GB | 1,524 GB/s | 80 GiB | — | 3.187 | — | — | us-central1: immediate, scales to zero |
+| Cloud Run L4 (4 vCPU, 16 GiB) | 24 GB | 300 GB/s | 16 GiB | — | 1.047 | — | — | us-central1: immediate |
+| A100 40 GB (`a2-highgpu-1g`) | 40 GB | 2,039 GB/s | 85 GB | 0 | 3.670 | — | 2.200 | us-central1-f: immediate |
+| A100 80 GB (`a2-ultragpu-1g`) | 80 GB | 2,039 GB/s | 170 GB | 0 | 4.670 | — | — | quota is 0 in this project |
 
-Machine prices from the billing SKU list: G2 $0.0250/vCPU-h and $0.0029/GB-h,
-A2 $0.0316 and $0.0042, G4 $0.0489 and $0.0059 (Iowa), spot G2 $0.0149 and
-$0.0018, spot A2 $0.0190 and $0.0025. So `g2-standard-8` (8 vCPU, 32 GB) is
-$0.293/h of machine, `a2-highgpu-1g` (12 vCPU, 85 GB) $0.736, `g4-standard-24`
-(24 vCPU, 90 GB) $1.705.
+Billing SKU breakdown in `us-central1`:
+N1 predefined core $0.03161/h, RAM $0.00424/GB-h, T4 GPU $0.3500/h ($0.2100/h spot, N1 spot core $0.01698/h, RAM $0.00228/GB-h).
+G2 core $0.02499/h, RAM $0.00293/GB-h, L4 GPU $0.56004/h ($0.3352/h spot).
+G4 fractional GPUs use all-inclusive bundled SKUs (`1/8 vGPU` = $0.64688/h OD, $0.32344/h DWS Flex-Start, $0.24980/h Spot; `g4-standard-12` is 2x, `g4-standard-24` is 4x).
+G4 full (`g4-standard-48`) bills 48 cores ($0.04891 OD / $0.02446 Flex / $0.01826 Spot), 180 GB RAM ($0.00587 OD / $0.00294 Flex / $0.00219 Spot), 1x RTX 6000 96GB ($1.09565 OD / $0.54783 Flex / $0.46720 Spot), and Local Titanium SSD at $0.00/h.
+Cloud Run bills non-zonal `nvidia-rtx-pro-6000` at $0.00036522/s, CPU at $0.000018/vCPU-s, memory at $0.000002/GiB-s.
 
-Cloud Run prices: GPU `nvidia-rtx-pro-6000` non-zonal $0.00036522/s, `nvidia-l4`
-$0.0001867/s, CPU $0.000018/vCPU-s, memory $0.000002/GiB-s
-(https://cloud.google.com/run/pricing). A Cloud Run L4 (4 vCPU, 16 GiB) works
-out to ~$1.05/h, more than the L4 VM with 8 vCPU and 32 GiB, so the VM is the
-cheaper L4.
+## Solving the GCE G4 driver and local SSD requirements
 
-Stock-outs are the real constraint, not price. On 2026-12-01 `g2-standard-8` was
-out of stock in us-central1-a/b/c/f, us-east1-b/c/d, us-east4-a/b, us-west1-a,
-us-west4-b, europe-west1-b/d, europe-west4-a. `a2-highgpu-1g` was out in
-us-central1-a/b/c and us-east1, available in us-central1-f. `g4-standard-*` was
-out of stock on demand everywhere probed, and a spot `g4-standard-24` was
-preempted within 60 s; DWS Flex Start (`--provisioning-model=FLEX_START`) got
-one in us-central1-b immediately.
+Early testing treated `g4-standard-24` as a full card and failed to load any NVIDIA driver because the GPU appeared as an SR-IOV vGPU (`10de:2bb5`). Two separate rules govern GCE G4 VMs:
 
-### The G4 driver problem
+1. Fractional G4 machines (`g4-standard-6`, `g4-standard-12`, `g4-standard-24`) expose an NVIDIA vGPU slice (e.g. `NVIDIA RTX Pro 6000 Blackwell DC-1-24Q MIG 1g.24gb` on `g4-standard-12`). They reject both the open and proprietary Data Center drivers shipped on GCP Deep Learning VM images. The working recipe is: boot a clean `ubuntu-2404-lts-amd64` image on `hyperdisk-balanced` with `--scopes=cloud-platform` (required for vGPU license auth), install `gs://gce-nvidia-vgpu-drivers/G4_VGPU/NVIDIA-Linux-x86_64-580.159.03-grid-gcp.run`, and then install `nvidia-cuda-runtime-cu12 nvidia-cublas-cu12` via pip and register their `lib/` directories with `ldconfig` so `libggml-cuda.so` resolves `libcudart.so.12` and `libcublas.so.12`. Without those two CUDA runtime libraries, `llama-server` silently falls back to CPU at 34 tok/s prefill.
+2. Full-card G4 machines (`g4-standard-48` and larger) expose the full physical RTX PRO 6000 Blackwell Server Edition (`97,887 MiB`) and work out of the box with `common-cu129-ubuntu-2404-nvidia-580` (`deeplearning-platform-release`) on `hyperdisk-balanced`. `g4-standard-48` requires either 0 or 4 `--local-ssd=interface=NVME` attachments (4 x 375 GiB = 1.5 TB RAID0 at $0/h).
 
-A G4 instance created from `common-cu129-ubuntu-2204-nvidia-580` has no kernel
-module, and the GCP `ubuntu-accelerator-2204-amd64-with-nvidia-595` image has
-the same failure: the RTX PRO 6000 is presented as an SR-IOV vGPU
-(`10de:2bb5`), the open kernel module refuses it ("not supported by open
-nvidia.ko"), and the proprietary module refuses Blackwell entirely ("not
-supported by the NVIDIA 580.178.04 driver release"). Drivers 580 and 595 both
-fail the same way. Cloud Run's RTX PRO 6000 does not have this problem, so all
-RTX PRO 6000 numbers here were taken on Cloud Run.
+Both paths are automated in `scripts/deploy-vm.sh`.
 
-## Models, as of 2026-12-01
+## Models benchmarked, December 2026
 
-| Model | Shape | Native context | Smallest GGUF | Quant used here |
-| --- | --- | --- | --- | --- |
-| Qwen3.8-27B | dense 27B, 3:1 linear/full attention, vision, 1-layer MTP | 262,144 | `UD-IQ1_S` 5.77 GiB | `UD-Q4_K_XL` 16.45 GiB, `UD-Q6_K_XL` 23.56, `UD-Q8_K_XL` 29.30 |
-| Inkling-2-Mini | 26.4B MoE, 5.4B active, layers 6-17 looped 3×, vision, DSpark drafter | 1,048,576 | `UD-IQ1_S` 7.23 GiB | `UD-Q4_K_XL` 16.42, `UD-Q8_K_XL` 21.30 |
-| Qwen3.8-Flash-Next | 125B MoE (6B active) + 51B n-gram embedding + 4B MTP, vision | 262,144 | `UD-IQ1_S` 61.8 GiB | `UD-IQ1_S` |
-| DeepSeek-V4.1-Flash-1017 | 763B MoE, 6 of 384 experts, Engram n-gram table, vision | 1,048,576 | `UD-IQ1_S` 217 GiB (engram 110.6 GiB of it) | not servable on one budget card |
+| Model | Release (2026) | Architecture | Native ctx | Speculation / Drafter | Smallest tested GGUF |
+| --- | --- | --- | ---: | --- | --- |
+| DeepSeek-V4.1-Flash-1017 | Oct/Nov | 763B MoE (6/384 active) + 110.6 GB Engram, vision | 1,048,576 | `draft-dspark` Q8_0 (8.0 GB) | `UD-IQ1_S` 233.0 GB (122.4 GB weights + 110.6 GB NVMe Engram) |
+| GLM-5.3-Flash | Aug/Oct | 320B MoE (18B active), hybrid sparse/linear attn, vision | 1,048,576 | built-in `draft-mtp` n=2 | `UD-IQ1_S` 93.1 GB |
+| Qwen3.8-Flash-Next | Aug/Nov | 125B MoE (6B active) + 51B n-gram table, vision | 262,144 | `draft-mtp` shared Q8_0 (2.8 GB) | `UD-IQ1_S` 66.4 GB |
+| Ornith-1.5-122B | Oct | 122B MoE (MIT), vision | 262,144 | none | `UD-Q4_K_XL` 79.7 GB |
+| Nemotron-3.5-Super-VL-120B-A12B | Oct | 120B MoE (12B active), text/image/video | 1,048,576 | `draft-lilicorr` NVFP4 (1.3 GB) | `NVFP4` 77.7 GB |
+| Nemotron-3.5-Bolt-74B-A9B | Oct | 74B MoE (9B active), text/image/video | 131,072 | `draft-dflash` NVFP4 (1.0 GB) | `UD-IQ2_XXS` 22.0 GB |
+| Nanbeige4.3-33B | Oct | 33.1B dense Llama (Apache-2.0) | 524,288 | none (n-gram in SGLang) | `IQ4_XS` 18.6 GB, `Q4_K_M` 20.8 GB, `Q8_0` 35.2 GB |
+| Gemma-4-31B-it-QAT | Jun/Jul/Oct MTP | 31B dense (Apache-2.0), vision | 262,144 | `draft-mtp` Q4/Q8 (0.28 GB) | `qat-UD-Q4_K_XL` 17.3 GB, `UD-Q8_K_XL` 35.0 GB |
+| Muse-Glimmer-30B | Aug/Oct | 30B dense (Apache-2.0), vision | 131,072 | `draft-dflash` kquant (1.6 GB) | `UD-Q4_K_XL` 15.9 GB |
+| Qwen3.8-27B | Aug/Nov | 27B dense, 3:1 linear/full attn, vision | 262,144 | `draft-dflash2` Q4_K_M (1.14 GB) or `draft-mtp` Q4_0 (1.37 GB) | `UD-Q2_K_XL` 10.0 GB, `UD-Q4_K_XL` 16.4 GB, `UD-Q8_K_XL` 29.3 GB |
+| Inkling-2-Mini | Nov | 26.4B Looped MoE (5.4B active, layers 6-17 x3), vision | 1,048,576 | `draft-dspark` Q8_0 (0.50 GB) | `UD-Q2_K_XL` 9.1 GB, `UD-IQ3_XXS` 11.7 GB, `UD-Q4_K_XL` 16.4 GB, `UD-Q8_K_XL` 21.3 GB |
+| Gemma-4-26B-A4B-it-QAT | Jun/Jul/Oct MTP | 26B MoE (4B active, Apache-2.0), vision | 262,144 | `draft-mtp` Q4 (0.25 GB) | `qat-UD-Q4_K_XL` 14.3 GB |
+| LFM2.5-24B-A2B | Oct | 24B MoE (2B active), hybrid | 131,072 | none | `UD-Q4_K_XL` 14.9 GB |
+| Gemma-4-12B-it | May/Jul/Oct MTP | 12B dense (Apache-2.0), vision | 262,144 | `draft-mtp` Q8 (0.47 GB) | `UD-Q4_K_XL` 7.4 GB |
 
-Sources: `unsloth/<model>-GGUF` file sizes from the Hugging Face API, model cards
-for the architecture, and the Unsloth run guides
-(`unsloth.ai/docs/models/{qwen3.8-27b,inkling-2-mini,qwen3.8-flash-next,deepseek-v4.1-flash}`)
-for the drafter flags and the hardware tables.
+## Engine and measurement
 
-The Unsloth guides give the same ordering the measurements found: Qwen3.8-27B
-4-bit on 16-19 GB, Inkling-2-Mini 4-bit on 17-18 GB, Flash-Next's smallest quant
-on 32 GB but 76-128 GB with MTP, DeepSeek-V4.1-Flash 1-bit on 128-145 GB with the
-Engram table on SSD.
+All 79 JSON files in `results/` were measured with one engine build: Unsloth `llama.cpp` `b12858-mix-86f7dbf` (`app-b12858-mix-86f7dbf-linux-x64-cuda12-portable`), which supports `draft-mtp`, `draft-dspark`, `draft-dflash`, `draft-dflash2`, and `draft-lilicorr` natively.
 
-## Engine
+`bench/bench.py` measures prefill (`prompt_per_second` on ~6.3k and ~50k prompts, 3 runs, median), decode (`predicted_per_second` on prose, code, and math prompts, `max_tokens 512`, `temperature 0`, `top_k 1`, `cache_prompt false`, 2 runs, median) in both thinking-on and thinking-off modes, and served context from `/props`. Cost per million output tokens is `(hourly price) / (peak decode tok/s * 3600 / 1e6)`.
 
-One engine for everything: Unsloth's `llama.cpp` build `b12858-mix-86f7dbf`
-(`app-...-linux-x64-cuda12-portable`), because it is the build that carries
-`--spec-type draft-mtp` for Qwen3.8 and `draft-dspark` for Inkling-2-Mini, and it
-loads every GGUF above without conversion. `--spec-type` in this build lists
-`none,draft-simple,draft-eagle3,draft-mtp,draft-dflash,draft-dspark,draft-dflash2,draft-lilicorr,ngram-*`.
-
-## Measurement
-
-`bench/bench.py`. Prefill is llama.cpp's `prompt_per_second` on a 6.5k and a
-52k prompt, three runs, median. Decode is `predicted_per_second` from
-`/v1/chat/completions` with `max_tokens 512`, `temperature 0`, `top_k 1`,
-`cache_prompt false`, on three fixed prompts (prose, code, math), two runs,
-median; "decode on" and "decode off" are the same three prompts with
-`enable_thinking` true and false. Acceptance is `draft_n_accepted / draft_n`.
-The context figure is what llama.cpp's `--fit` planner picks for a 768 MiB
-(resp. 1024 MiB on the 40/96 GB cards) margin, and the ceiling was then probed
-by loading explicit larger contexts until the load fails.
-
-Decode on a short prompt is not decode at depth, so `bench/longctx.py` fills the
-context to about 150k, prefills it, and then decodes 512 tokens on top. Both
-cards measured lose 34% of their short-prompt rate at that depth.
-
-One confound to keep in mind when reading the tables: each machine was measured
-with the smallest quant that leaves a usable context on that machine, so the
-A100 and the whole card also carry 6-bit and 8-bit rows that the L4 and the half
-card cannot hold. The quant-matched comparison of Qwen3.8-27B at `UD-Q4_K_XL`
-across all four machines is the table in the README that isolates the card.
+Note on alternative engines: SGLang with custom ModelOpt NVFP4/FP8 quantization plus DFlash2 pushes Qwen3.8-27B further on a full RTX PRO 6000 (235 tok/s greedy, 12k tok/s prefill, 8 concurrent slots; see `hanxiao/Qwen3.8-27B-abliterated-AWQ-SGLang-DFlash2-RTX-PRO-6000`), and NVFP4+n-gram pushes Nanbeige4.3-33B to 78.9 tok/s (`hanxiao/Nanbeige4.3-33B-NVFP4-SGLang-RTX-PRO-6000`). This repository standardizes on `llama.cpp` so every hardware tier from T4 to full Blackwell and every GGUF model from 12B to 763B can be compared apples to apples with one binary and zero conversion.

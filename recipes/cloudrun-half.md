@@ -1,0 +1,56 @@
+# Cloud Run RTX PRO 6000 x0.5 (48 GB MIG `2g.48gb`, serverless)
+
+48 GB GDDR7 Blackwell, 765 GB/s bandwidth, 10 vCPU, 40 GiB RAM. $1.59/h active, billed per second, scales to zero.
+
+Best serverless option on GCP. Deploy via `gcloud beta run services replace` because `gcloud run deploy` cannot set the BETA launch stage required for fractional GPUs.
+
+Weights mount read-only from `gs://jinaai-dev-lbhp-weights` via GCS FUSE. Rebuild the bucket on a cheap CPU VM with `scripts/stage-cpu.sh`.
+
+## Verified models
+
+| Recipe ID | Model | Quant | Speculation | Context | Prefill (short / long) | Decode on / off | $/M out (best) |
+| --- | --- | --- | --- | ---: | --- | --- | ---: |
+| `cr-half-gemma4-26b-a4b` | Gemma-4-26B-A4B-it-QAT | UD-Q4_K_XL (14.3 GB) | draft-mtp n=4 | 262,144 | 5544 / 4169 | 294.4 / 300.5 | $1.47 |
+| `cr-half-qwen38-27b-dflash2` | Qwen3.8-27B | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 262,144 | 2091 / 1841 | 141.3 / 161.2 | $2.75 |
+| `cr-half-inkling-q4` | Inkling-2-Mini | UD-Q4_K_XL (16.4 GB) | draft-dspark n=3 | 1,048,576 | 2632 / 2536 | 135.1 / 135.0 | $3.28 |
+| `cr-half-inkling-q8` | Inkling-2-Mini | UD-Q8_K_XL (21.3 GB, lossless) | draft-dspark n=3 | 1,048,576 | 2341 / 2253 | 124.5 / 124.4 | $3.55 |
+| `cr-half-gemma4-31b` | Gemma-4-31B-it-QAT | UD-Q4_K_XL (17.3 GB) | draft-mtp n=4 | 262,144 | 1856 / 1241 | 106.7 / 115.2 | $3.84 |
+| `cr-half-qwen38-27b-q8` | Qwen3.8-27B | UD-Q8_K_XL (29.3 GB) | draft-mtp n=4 | 262,144 | 2123 / 1841 | 70.7 / 75.2 | $5.88 |
+
+## Deploy commands
+
+### `cr-half-gemma4-26b-a4b` (Gemma-4-26B-A4B-it-QAT)
+
+```bash
+scripts/g beta run services replace cloudrun/services/half-gemma4-26b.yaml --region=us-central1
+```
+
+### `cr-half-qwen38-27b-dflash2` (Qwen3.8-27B)
+
+```bash
+scripts/g beta run services replace cloudrun/services/half-qwen38-27b-dflash2.yaml --region=us-central1
+```
+
+### `cr-half-inkling-q4` (Inkling-2-Mini)
+
+```bash
+scripts/g beta run services replace cloudrun/services/half-inkling-q4.yaml --region=us-central1
+```
+
+### `cr-half-inkling-q8` (Inkling-2-Mini)
+
+```bash
+scripts/g beta run services replace cloudrun/services/half-inkling-q8.yaml --region=us-central1
+```
+
+### `cr-half-gemma4-31b` (Gemma-4-31B-it-QAT)
+
+```bash
+scripts/g beta run services replace cloudrun/services/half-gemma4-31b.yaml --region=us-central1
+```
+
+### `cr-half-qwen38-27b-q8` (Qwen3.8-27B)
+
+```bash
+scripts/g beta run services replace cloudrun/services/half-qwen38-27b-q8.yaml --region=us-central1
+```

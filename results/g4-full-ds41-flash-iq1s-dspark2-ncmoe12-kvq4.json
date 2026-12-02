@@ -1,0 +1,141 @@
+{
+  "tag": "g4-full-ds41-flash-iq1s-dspark2-ncmoe12-kvq4",
+  "started": "2026-12-02T04:02:27Z",
+  "model": "/opt/models_active/ds41-flash/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf",
+  "model_gib": 0.01,
+  "draft": "/opt/models_active/ds41-flash/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf",
+  "spec_type": "draft-dspark",
+  "spec_n_max": "2",
+  "ctx_arg": "131072",
+  "fit_target": null,
+  "ub": "512",
+  "batch": "2048",
+  "kv": "q4_0",
+  "ngl": "99",
+  "extra": "--load-mode mmap --lazy-mode on --override-tensor per_layer_token_embd.weight=CPU --n-cpu-moe 12",
+  "gpus": [
+    "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 580.178.04, 12481 MHz"
+  ],
+  "vram_idle": [
+    {
+      "used_mib": 0,
+      "total_mib": 97887
+    }
+  ],
+  "notes": "",
+  "server_args": "-m /opt/models_active/ds41-flash/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf -ngl 99 -ub 512 -b 2048 --parallel 1 --jinja -c 131072 -md /opt/models_active/ds41-flash/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 2 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --load-mode mmap --lazy-mode on --override-tensor per_layer_token_embd.weight=CPU --n-cpu-moe 12",
+  "status": "loaded",
+  "load_seconds": 6.0,
+  "vram_loaded": [
+    {
+      "used_mib": 96469,
+      "total_mib": 97887
+    }
+  ],
+  "log": {
+    "n_ubatch": 64,
+    "log_errors": [
+      "0.00.652.355 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort"
+    ]
+  },
+  "served_ctx": 131072,
+  "prefill": [
+    {
+      "target": 4000,
+      "prompt_n": 6301,
+      "prefill_tps": 678.7,
+      "spread": 12.0,
+      "runs": 3
+    },
+    {
+      "target": 32000,
+      "prompt_n": 50401,
+      "prefill_tps": 691.1,
+      "spread": 3.9,
+      "runs": 3
+    }
+  ],
+  "thinking_on": {
+    "thinking": true,
+    "chat_template_kwargs": {
+      "reasoning_effort": 75
+    },
+    "prompts": {
+      "prose": {
+        "decode_tps": 67.7,
+        "spread": 0.3,
+        "predicted_n": 512,
+        "draft_n": 437,
+        "accept": 0.668,
+        "prefill_tps": 165.4,
+        "runs": 2
+      },
+      "code": {
+        "decode_tps": 65.5,
+        "spread": 0.8,
+        "predicted_n": 512,
+        "draft_n": 452,
+        "accept": 0.631,
+        "prefill_tps": 147.2,
+        "runs": 2
+      },
+      "math": {
+        "decode_tps": 70.7,
+        "spread": 0.6,
+        "predicted_n": 512,
+        "draft_n": 416,
+        "accept": 0.726,
+        "prefill_tps": 177.7,
+        "runs": 2
+      }
+    },
+    "decode_tps_median": 67.7,
+    "decode_tps_min": 65.5,
+    "decode_tps_max": 70.7
+  },
+  "thinking_off": {
+    "thinking": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "prompts": {
+      "prose": {
+        "decode_tps": 66.5,
+        "spread": 1.0,
+        "predicted_n": 512,
+        "draft_n": 442,
+        "accept": 0.656,
+        "prefill_tps": 170.3,
+        "runs": 2
+      },
+      "code": {
+        "decode_tps": 76.0,
+        "spread": 1.3,
+        "predicted_n": 512,
+        "draft_n": 386,
+        "accept": 0.824,
+        "prefill_tps": 136.5,
+        "runs": 2
+      },
+      "math": {
+        "decode_tps": 78.5,
+        "spread": 0.9,
+        "predicted_n": 512,
+        "draft_n": 374,
+        "accept": 0.866,
+        "prefill_tps": 184.4,
+        "runs": 2
+      }
+    },
+    "decode_tps_median": 76.0,
+    "decode_tps_min": 66.5,
+    "decode_tps_max": 78.5
+  },
+  "vram_end": [
+    {
+      "used_mib": 96623,
+      "total_mib": 97887
+    }
+  ],
+  "finished": "2026-12-02T04:08:15Z"
+}

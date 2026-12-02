@@ -1,0 +1,130 @@
+{
+  "tag": "g4-full-ds41-flash-iq1s-dspark2-kvq4",
+  "started": "2026-12-02T03:50:41Z",
+  "model": "/opt/models_active/ds41-flash/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf",
+  "model_gib": 0.01,
+  "draft": "/opt/models_active/ds41-flash/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf",
+  "spec_type": "draft-dspark",
+  "spec_n_max": "2",
+  "ctx_arg": "65536",
+  "fit_target": null,
+  "ub": "512",
+  "batch": "2048",
+  "kv": "q4_0",
+  "ngl": "99",
+  "extra": "--load-mode mmap --lazy-mode on --override-tensor per_layer_token_embd.weight=CPU --n-cpu-moe 24",
+  "gpus": [
+    "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 580.178.04, 12481 MHz"
+  ],
+  "vram_idle": [
+    {
+      "used_mib": 0,
+      "total_mib": 97887
+    }
+  ],
+  "notes": "",
+  "server_args": "-m /opt/models_active/ds41-flash/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf -ngl 99 -ub 512 -b 2048 --parallel 1 --jinja -c 65536 -md /opt/models_active/ds41-flash/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 2 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --load-mode mmap --lazy-mode on --override-tensor per_layer_token_embd.weight=CPU --n-cpu-moe 24",
+  "status": "loaded",
+  "load_seconds": 8.0,
+  "vram_loaded": [
+    {
+      "used_mib": 65101,
+      "total_mib": 97887
+    }
+  ],
+  "log": {
+    "n_ubatch": 64
+  },
+  "served_ctx": 65536,
+  "prefill": [
+    {
+      "target": 4000,
+      "prompt_n": 6301,
+      "prefill_tps": 456.2,
+      "spread": 9.8,
+      "runs": 3
+    },
+    {
+      "target": 32000,
+      "prompt_n": 50401,
+      "prefill_tps": 476.9,
+      "spread": 0.1,
+      "runs": 3
+    }
+  ],
+  "warmup_error": "HTTP Error 500: Internal Server Error",
+  "thinking_on": {
+    "thinking": true,
+    "chat_template_kwargs": {
+      "reasoning_effort": 75
+    },
+    "prompts": {
+      "prose": {
+        "decode_tps": 48.5,
+        "spread": 0.3,
+        "predicted_n": 512,
+        "draft_n": 417,
+        "accept": 0.724,
+        "prefill_tps": 95.4,
+        "runs": 2
+      },
+      "code": {
+        "decode_tps": 45.6,
+        "spread": 0.4,
+        "predicted_n": 512,
+        "draft_n": 443,
+        "accept": 0.652,
+        "prefill_tps": 82.5,
+        "runs": 2
+      },
+      "math": {
+        "decode_tps": 47.0,
+        "spread": 0.4,
+        "predicted_n": 512,
+        "draft_n": 427,
+        "accept": 0.693,
+        "prefill_tps": 99.9,
+        "runs": 2
+      }
+    },
+    "decode_tps_median": 47.0,
+    "decode_tps_min": 45.6,
+    "decode_tps_max": 48.5
+  },
+  "thinking_off": {
+    "thinking": false,
+    "chat_template_kwargs": {
+      "reasoning_effort": 0
+    },
+    "prompts": {
+      "prose": {
+        "error": [
+          {
+            "error": "HTTP Error 500: Internal Server Error"
+          }
+        ]
+      },
+      "code": {
+        "error": [
+          {
+            "error": "HTTP Error 500: Internal Server Error"
+          }
+        ]
+      },
+      "math": {
+        "error": [
+          {
+            "error": "HTTP Error 500: Internal Server Error"
+          }
+        ]
+      }
+    }
+  },
+  "vram_end": [
+    {
+      "used_mib": 65257,
+      "total_mib": 97887
+    }
+  ],
+  "finished": "2026-12-02T03:58:01Z"
+}

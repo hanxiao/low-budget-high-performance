@@ -6,29 +6,25 @@ metadata:
     run.googleapis.com/ingress-status: all
   labels:
     cloud.googleapis.com/location: us-central1
-  name: lbhp-full-q4
-  namespace: '366646433082'
+  name: lbhp-full-qwen38-q8
 spec:
   template:
     metadata:
       annotations:
         autoscaling.knative.dev/maxScale: '1'
         autoscaling.knative.dev/minScale: '1'
-        run.googleapis.com/client-name: gcloud
-        run.googleapis.com/client-version: 553.0.0
         run.googleapis.com/cpu-throttling: 'false'
         run.googleapis.com/execution-environment: gen2
         run.googleapis.com/gpu-zonal-redundancy-disabled: 'true'
         run.googleapis.com/startup-cpu-boost: 'true'
       labels:
-        client.knative.dev/nonce: mcrauagdrs
         run.googleapis.com/startupProbeType: Custom
     spec:
       containerConcurrency: 80
       containers:
       - env:
         - name: MODEL
-          value: /weights/models/qwen38-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf
+          value: /weights/models/qwen38-27b/Qwen3.8-27B-UD-Q8_K_XL.gguf
         - name: MMPROJ
           value: /weights/models/qwen38-27b/mmproj-F16.gguf
         - name: DRAFT
@@ -38,11 +34,11 @@ spec:
         - name: SPEC_N
           value: '4'
         - name: KV
-          value: q4_0
+          value: q8_0
         - name: FIT_TARGET
-          value: '768'
+          value: '1024'
         - name: UB
-          value: '256'
+          value: '512'
         - name: BATCH
           value: '2048'
         - name: PARALLEL
@@ -69,7 +65,6 @@ spec:
           name: weights
       nodeSelector:
         run.googleapis.com/accelerator: nvidia-rtx-pro-6000
-      serviceAccountName: 366646433082-compute@developer.gserviceaccount.com
       timeoutSeconds: 3600
       volumes:
       - csi:

@@ -7,37 +7,33 @@ metadata:
     run.googleapis.com/launch-stage: BETA
   labels:
     cloud.googleapis.com/location: us-central1
-  name: lbhp-half-inkling
-  namespace: '366646433082'
+  name: lbhp-half-qwen38-q8
 spec:
   template:
     metadata:
       annotations:
         autoscaling.knative.dev/maxScale: '1'
         autoscaling.knative.dev/minScale: '1'
-        run.googleapis.com/client-name: gcloud
-        run.googleapis.com/client-version: 553.0.0
         run.googleapis.com/cpu-throttling: 'false'
         run.googleapis.com/execution-environment: gen2
         run.googleapis.com/gpu-zonal-redundancy-disabled: 'true'
         run.googleapis.com/startup-cpu-boost: 'true'
       labels:
-        client.knative.dev/nonce: mcrauagdrs
         run.googleapis.com/startupProbeType: Custom
     spec:
       containerConcurrency: 80
       containers:
       - env:
         - name: MODEL
-          value: /weights/models/inkling/Inkling-2-Mini-UD-Q4_K_XL.gguf
+          value: /weights/models/qwen38-27b/Qwen3.8-27B-UD-Q8_K_XL.gguf
         - name: MMPROJ
-          value: /weights/models/inkling/mmproj-F16.gguf
+          value: /weights/models/qwen38-27b/mmproj-F16.gguf
         - name: DRAFT
-          value: /weights/models/inkling/dspark-Inkling-2-Mini-Q8_0.gguf
+          value: /weights/models/qwen38-27b/MTP/mtp-Qwen3.8-27B-Q4_0.gguf
         - name: SPEC_TYPE
-          value: draft-dspark
+          value: draft-mtp
         - name: SPEC_N
-          value: '3'
+          value: '4'
         - name: KV
           value: q4_0
         - name: FIT_TARGET
@@ -70,7 +66,6 @@ spec:
           name: weights
       nodeSelector:
         run.googleapis.com/accelerator: nvidia-rtx-pro-6000
-      serviceAccountName: 366646433082-compute@developer.gserviceaccount.com
       timeoutSeconds: 3600
       volumes:
       - csi:
