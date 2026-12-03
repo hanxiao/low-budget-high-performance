@@ -60,19 +60,49 @@ const TOOLS = [
   {
     name: "recommend_model",
     description:
-      "Find Pareto-optimal open-weight models for a GCP GPU or hourly budget under min_cost(max_perf(model)). Ranks LLMs by Artificial Analysis Intelligence Index v5.0 (default), Images by AA-Image Elo, TTS by AA Speech Elo, and Video/Music by class and throughput. Returns recipe_ids to pass to get_recipe.",
+      "Recommend open-weight models for a GPU, budget, task, and agent preference (pareto frontier, fastest speed, lowest cost, longest context, highest quality, or balanced). Supports modality/task presets, vision/edit/I2V/voice-clone/VRAM/quality filters, and returns per-unit and workload cost_estimation across Flex-Start, on-demand, and Spot. Pass returned recipe_ids to get_recipe.",
     inputSchema: {
       type: "object",
       properties: {
         modality: {
           type: "string",
           enum: ["llm", "image", "video", "audio"],
-          description: "Target model modality. Default: llm.",
+          description: "Target model modality. Default: llm (or inferred automatically from task).",
+        },
+        task: {
+          type: "string",
+          enum: [
+            "general",
+            "coding",
+            "reasoning",
+            "vision",
+            "long_context",
+            "batch_throughput",
+            "image_gen",
+            "image_edit",
+            "video_gen",
+            "video_i2v",
+            "tts",
+            "voice_clone",
+            "music",
+          ],
+          description:
+            "Optional high-level task preset. Automatically sets modality and sensible filters/ranking (e.g. 'coding' favors SWE/high AA with thinking on; 'vision' requires image input; 'long_context' requires >=256k ctx; 'image_edit' sets image+edit; 'voice_clone' sets audio+tts+clone).",
+        },
+        optimize_for: {
+          type: "string",
+          enum: ["pareto", "quality", "speed", "cost", "context", "balanced"],
+          description:
+            "Agent optimization preference. 'pareto' (default) returns the non-dominated min_cost(max_perf) frontier; 'speed' maximizes throughput (tok/s, imgs/hr, clips/hr, RTF); 'cost' minimizes $/unit; 'context' maximizes served context window (LLM); 'quality' maximizes AA v5 / SWE / Elo; 'balanced' scores quality, speed, and cost together.",
         },
         gpu: {
           type: "string",
           description:
             "Optional GPU tier filter: t4, l4, g4-quarter, g4-half, cr-half, g4-full, cr-full, a100, or substring such as 'L4', 'RTX', 'g4-24'.",
+        },
+        max_vram_gb: {
+          type: "number",
+          description: "Optional maximum GPU VRAM in GB (e.g. 16, 24, 48, 96).",
         },
         max_usd_hr: {
           type: "number",
@@ -86,7 +116,7 @@ const TOOLS = [
         thinking: {
           type: "string",
           enum: ["off", "on"],
-          description: "For LLM modality: rank decode speed/cost under thinking off or on. Default: off.",
+          description: "For LLM modality: rank decode speed/cost under thinking off or on. Default: off (or 'on' for coding/reasoning tasks).",
         },
         needs_vision: {
           type: "boolean",
@@ -117,14 +147,51 @@ const TOOLS = [
           type: "integer",
           description: "For LLM modality: minimum served context window in tokens (e.g. 262144 or 1000000).",
         },
+        min_aa_v5: {
+          type: "number",
+          description: "For LLM modality: minimum Artificial Analysis Intelligence Index v5.0 score (e.g. 19, 20, 28).",
+        },
+        min_decode_tps: {
+          type: "number",
+          description: "For LLM modality: minimum decode throughput in tokens/sec (e.g. 80 or 150).",
+        },
+        min_elo: {
+          type: "number",
+          description: "For Image or Audio TTS: minimum Artificial Analysis Arena Elo score (e.g. 1030 or 1100).",
+        },
         engine: {
           type: "string",
-          enum: ["llama.cpp", "SGLang"],
-          description: "For LLM modality: restrict to one serving engine.",
+          enum: ["llama.cpp", "SGLang", "diffusers", "sd.cpp"],
+          description: "Restrict to one serving engine.",
+        },
+        est_hours: {
+          type: "number",
+          minimum: 0.01,
+          description: "Optional workload duration in hours to estimate total run cost and output volume.",
+        },
+        est_output_tokens_m: {
+          type: "number",
+          minimum: 0.01,
+          description: "For LLM: optional workload size in millions of output tokens to estimate wall-clock hours and total USD.",
+        },
+        est_images: {
+          type: "number",
+          minimum: 1,
+          description: "For Image: optional number of 1024x1024 images to estimate wall-clock hours and total USD.",
+        },
+        est_video_minutes: {
+          type: "number",
+          minimum: 0.1,
+          description: "For Video: optional minutes of generated video to estimate clips, wall-clock hours, and total USD.",
+        },
+        est_audio_hours: {
+          type: "number",
+          minimum: 0.1,
+          description: "For Audio: optional hours of generated audio to estimate wall-clock hours and total USD.",
         },
         pareto_only: {
           type: "boolean",
-          description: "Keep only non-dominated Pareto frontier configurations. Default: true.",
+          description: "Keep only non-dominated Pareto frontier configurations. Defaults to true when optimize_for='pareto', false otherwise.",
         },
         limit: {
           type: "integer",
@@ -293,13 +360,139 @@ function handleListGpus(cat: any, args: any) {
   };
 }
 
+function buildCostEstimation(modality: string, r: any, m: any, thinking: string, args: any) {
+  const hrBest = m.best_usd_hr;
+  const hrOd = m.usd_hr_ondemand;
+  const hrSpot = m.usd_hr_spot ?? null;
+  const bestMode = m.usd_hr_flex ? "flex-start" : m.deploy_type === "cloudrun" ? "serverless" : "on-demand";
+
+  const unitLabel =
+    modality === "llm" ? "usd_per_1m_output_tokens"
+    : modality === "image" ? "usd_per_1k_images_1024px"
+    : modality === "video" ? "usd_per_min_video"
+    : "usd_per_hr_audio";
+
+  const est: Record<string, any> = {
+    hourly_usd: {
+      best: +hrBest.toFixed(3),
+      best_mode: bestMode,
+      ondemand: +hrOd.toFixed(3),
+      spot: hrSpot != null ? +hrSpot.toFixed(3) : null,
+    },
+    unit_cost: {
+      unit: unitLabel,
+      best: getCost(modality, r, m, "best", thinking),
+      ondemand: getCost(modality, r, m, "ondemand", thinking),
+      spot: hrSpot != null ? getCost(modality, r, m, "spot", thinking) : null,
+    },
+  };
+
+  // Standard 1-hour run output + cost summary
+  if (modality === "llm") {
+    const tps = getDecode(r, thinking);
+    const mTokPerHr = tps > 0 ? +((tps * 3600) / 1e6).toFixed(3) : 0;
+    est.per_1h_run = { output_tokens_m: mTokPerHr, usd_best: +hrBest.toFixed(2), usd_spot: hrSpot != null ? +hrSpot.toFixed(2) : null };
+    if (args?.est_output_tokens_m && tps > 0) {
+      const hrs = args.est_output_tokens_m / mTokPerHr;
+      est.workload_estimate = {
+        target_output_tokens_m: args.est_output_tokens_m,
+        est_wall_hours: +hrs.toFixed(2),
+        total_usd_best: +(hrs * hrBest).toFixed(2),
+        total_usd_ondemand: +(hrs * hrOd).toFixed(2),
+        total_usd_spot: hrSpot != null ? +(hrs * hrSpot).toFixed(2) : null,
+      };
+    }
+  } else if (modality === "image") {
+    est.per_1h_run = { images_1024px: Math.round(r.imgs_per_hr), usd_best: +hrBest.toFixed(2), usd_spot: hrSpot != null ? +hrSpot.toFixed(2) : null };
+    if (args?.est_images && r.imgs_per_hr > 0) {
+      const hrs = args.est_images / r.imgs_per_hr;
+      est.workload_estimate = {
+        target_images_1024px: args.est_images,
+        est_wall_hours: +hrs.toFixed(2),
+        total_usd_best: +(hrs * hrBest).toFixed(2),
+        total_usd_ondemand: +(hrs * hrOd).toFixed(2),
+        total_usd_spot: hrSpot != null ? +(hrs * hrSpot).toFixed(2) : null,
+      };
+    }
+  } else if (modality === "video") {
+    est.per_1h_run = { clips_5s: +r.clips_per_hr.toFixed(1), video_minutes: +r.vid_min_per_hr.toFixed(2), usd_best: +hrBest.toFixed(2), usd_spot: hrSpot != null ? +hrSpot.toFixed(2) : null };
+    if (args?.est_video_minutes && r.vid_min_per_hr > 0) {
+      const hrs = args.est_video_minutes / r.vid_min_per_hr;
+      est.workload_estimate = {
+        target_video_minutes: args.est_video_minutes,
+        est_clips_5s: Math.ceil((args.est_video_minutes * 60) / (r.clip_sec || 5.06)),
+        est_wall_hours: +hrs.toFixed(2),
+        total_usd_best: +(hrs * hrBest).toFixed(2),
+        total_usd_ondemand: +(hrs * hrOd).toFixed(2),
+        total_usd_spot: hrSpot != null ? +(hrs * hrSpot).toFixed(2) : null,
+      };
+    }
+  } else {
+    est.per_1h_run = { generated_audio_hours: +r.rtf.toFixed(2), usd_best: +hrBest.toFixed(2), usd_spot: hrSpot != null ? +hrSpot.toFixed(2) : null };
+    if (args?.est_audio_hours && r.rtf > 0) {
+      const hrs = args.est_audio_hours / r.rtf;
+      est.workload_estimate = {
+        target_audio_hours: args.est_audio_hours,
+        est_wall_hours: +hrs.toFixed(2),
+        total_usd_best: +(hrs * hrBest).toFixed(2),
+        total_usd_ondemand: +(hrs * hrOd).toFixed(2),
+        total_usd_spot: hrSpot != null ? +(hrs * hrSpot).toFixed(2) : null,
+      };
+    }
+  }
+
+  if (args?.est_hours) {
+    const h = args.est_hours;
+    const byHours: Record<string, any> = {
+      duration_hours: h,
+      total_usd_best: +(h * hrBest).toFixed(2),
+      total_usd_ondemand: +(h * hrOd).toFixed(2),
+      total_usd_spot: hrSpot != null ? +(h * hrSpot).toFixed(2) : null,
+    };
+    if (modality === "llm") byHours.est_output_tokens_m = +((getDecode(r, thinking) * 3600 * h) / 1e6).toFixed(2);
+    else if (modality === "image") byHours.est_images_1024px = Math.round(r.imgs_per_hr * h);
+    else if (modality === "video") byHours.est_video_minutes = +(r.vid_min_per_hr * h).toFixed(2);
+    else byHours.est_audio_hours = +(r.rtf * h).toFixed(2);
+    est.duration_estimate = byHours;
+  }
+
+  return est;
+}
+
+function getSpeedMetric(modality: string, r: any, thinking: string): number {
+  if (modality === "llm") return getDecode(r, thinking);
+  if (modality === "image") return r.imgs_per_hr || 0;
+  if (modality === "video") return r.clips_per_hr || 0;
+  return r.rtf || 0;
+}
+
 function handleRecommendModel(cat: any, args: any) {
-  const modality = args?.modality || "llm";
+  const task = args?.task || null;
+  // Infer modality & smart defaults from task preset if caller omitted them
+  let modality = args?.modality || (
+    task === "image_gen" || task === "image_edit" ? "image"
+    : task === "video_gen" || task === "video_i2v" ? "video"
+    : task === "tts" || task === "voice_clone" || task === "music" ? "audio"
+    : "llm"
+  );
   const pricing = args?.pricing || "best";
-  const thinking = args?.thinking || "off";
-  const paretoOnly = args?.pareto_only !== false;
+  const thinking = args?.thinking || ((task === "coding" || task === "reasoning") ? "on" : "off");
+  const optimizeFor = args?.optimize_for || (
+    task === "long_context" ? "context"
+    : task === "batch_throughput" ? "cost"
+    : (task === "coding" || task === "reasoning") ? "quality"
+    : "pareto"
+  );
+  const paretoOnly = args?.pareto_only !== undefined ? Boolean(args.pareto_only) : optimizeFor === "pareto";
   const limit = Math.min(50, Math.max(1, args?.limit ?? 8));
   const gpuFilter = args?.gpu ? String(args.gpu).toLowerCase() : null;
+
+  const needsVision = args?.needs_vision ?? (task === "vision");
+  const needsEdit = args?.needs_edit ?? (task === "image_edit");
+  const needsI2v = args?.needs_i2v ?? (task === "video_i2v");
+  const needsClone = args?.needs_clone ?? (task === "voice_clone");
+  const audioType = args?.audio_type ?? (task === "music" ? "music" : (task === "tts" || task === "voice_clone") ? "tts" : null);
+  const minCtx = args?.min_ctx ?? (task === "long_context" ? 262144 : null);
 
   let items = modalityList(cat, modality).filter((r: any) => {
     const m = cat.machines[r.machine_key];
@@ -308,19 +501,25 @@ function handleRecommendModel(cat: any, args: any) {
       const hay = `${r.machine_key} ${m.gpu_name} ${m.gcp_sku} ${m.gcp_short}`.toLowerCase();
       if (!hay.includes(gpuFilter)) return false;
     }
+    if (args?.max_vram_gb != null && (m.vram_gb || 0) > args.max_vram_gb) return false;
     if (args?.max_usd_hr != null && getHourly(m, pricing) > args.max_usd_hr) return false;
     if (args?.serverless_only && m.deploy_type !== "cloudrun") return false;
+    if (args?.engine && r.engine !== args.engine) return false;
+
     if (modality === "llm") {
-      if (args?.needs_vision && !r.vision) return false;
-      if (args?.min_ctx != null && (r.ctx || 0) < args.min_ctx) return false;
-      if (args?.engine && r.engine !== args.engine) return false;
+      if (needsVision && !r.vision) return false;
+      if (minCtx != null && (r.ctx || 0) < minCtx) return false;
+      if (args?.min_aa_v5 != null && (r.aa_v5 ?? -1) < args.min_aa_v5) return false;
+      if (args?.min_decode_tps != null && getDecode(r, thinking) < args.min_decode_tps) return false;
     } else if (modality === "image") {
-      if (args?.needs_edit && !r.edit) return false;
+      if (needsEdit && !r.edit) return false;
+      if (args?.min_elo != null && (r.elo ?? -1) < args.min_elo) return false;
     } else if (modality === "video") {
-      if (args?.needs_i2v && !r.i2v) return false;
+      if (needsI2v && !r.i2v) return false;
     } else if (modality === "audio") {
-      if (args?.audio_type && r.sub !== args.audio_type) return false;
-      if (args?.needs_clone && !r.clone) return false;
+      if (audioType && r.sub !== audioType) return false;
+      if (needsClone && !r.clone) return false;
+      if (args?.min_elo != null && (r.elo ?? -1) < args.min_elo) return false;
     }
     return true;
   });
@@ -328,12 +527,10 @@ function handleRecommendModel(cat: any, args: any) {
   // Compute Pareto frontier on (min cost, max quality)
   const withScores = items.map((r: any) => {
     const m = cat.machines[r.machine_key];
-    return {
-      r,
-      m,
-      cost: getCost(modality, r, m, pricing, thinking),
-      quality: getQuality(modality, r),
-    };
+    const cost = getCost(modality, r, m, pricing, thinking);
+    const quality = getQuality(modality, r);
+    const speed = getSpeedMetric(modality, r, thinking);
+    return { r, m, cost, quality, speed };
   });
 
   const frontierIds = new Set<string>();
@@ -350,7 +547,25 @@ function handleRecommendModel(cat: any, args: any) {
     ? withScores.filter((x) => frontierIds.has(x.r.id))
     : withScores;
 
-  selected.sort((a, b) => (b.quality ?? -1) - (a.quality ?? -1) || a.cost - b.cost);
+  // Rank according to agent preference (optimize_for)
+  if (optimizeFor === "speed") {
+    selected.sort((a, b) => b.speed - a.speed || a.cost - b.cost);
+  } else if (optimizeFor === "cost") {
+    selected.sort((a, b) => a.cost - b.cost || (b.quality ?? -1) - (a.quality ?? -1));
+  } else if (optimizeFor === "context" && modality === "llm") {
+    selected.sort((a, b) => (b.r.ctx || 0) - (a.r.ctx || 0) || (b.quality ?? -1) - (a.quality ?? -1) || a.cost - b.cost);
+  } else if (optimizeFor === "balanced") {
+    const maxQ = Math.max(1, ...selected.map((x) => x.quality ?? 0));
+    const maxS = Math.max(1, ...selected.map((x) => x.speed || 0));
+    const minC = Math.max(0.001, Math.min(...selected.map((x) => x.cost || 999)));
+    const bal = (x: any) => 0.45 * ((x.quality ?? 0) / maxQ) + 0.30 * (x.speed / maxS) + 0.25 * (minC / Math.max(minC, x.cost));
+    selected.sort((a, b) => bal(b) - bal(a));
+  } else if (task === "coding" && modality === "llm") {
+    selected.sort((a, b) => (b.r.swe_v ?? (b.quality ?? -1) * 2.5) - (a.r.swe_v ?? (a.quality ?? -1) * 2.5) || a.cost - b.cost);
+  } else {
+    // pareto & quality: highest quality first, tie-break by lowest cost
+    selected.sort((a, b) => (b.quality ?? -1) - (a.quality ?? -1) || a.cost - b.cost);
+  }
   selected = selected.slice(0, limit);
 
   const costUnit =
@@ -367,6 +582,7 @@ function handleRecommendModel(cat: any, args: any) {
       gpu: m.gpu_name,
       gcp_sku: m.gcp_sku,
       deploy_type: m.deploy_type,
+      vram_gb: m.vram_gb,
       engine: r.engine,
       usd_hr: getHourly(m, pricing),
       [costUnit]: cost,
@@ -404,12 +620,16 @@ function handleRecommendModel(cat: any, args: any) {
       base.usd_per_1m_chars = r.usd_per_1m_chars_best;
       base.peak_vram_gib = r.peak_vram_gib;
     }
+    base.cost_estimation = buildCostEstimation(modality, r, m, thinking, args);
     return base;
   });
 
   return {
     modality,
+    task,
+    optimize_for: optimizeFor,
     pricing,
+    thinking: modality === "llm" ? thinking : undefined,
     pareto_only: paretoOnly,
     matched_total: items.length,
     returned: results.length,

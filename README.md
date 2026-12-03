@@ -63,7 +63,7 @@ claude mcp add --transport http low-budget https://mcp.hanxiao.io/low-budget
 | Tool | Purpose |
 | --- | --- |
 | `list_gpus` | List all eight GPU tiers with NVIDIA GPU name, cloud SKU, VRAM, RAM, pricing, and capability ceiling |
-| `recommend_model` | Solve `min_cost(max_perf(model))` for a modality, GPU, budget, vision/edit/I2V/clone, or context constraint |
+| `recommend_model` | Filter by modality, `task` (`coding`, `vision`, `long_context`, `image_edit`, `voice_clone`, `music`, `video_i2v`), `optimize_for` (`pareto`, `speed`, `cost`, `context`, `quality`, `balanced`), GPU/VRAM/budget/quality constraints, and return `cost_estimation` (per-unit, 1h run, and custom `est_hours` / `est_output_tokens_m` / `est_images` / `est_video_minutes` / `est_audio_hours`) |
 | `get_recipe` | Return self-contained launch and serving commands or Cloud Run YAML with `required_env_vars` |
 
 ## Hardware tiers
