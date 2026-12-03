@@ -1,0 +1,73 @@
+{
+  "tag": "g4-half-ternary-bonsai-25-27b-mtp",
+  "status": "loaded",
+  "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+  "filename": "Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf",
+  "mmproj": "Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf",
+  "draft": null,
+  "served_ctx": 262144,
+  "dl_s": 21.7,
+  "load_s": 2.0,
+  "prefill": [
+    {
+      "wall_s": 0.696,
+      "prompt_n": 1118,
+      "prefill_tps": 2028.5,
+      "predicted_n": 16,
+      "decode_tps": 135.7
+    },
+    {
+      "wall_s": 2.076,
+      "prompt_n": 4500,
+      "prefill_tps": 2309.1,
+      "predicted_n": 16,
+      "decode_tps": 166.9
+    }
+  ],
+  "thinking_off": {
+    "runs": [
+      {
+        "wall_s": 1.623,
+        "prompt_n": 35,
+        "prefill_tps": 418.5,
+        "predicted_n": 180,
+        "decode_tps": 120.5
+      },
+      {
+        "wall_s": 1.781,
+        "prompt_n": 4,
+        "prefill_tps": 62.5,
+        "predicted_n": 180,
+        "decode_tps": 106.0
+      },
+      {
+        "wall_s": 1.521,
+        "prompt_n": 4,
+        "prefill_tps": 61.7,
+        "predicted_n": 180,
+        "decode_tps": 125.5
+      }
+    ],
+    "decode_tps_median": 120.5
+  },
+  "thinking_on": {
+    "runs": [
+      {
+        "wall_s": 1.577,
+        "prompt_n": 81,
+        "prefill_tps": 534.3,
+        "predicted_n": 220,
+        "decode_tps": 156.8
+      },
+      {
+        "wall_s": 1.53,
+        "prompt_n": 4,
+        "prefill_tps": 61.8,
+        "predicted_n": 220,
+        "decode_tps": 152.6
+      }
+    ],
+    "decode_tps_median": 154.7
+  },
+  "timestamp": "2026-12-03T00:36:02Z"
+}

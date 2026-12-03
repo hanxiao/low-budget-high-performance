@@ -1,0 +1,73 @@
+{
+  "tag": "t4-flint-v11-q2kxl",
+  "status": "loaded",
+  "repo": "unsloth/flint-v1.1-GGUF",
+  "filename": "flint-v1.1-UD-Q2_K_XL.gguf",
+  "mmproj": null,
+  "draft": null,
+  "served_ctx": 32768,
+  "dl_s": 57.3,
+  "load_s": 86.3,
+  "prefill": [
+    {
+      "wall_s": 1.695,
+      "prompt_n": 1108,
+      "prefill_tps": 776.1,
+      "predicted_n": 16,
+      "decode_tps": 57.6
+    },
+    {
+      "wall_s": 4.053,
+      "prompt_n": 4489,
+      "prefill_tps": 1201.8,
+      "predicted_n": 16,
+      "decode_tps": 52.6
+    }
+  ],
+  "thinking_off": {
+    "runs": [
+      {
+        "wall_s": 2.986,
+        "prompt_n": 24,
+        "prefill_tps": 189.4,
+        "predicted_n": 180,
+        "decode_tps": 63.3
+      },
+      {
+        "wall_s": 2.876,
+        "prompt_n": 5,
+        "prefill_tps": 91.6,
+        "predicted_n": 180,
+        "decode_tps": 63.7
+      },
+      {
+        "wall_s": 2.889,
+        "prompt_n": 5,
+        "prefill_tps": 86.7,
+        "predicted_n": 180,
+        "decode_tps": 63.5
+      }
+    ],
+    "decode_tps_median": 63.5
+  },
+  "thinking_on": {
+    "runs": [
+      {
+        "wall_s": 3.582,
+        "prompt_n": 28,
+        "prefill_tps": 244.2,
+        "predicted_n": 220,
+        "decode_tps": 63.3
+      },
+      {
+        "wall_s": 3.526,
+        "prompt_n": 5,
+        "prefill_tps": 105.9,
+        "predicted_n": 220,
+        "decode_tps": 63.2
+      }
+    ],
+    "decode_tps_median": 63.2
+  },
+  "timestamp": "2026-12-03T00:35:01Z"
+}

@@ -1,0 +1,19 @@
+{
+  "tag": "t4-tts-phonon-31m",
+  "category": "audio",
+  "sub": "tts",
+  "model": "Phonon 31M",
+  "hf_id": "gradium/phonon-31m-en",
+  "engine": "transformers",
+  "status": "ok",
+  "elo": 1108,
+  "clone": false,
+  "load_s": 6.0,
+  "sec_median": 4.688,
+  "audio_sec": 13.6,
+  "rtf_median": 2.9,
+  "chars_per_sec": 52.5,
+  "peak_vram_gib": 0.08,
+  "gpu": "Tesla T4",
+  "timestamp": "2026-12-03T00:42:08Z"
+}

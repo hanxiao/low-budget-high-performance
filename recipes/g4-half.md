@@ -9,11 +9,14 @@ Uses the same GRID vGPU driver and CUDA 12 runtime bootstrap automated by `scrip
 | Recipe ID | Model | Engine | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M out |
 | --- | --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: |
 | `g4-half-flashnext-iq1s` | Qwen3.8-Flash-Next | llama.cpp | 28 | Yes | UD-IQ1_S (66.4 GB) | draft-mtp n=5 | 262,144 | 2473 / 2278 | 140.1 / 170.1 | $2.11 |
+| `g4-half-ling32-air-iq1s` | Ling-3.2-Air | llama.cpp | 23 | Yes | IQ1_S (29.8 GB) | none | 65,536 | 2115 / 3113 | 110.8 / 110.1 | $3.24 |
 | `g4-half-qwen38-27b-dflash2` | Qwen3.8-27B | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 262,144 | 2210 / 1967 | 141.5 / 161.5 | $2.23 |
 | `g4-half-inkling-q8` | Inkling-2-Mini | llama.cpp | 20.1 | Yes | UD-Q8_K_XL (21.3 GB, lossless) | draft-dspark n=3 | 1,048,576 | 3367 / 3017 | 124.6 / 124.6 | $2.88 |
+| `g4-half-qwen36-35b-a3b-q4kxl` | Qwen3.6-35B-A3B | llama.cpp | 19 | Yes | UD-Q4_K_XL (22.4 GB) | none | 131,072 | 5367 / 7451 | 159.4 / 159.6 | $2.25 |
 | `g4-half-nemotron35-lightning-30b` | Nemotron-3.5-Lightning-30B-A3B | llama.cpp | 6 | No | UD-Q4_K_XL (25.5 GB) | none | 1,048,576 | 7551 / 7413 | 182.5 / 182.5 | $1.97 |
 | `g4-half-gemma4-26b-a4b` | Gemma-4-26B-A4B-it-QAT | llama.cpp | 4 | Yes | UD-Q4_K_XL (14.3 GB) | draft-mtp n=4 | 262,144 | 7739 / 5356 | 301.1 / 304.3 | $1.18 |
 | `g4-half-nemotron35-bolt-74b-q3` | Nemotron-3.5-Bolt-74B-A9B | llama.cpp | - | Yes | UD-Q3_K_XL (39.0 GB) | draft-dflash n=5 | 262,144 | 2555 / 2534 | 161.6 / 167.8 | $2.14 |
+| `g4-half-ternary-bonsai-25-27b-mtp` | Ternary-Bonsai-2.5-27B | llama.cpp | - | Yes | Q2_0-mtp (7.9 GB) | draft-mtp n=3 | 262,144 | 2028 / 2309 | 154.7 / 120.5 | $2.32 |
 
 ## Deploy commands
 
@@ -28,6 +31,19 @@ HOST=<vm-ip> RECIPE=g4-half-flashnext-iq1s bash scripts/serve.sh
 
 # Direct llama-server command (runs on VM):
 /opt/llama/llama-server -m /opt/models_active/flashnext/UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00001-of-00003.gguf --mmproj /opt/models_active/flashnext/mmproj-F16.gguf -md /opt/models_active/flashnext/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf --spec-type draft-mtp --spec-draft-n-max 5 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 1024 -ub 512 -b 2048 --load-mode mmap --lazy-mode on --override-tensor per_layer_token_embd.weight=CPU --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-half-ling32-air-iq1s` (Ling-3.2-Air)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4-half TIER=g4-half PROV=FLEX_START MODELS='bartowski/Ling-3.2-air-GGUF|Ling-3.2-air-IQ1_S.gguf mmproj-Ling-3.2-air-bf16.gguf|ling32-air-iq1s' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-half-ling32-air-iq1s bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/ling32-air-iq1s/Ling-3.2-air-IQ1_S.gguf --mmproj /opt/models_active/ling32-air-iq1s/mmproj-Ling-3.2-air-bf16.gguf -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 -c 65536 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-half-qwen38-27b-dflash2` (Qwen3.8-27B)
@@ -54,6 +70,19 @@ HOST=<vm-ip> RECIPE=g4-half-inkling-q8 bash scripts/serve.sh
 
 # Direct llama-server command (runs on VM):
 /opt/llama/llama-server -m /opt/models_active/inkling/Inkling-2-Mini-UD-Q8_K_XL.gguf --mmproj /opt/models_active/inkling/mmproj-F16.gguf -md /opt/models_active/inkling/dspark-Inkling-2-Mini-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 3 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 768 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-half-qwen36-35b-a3b-q4kxl` (Qwen3.6-35B-A3B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4-half TIER=g4-half PROV=FLEX_START MODELS='unsloth/Qwen3.6-35B-A3B-GGUF|Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf mmproj-BF16.gguf|qwen36-35b-a3b-q4kxl' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-half-qwen36-35b-a3b-q4kxl bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/qwen36-35b-a3b-q4kxl/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf --mmproj /opt/models_active/qwen36-35b-a3b-q4kxl/mmproj-BF16.gguf -ngl 99 -fa on --cache-type-k q8_0 --cache-type-v q8_0 -c 131072 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-half-nemotron35-lightning-30b` (Nemotron-3.5-Lightning-30B-A3B)
@@ -93,4 +122,17 @@ HOST=<vm-ip> RECIPE=g4-half-nemotron35-bolt-74b-q3 bash scripts/serve.sh
 
 # Direct llama-server command (runs on VM):
 /opt/llama/llama-server -m /opt/models_active/nem-bolt74/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-UD-Q3_K_XL.gguf --mmproj /opt/models_active/nem-bolt74/mmproj-BF16.gguf -md /opt/models_active/nem-bolt74/dflash-NVIDIA-Nemotron-3.5-Bolt-74B-A9B-NVFP4.gguf --spec-type draft-dflash --spec-draft-n-max 5 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 768 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-half-ternary-bonsai-25-27b-mtp` (Ternary-Bonsai-2.5-27B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4-half TIER=g4-half PROV=FLEX_START MODELS='prism-ml/Ternary-Bonsai-2.5-27B-GGUF|Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf|ternary-bonsai-25-27b-mtp' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-half-ternary-bonsai-25-27b-mtp bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/ternary-bonsai-25-27b-mtp/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf --mmproj /opt/models_active/ternary-bonsai-25-27b-mtp/Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf --spec-type draft-mtp --spec-draft-n-max 3 -ngl 99 -fa on --cache-type-k q8_0 --cache-type-v q8_0 -c 262144 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
 ```

@@ -1,0 +1,21 @@
+{
+  "tag": "l4-img-minimax-h3-image-q2kxl-sdcpp",
+  "category": "image",
+  "model": "MiniMax-H3-Image (Q2KXL)",
+  "hf_id": "unsloth/MiniMax-H3-Image-GGUF",
+  "engine": "sd.cpp",
+  "status": "ok",
+  "elo": 1065,
+  "edit": true,
+  "resolution": "1024x1024",
+  "steps": 6,
+  "offload": true,
+  "sec_runs": [
+    106.95,
+    106.58
+  ],
+  "sec_median": 106.77,
+  "wall_median": 111.89,
+  "imgs_per_hr": 33.7,
+  "timestamp": "2026-12-03T00:43:02Z"
+}

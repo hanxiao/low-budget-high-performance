@@ -1,0 +1,73 @@
+{
+  "tag": "g4-half-ling32-air-iq1s",
+  "status": "loaded",
+  "repo": "bartowski/Ling-3.2-air-GGUF",
+  "filename": "Ling-3.2-air-IQ1_S.gguf",
+  "mmproj": "mmproj-Ling-3.2-air-bf16.gguf",
+  "draft": null,
+  "served_ctx": 65536,
+  "dl_s": 60.7,
+  "load_s": 3.0,
+  "prefill": [
+    {
+      "wall_s": 0.687,
+      "prompt_n": 1128,
+      "prefill_tps": 2114.6,
+      "predicted_n": 16,
+      "decode_tps": 109.2
+    },
+    {
+      "wall_s": 1.616,
+      "prompt_n": 4501,
+      "prefill_tps": 3113.1,
+      "predicted_n": 16,
+      "decode_tps": 106.9
+    }
+  ],
+  "thinking_off": {
+    "runs": [
+      {
+        "wall_s": 1.561,
+        "prompt_n": 35,
+        "prefill_tps": 429.4,
+        "predicted_n": 162,
+        "decode_tps": 110.1
+      },
+      {
+        "wall_s": 1.675,
+        "prompt_n": 4,
+        "prefill_tps": 122.1,
+        "predicted_n": 180,
+        "decode_tps": 110.0
+      },
+      {
+        "wall_s": 1.669,
+        "prompt_n": 4,
+        "prefill_tps": 128.3,
+        "predicted_n": 180,
+        "decode_tps": 110.3
+      }
+    ],
+    "decode_tps_median": 110.1
+  },
+  "thinking_on": {
+    "runs": [
+      {
+        "wall_s": 2.079,
+        "prompt_n": 49,
+        "prefill_tps": 552.2,
+        "predicted_n": 220,
+        "decode_tps": 110.9
+      },
+      {
+        "wall_s": 2.024,
+        "prompt_n": 4,
+        "prefill_tps": 124.1,
+        "predicted_n": 220,
+        "decode_tps": 110.8
+      }
+    ],
+    "decode_tps_median": 110.8
+  },
+  "timestamp": "2026-12-03T00:28:01Z"
+}

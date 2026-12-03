@@ -1,0 +1,21 @@
+{
+  "tag": "g4-half-img-flux3-klein-q4km-sdcpp",
+  "category": "image",
+  "model": "FLUX.3 Image Klein",
+  "hf_id": "unsloth/flux-3-image-klein-GGUF",
+  "engine": "sd.cpp",
+  "status": "ok",
+  "elo": 1039,
+  "edit": true,
+  "resolution": "1024x1024",
+  "steps": 4,
+  "offload": false,
+  "sec_runs": [
+    3.42,
+    3.42
+  ],
+  "sec_median": 3.42,
+  "wall_median": 4.56,
+  "imgs_per_hr": 1052.6,
+  "timestamp": "2026-12-03T00:32:22Z"
+}

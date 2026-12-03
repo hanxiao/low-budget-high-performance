@@ -28,6 +28,16 @@ python3 -m venv /opt/venv
 | `g4-quarter-img-flux3-klein-q4km-sdcpp` | FLUX.3 Image Klein | 1039 | Yes | RTX PRO 6000 ×¼ (GCE g4-12) | 4.08 | 882 | 6.5 GB | $0.73 |
 | `g4-quarter-img-qwen-image-2.1-turbo-q4km-sdcpp` | Qwen-Image-2.1-Turbo (GGUF Q4) | 1064 | Yes | RTX PRO 6000 ×¼ (GCE g4-12) | 10.595 | 340 | 9.9 GB | $1.90 |
 | `g4-full-img-qwen-image-2.1-turbo-q4km-sdcpp` | Qwen-Image-2.1-Turbo (GGUF Q4) | 1064 | Yes | RTX PRO 6000 ×1 (GCE g4-48) | 2.83 | 1272 | 9.9 GB | $1.77 |
+| `t4-img-flux2-klein-4b-q4km-sdcpp` | FLUX.2-klein-4B (GGUF Q4) | 931 | Yes | T4 (GCE n1) | 19.94 | 180 | 5.5 GB | $2.99 |
+| `t4-img-flux3-klein-q4km-sdcpp` | FLUX.3 Image Klein | 1039 | Yes | T4 (GCE n1) | 23.42 | 154 | 6.5 GB | $3.51 |
+| `t4-img-z-image-turbo-q4km-sdcpp` | Z-Image-Turbo (GGUF Q4) | 936 | No | T4 (GCE n1) | 45.58 | 79 | 6.0 GB | $6.84 |
+| `l4-img-flux3-klein-q4km-sdcpp` | FLUX.3 Image Klein | 1039 | Yes | L4 (GCE g2) | 7.97 | 452 | 6.5 GB | $1.89 |
+| `l4-img-qwen-image-2.1-turbo-q4km-sdcpp` | Qwen-Image-2.1-Turbo (GGUF Q4) | 1064 | Yes | L4 (GCE g2) | 24.05 | 150 | 9.9 GB | $5.70 |
+| `l4-img-minimax-h3-image-q2kxl-sdcpp` | MiniMax-H3-Image (Q2) | 1065 | Yes | L4 (GCE g2) | 106.77 | 34 | 18.0 GB | $25.31 |
+| `g4-quarter-img-minimax-h3-image-q4kxl-sdcpp` | MiniMax-H3-Image (Q4) | 1065 | Yes | RTX PRO 6000 ×¼ (GCE g4-12) | 56.41 | 64 | 19.0 GB | $10.14 |
+| `g4-half-img-minimax-h3-image-q4kxl-sdcpp` | MiniMax-H3-Image (Q4) | 1065 | Yes | RTX PRO 6000 ×½ (GCE g4-24) | 5.31 | 678 | 33.5 GB | $1.91 |
+| `g4-half-img-flux3-klein-q4km-sdcpp` | FLUX.3 Image Klein | 1039 | Yes | RTX PRO 6000 ×½ (GCE g4-24) | 3.42 | 1053 | 6.5 GB | $1.23 |
+| `g4-half-img-qwen-image-2.1-turbo-q4km-sdcpp` | Qwen-Image-2.1-Turbo (GGUF Q4) | 1064 | Yes | RTX PRO 6000 ×½ (GCE g4-24) | 7.38 | 488 | 9.9 GB | $2.65 |
 
 ### Deploy commands
 
@@ -136,6 +146,76 @@ NAME=lbhp-img TIER=g4-full PROV=FLEX_START bash scripts/deploy-vm.sh
 sd-cli --diffusion-model qwen-image-2.1-turbo-Q4_K_M.gguf --vae qwen_image_2.1_vae_bf16.safetensors --llm Qwen3-VL-8B-Instruct-Q4_K_M.gguf --vae-tiling --cfg-scale 1.0 --sampling-method euler --steps 8 --sigmas '1.0,0.978453,0.95418,0.926626,0.89508,0.845148,0.704534,0.414568,0.0' -W 1024 -H 1024 -p '...' -o out.png
 ```
 
+#### `t4-img-flux2-klein-4b-q4km-sdcpp` (FLUX.2-klein-4B (GGUF Q4) on T4)
+
+```bash
+NAME=lbhp-img TIER=t4 PROV=STANDARD bash scripts/deploy-vm.sh
+sd-cli --diffusion-model flux-2-klein-4b-Q4_K_M.gguf --vae flux2-vae.safetensors --llm Qwen3-VL-4B-Instruct-Q4_K_M.gguf --vae-tiling --offload-to-cpu --cfg-scale 1.0 --steps 4 -W 1024 -H 1024 -p '...' -o out.png
+```
+
+#### `t4-img-flux3-klein-q4km-sdcpp` (FLUX.3 Image Klein on T4)
+
+```bash
+NAME=lbhp-img TIER=t4 PROV=STANDARD bash scripts/deploy-vm.sh
+sd-cli --diffusion-model flux-3-image-klein-Q4_K_M.gguf --vae flux2-vae.safetensors --llm Qwen3-VL-4B-Instruct-Q4_K_M.gguf --vae-tiling --offload-to-cpu --cfg-scale 1.0 --steps 4 -W 1024 -H 1024 -p '...' -o out.png
+```
+
+#### `t4-img-z-image-turbo-q4km-sdcpp` (Z-Image-Turbo (GGUF Q4) on T4)
+
+```bash
+NAME=lbhp-img TIER=t4 PROV=STANDARD bash scripts/deploy-vm.sh
+sd-cli --diffusion-model z-image-turbo-Q4_K_M.gguf --vae ae.safetensors --llm Qwen3-4B-Instruct-2507-Q4_K_M.gguf --vae-tiling --offload-to-cpu --cfg-scale 1.0 --steps 8 -W 1024 -H 1024 -p '...' -o out.png
+```
+
+#### `l4-img-flux3-klein-q4km-sdcpp` (FLUX.3 Image Klein on L4)
+
+```bash
+NAME=lbhp-img TIER=l4 PROV=STANDARD bash scripts/deploy-vm.sh
+sd-cli --diffusion-model flux-3-image-klein-Q4_K_M.gguf --vae flux2-vae.safetensors --llm Qwen3-VL-4B-Instruct-Q4_K_M.gguf --vae-tiling --cfg-scale 1.0 --steps 4 -W 1024 -H 1024 -p '...' -o out.png
+```
+
+#### `l4-img-qwen-image-2.1-turbo-q4km-sdcpp` (Qwen-Image-2.1-Turbo (GGUF Q4) on L4)
+
+```bash
+NAME=lbhp-img TIER=l4 PROV=STANDARD bash scripts/deploy-vm.sh
+sd-cli --diffusion-model qwen-image-2.1-turbo-Q4_K_M.gguf --vae diffusion_pytorch_model.safetensors --llm Qwen3-VL-8B-Instruct-Q4_K_M.gguf --vae-tiling --offload-to-cpu --cfg-scale 1.0 --sampling-method euler --steps 8 --sigmas '1.0,0.978453,0.95418,0.926626,0.89508,0.845148,0.704534,0.414568,0.0' -W 1024 -H 1024 -p '...' -o out.png
+```
+
+#### `l4-img-minimax-h3-image-q2kxl-sdcpp` (MiniMax-H3-Image (Q2) on L4)
+
+```bash
+NAME=lbhp-img TIER=l4 PROV=STANDARD bash scripts/deploy-vm.sh
+sd-cli --diffusion-model minimax_h3_image_pruned-UD-Q2_K_XL.gguf --llm qwen3vl_32b_minimax_h3-Q4_K_M.gguf --vae diffusion_pytorch_model.safetensors --vae-tiling --offload-to-cpu --steps 6 --cfg-scale 1.0 --sampling-method euler --sigmas minimax-h3-image --rng cpu -W 1024 -H 1024 -p '...' -o out.png
+```
+
+#### `g4-quarter-img-minimax-h3-image-q4kxl-sdcpp` (MiniMax-H3-Image (Q4) on RTX PRO 6000 ×¼)
+
+```bash
+NAME=lbhp-img TIER=g4-quarter PROV=FLEX_START bash scripts/deploy-vm.sh
+sd-cli --diffusion-model minimax_h3_image_pruned-UD-Q4_K_XL.gguf --llm qwen3vl_32b_minimax_h3-Q4_K_M.gguf --vae diffusion_pytorch_model.safetensors --vae-tiling --offload-to-cpu --steps 6 --cfg-scale 1.0 --sampling-method euler --sigmas minimax-h3-image --rng cpu -W 1024 -H 1024 -p '...' -o out.png
+```
+
+#### `g4-half-img-minimax-h3-image-q4kxl-sdcpp` (MiniMax-H3-Image (Q4) on RTX PRO 6000 ×½)
+
+```bash
+NAME=lbhp-img TIER=g4-half PROV=FLEX_START bash scripts/deploy-vm.sh
+sd-cli --diffusion-model minimax_h3_image_pruned-UD-Q4_K_XL.gguf --llm qwen3vl_32b_minimax_h3-Q4_K_M.gguf --vae diffusion_pytorch_model.safetensors --vae-tiling --steps 6 --cfg-scale 1.0 --sampling-method euler --sigmas minimax-h3-image --rng cpu -W 1024 -H 1024 -p '...' -o out.png
+```
+
+#### `g4-half-img-flux3-klein-q4km-sdcpp` (FLUX.3 Image Klein on RTX PRO 6000 ×½)
+
+```bash
+NAME=lbhp-img TIER=g4-half PROV=FLEX_START bash scripts/deploy-vm.sh
+sd-cli --diffusion-model flux-3-image-klein-Q4_K_M.gguf --vae flux2-vae.safetensors --llm Qwen3-VL-4B-Instruct-Q4_K_M.gguf --vae-tiling --cfg-scale 1.0 --steps 4 -W 1024 -H 1024 -p '...' -o out.png
+```
+
+#### `g4-half-img-qwen-image-2.1-turbo-q4km-sdcpp` (Qwen-Image-2.1-Turbo (GGUF Q4) on RTX PRO 6000 ×½)
+
+```bash
+NAME=lbhp-img TIER=g4-half PROV=FLEX_START bash scripts/deploy-vm.sh
+sd-cli --diffusion-model qwen-image-2.1-turbo-Q4_K_M.gguf --vae diffusion_pytorch_model.safetensors --llm Qwen3-VL-8B-Instruct-Q4_K_M.gguf --vae-tiling --cfg-scale 1.0 --sampling-method euler --steps 8 --sigmas '1.0,0.978453,0.95418,0.926626,0.89508,0.845148,0.704534,0.414568,0.0' -W 1024 -H 1024 -p '...' -o out.png
+```
+
 ## Video generation (5s clips)
 
 | Recipe ID | Model | Output | I2V | NVIDIA GPU (GCP SKU) | sec/clip | clips/hr | Peak VRAM | $/min video |
@@ -149,6 +229,7 @@ sd-cli --diffusion-model qwen-image-2.1-turbo-Q4_K_M.gguf --vae qwen_image_2.1_v
 | `g4-full-vid-wan22-a14b-lightx2v-4step-720p` | Wan 2.2 A14B LightX2V (720p) | 1280x720 16fps | No | RTX PRO 6000 ×1 (GCE g4-48) | 93.8 | 38.4 | 72.44 GB | $0.69 |
 | `l4-vid-wan21-1.3b-causvid-4step` | Wan 2.1 1.3B CausVid (4-step) | 832x480 16fps | No | L4 (GCE g2) | 49.0 | 73.39 | 15.04 GB | $0.14 |
 | `g4-quarter-vid-wan21-1.3b-causvid-4step` | Wan 2.1 1.3B CausVid (4-step) | 832x480 16fps | No | RTX PRO 6000 ×¼ (GCE g4-12) | 36.4 | 98.98 | 15.04 GB | $0.08 |
+| `g4-half-vid-wan21-1.3b-causvid-4step` | Wan 2.1 1.3B CausVid (4-step) | 832x480 16fps | No | RTX PRO 6000 ×½ (GCE g4-24) | 17.6 | 204.08 | 15.04 GB | $0.07 |
 
 ### Deploy commands
 
@@ -215,6 +296,13 @@ NAME=lbhp-vid TIER=g4-quarter PROV=FLEX_START bash scripts/deploy-vm.sh
 python3 -c 'import torch; from diffusers import WanPipeline; from huggingface_hub import hf_hub_download; p=WanPipeline.from_pretrained("Wan-AI/Wan2.1-T2V-1.3B-Diffusers",torch_dtype=torch.bfloat16); p.load_lora_weights(hf_hub_download("Kijai/WanVideo_comfy","Wan21_CausVid_bidirect2_T2V_1_3B_lora_rank32.safetensors"),adapter_name="c"); p.fuse_lora(adapter_names=["c"]); p.unload_lora_weights(); p.vae.enable_tiling(); p.to("cuda"); p("...",width=832,height=480,num_frames=81,num_inference_steps=4,guidance_scale=1.0)'
 ```
 
+#### `g4-half-vid-wan21-1.3b-causvid-4step` (Wan 2.1 1.3B CausVid (4-step) on RTX PRO 6000 ×½)
+
+```bash
+NAME=lbhp-vid TIER=g4-half PROV=FLEX_START bash scripts/deploy-vm.sh
+python3 -c 'import torch; from diffusers import WanPipeline; from huggingface_hub import hf_hub_download; p=WanPipeline.from_pretrained("Wan-AI/Wan2.1-T2V-1.3B-Diffusers",torch_dtype=torch.bfloat16); p.load_lora_weights(hf_hub_download("Kijai/WanVideo_comfy","Wan21_CausVid_bidirect2_T2V_1_3B_lora_rank32.safetensors"),adapter_name="c"); p.fuse_lora(adapter_names=["c"]); p.unload_lora_weights(); p.vae.enable_tiling(); p.to("cuda"); p("...",width=832,height=480,num_frames=81,num_inference_steps=4,guidance_scale=1.0)'
+```
+
 ## Speech (TTS) and music generation
 
 | Recipe ID | Model | Type | Speech Elo | NVIDIA GPU (GCP SKU) | Speed | Peak VRAM | $/hr audio |
@@ -238,6 +326,10 @@ python3 -c 'import torch; from diffusers import WanPipeline; from huggingface_hu
 | `l4-tts-phonon-31m` | Phonon 31M | TTS | 1108 | L4 (GCE g2) | 3.19x RT | 0.07 GB | $0.2674 |
 | `l4-tts-omnivoice` | OmniVoice (600+ lang) | TTS | - | L4 (GCE g2) | 7.72x RT | 2.11 GB | $0.1105 |
 | `g4-quarter-tts-omnivoice` | OmniVoice (600+ lang) | TTS | - | RTX PRO 6000 ×¼ (GCE g4-12) | 18.12x RT | 2.15 GB | $0.0357 |
+| `t4-tts-phonon-31m` | Phonon 31M | TTS | 1108 | T4 (GCE n1) | 2.9x RT | 0.08 GB | $0.1862 |
+| `t4-tts-omnivoice` | OmniVoice (600+ lang) | TTS | - | T4 (GCE n1) | 6.54x RT | 2.11 GB | $0.0826 |
+| `g4-half-tts-phonon-31m` | Phonon 31M | TTS | 1108 | RTX PRO 6000 ×½ (GCE g4-24) | 15.38x RT | 2.72 GB | $0.0841 |
+| `g4-half-tts-omnivoice` | OmniVoice (600+ lang) | TTS | - | RTX PRO 6000 ×½ (GCE g4-24) | 32.98x RT | 2.16 GB | $0.0392 |
 
 ### Deploy commands
 
@@ -371,5 +463,33 @@ pip install omnivoice && python3 -c 'import torch, soundfile as sf; from omnivoi
 
 ```bash
 NAME=lbhp-aud TIER=g4-quarter PROV=FLEX_START bash scripts/deploy-vm.sh
+pip install omnivoice && python3 -c 'import torch, soundfile as sf; from omnivoice import OmniVoice; m=OmniVoice.from_pretrained("k2-fsa/OmniVoice",device_map="cuda:0",dtype=torch.float16); sf.write("out.wav",m.generate(text="Hello from OmniVoice.")[0],24000)'
+```
+
+#### `t4-tts-phonon-31m` (Phonon 31M on T4)
+
+```bash
+NAME=lbhp-aud TIER=t4 PROV=STANDARD bash scripts/deploy-vm.sh
+python3 -c 'from transformers import AutoProcessor, GradiumPhononTTSForConditionalGeneration; from huggingface_hub import hf_hub_download; from safetensors.torch import load_file; p=AutoProcessor.from_pretrained("gradium/phonon-31m-en"); m=GradiumPhononTTSForConditionalGeneration.from_pretrained("gradium/phonon-31m-en").to("cuda"); v=load_file(hf_hub_download("gradium/phonon-voices","voices/LMDIYE0Oa377Qh6Z.safetensors"))["speaker_wavs"][0].T.float(); inp=p.apply_chat_template([{"role":"user","content":[{"type":"audio"},{"type":"text","text":"Hello."}]}],tokenize=True,return_dict=True,add_generation_prompt=True,processor_kwargs={"audio_prompt_latents":[v]}).to("cuda"); o=m.generate(**inp); p.save_audio(p.decode(o.audio_latents,o.audio_latents_mask),"out.wav")'
+```
+
+#### `t4-tts-omnivoice` (OmniVoice (600+ lang) on T4)
+
+```bash
+NAME=lbhp-aud TIER=t4 PROV=STANDARD bash scripts/deploy-vm.sh
+pip install omnivoice && python3 -c 'import torch, soundfile as sf; from omnivoice import OmniVoice; m=OmniVoice.from_pretrained("k2-fsa/OmniVoice",device_map="cuda:0",dtype=torch.float16); sf.write("out.wav",m.generate(text="Hello from OmniVoice.")[0],24000)'
+```
+
+#### `g4-half-tts-phonon-31m` (Phonon 31M on RTX PRO 6000 ×½)
+
+```bash
+NAME=lbhp-aud TIER=g4-half PROV=FLEX_START bash scripts/deploy-vm.sh
+python3 -c 'from transformers import AutoProcessor, GradiumPhononTTSForConditionalGeneration; from huggingface_hub import hf_hub_download; from safetensors.torch import load_file; p=AutoProcessor.from_pretrained("gradium/phonon-31m-en"); m=GradiumPhononTTSForConditionalGeneration.from_pretrained("gradium/phonon-31m-en").to("cuda"); v=load_file(hf_hub_download("gradium/phonon-voices","voices/LMDIYE0Oa377Qh6Z.safetensors"))["speaker_wavs"][0].T.float(); inp=p.apply_chat_template([{"role":"user","content":[{"type":"audio"},{"type":"text","text":"Hello."}]}],tokenize=True,return_dict=True,add_generation_prompt=True,processor_kwargs={"audio_prompt_latents":[v]}).to("cuda"); o=m.generate(**inp); p.save_audio(p.decode(o.audio_latents,o.audio_latents_mask),"out.wav")'
+```
+
+#### `g4-half-tts-omnivoice` (OmniVoice (600+ lang) on RTX PRO 6000 ×½)
+
+```bash
+NAME=lbhp-aud TIER=g4-half PROV=FLEX_START bash scripts/deploy-vm.sh
 pip install omnivoice && python3 -c 'import torch, soundfile as sf; from omnivoice import OmniVoice; m=OmniVoice.from_pretrained("k2-fsa/OmniVoice",device_map="cuda:0",dtype=torch.float16); sf.write("out.wav",m.generate(text="Hello from OmniVoice.")[0],24000)'
 ```

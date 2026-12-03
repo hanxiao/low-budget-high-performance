@@ -1,0 +1,21 @@
+{
+  "tag": "t4-img-flux2-klein-4b-q4km-sdcpp",
+  "category": "image",
+  "model": "FLUX.2-klein-4B (GGUF Q4)",
+  "hf_id": "unsloth/FLUX.2-klein-4B-GGUF",
+  "engine": "sd.cpp",
+  "status": "ok",
+  "elo": 931,
+  "edit": true,
+  "resolution": "1024x1024",
+  "steps": 4,
+  "offload": true,
+  "sec_runs": [
+    19.71,
+    20.17
+  ],
+  "sec_median": 19.94,
+  "wall_median": 22.36,
+  "imgs_per_hr": 180.5,
+  "timestamp": "2026-12-03T00:36:55Z"
+}

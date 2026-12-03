@@ -13,11 +13,14 @@ Fractional G4 exposes an SR-IOV vGPU (`10de:2bb5`). `scripts/deploy-vm.sh` boots
 | `g4-quarter-qwen36-35b-a3b-iq4xs` | Qwen3.6-35B-A3B | llama.cpp | 19 | Yes | UD-IQ4_XS (17.7 GB) | none | 65,536 | 2908 / 3599 | 104.0 / 104.1 | $1.73 |
 | `g4-quarter-muse-glimmer-30b-q4kxl` | Muse-Glimmer-30B | llama.cpp | 6.3 | No | UD-Q4_K_XL (15.9 GB) | none | 65,536 | 1172 / 1239 | 23.0 / 23.0 | $7.81 |
 | `g4-quarter-nemotron35-lightning-30b-q3kxl` | Nemotron-3.5-Lightning-30B-A3B | llama.cpp | 6 | No | UD-Q3_K_XL (21.2 GB) | none | 32,768 | 2630 / 4538 | 109.1 / 109.1 | $1.65 |
+| `g4-quarter-gemma4-e4b-mtp` | Gemma-4-E4B-it | llama.cpp | 5 | Yes | UD-Q4_K_XL (5.1 GB) | draft-mtp n=4 | 131,072 | 3460 / 8924 | 203.6 / 151.4 | $0.88 |
 | `g4-quarter-gemma4-e4b-q4kxl` | Gemma-4-E4B-it | llama.cpp | 5 | Yes | UD-Q4_K_XL (5.1 GB) | none | 131,072 | 4205 / 9006 | 87.1 / 87.2 | $2.06 |
 | `g4-quarter-gemma4-31b` | Gemma-4-31B-it-QAT | llama.cpp | 4.4 | Yes | UD-Q4_K_XL (17.3 GB) | draft-mtp n=4 | 101,376 | 936 / 600 | 59.8 / 62.3 | $2.88 |
 | `g4-quarter-gemma4-26b-a4b` | Gemma-4-26B-A4B-it-QAT | llama.cpp | 4 | Yes | UD-Q4_K_XL (14.3 GB) | draft-mtp n=4 | 262,144 | 3112 / 2195 | 189.9 / 191.5 | $0.94 |
 | `g4-quarter-gpt-oss-20b-q4kxl` | gpt-oss-20b | llama.cpp | 4 | No | UD-Q4_K_XL (11.9 GB) | none | 65,536 | 4703 / 6169 | 125.3 / 125.3 | $1.43 |
 | `g4-quarter-lfm25-24b-a2b` | LFM2.5-24B-A2B | llama.cpp | - | No | UD-Q4_K_XL (14.9 GB) | none | 131,072 | 4264 / 3719 | 164.1 / 164.3 | $1.09 |
+| `g4-quarter-flint-v11-q3kxl` | Flint-v1.1 | llama.cpp | - | No | UD-Q3_K_XL (18.5 GB) | none | 32,768 | 2528 / 3686 | 103.4 / 103.3 | $1.74 |
+| `g4-quarter-ternary-bonsai-25-27b-mtp` | Ternary-Bonsai-2.5-27B | llama.cpp | - | Yes | Q2_0-mtp (7.9 GB) | draft-mtp n=3 | 262,144 | 1055 / 1120 | 95.5 / 66.2 | $1.88 |
 | `g4-quarter-glm47-flash-q4kxl` | GLM-4.7-Flash | llama.cpp | - | No | UD-Q4_K_XL (17.5 GB) | none | 65,536 | 2425 / 2822 | 92.7 / 92.5 | $1.94 |
 | `g4-quarter-nemotron35-bolt-74b-iq2xxs` | Nemotron-3.5-Bolt-74B-A9B | llama.cpp | - | No | UD-IQ2_XXS (22.0 GB) | none | 32,768 | 1315 / 1686 | 58.1 / 58.1 | $3.09 |
 
@@ -89,6 +92,19 @@ HOST=<vm-ip> RECIPE=g4-quarter-nemotron35-lightning-30b-q3kxl bash scripts/serve
 /opt/llama/llama-server -m /opt/models_active/nemotron35-lightning-30b-q3kxl/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-UD-Q3_K_XL.gguf -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 -c 32768 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
 ```
 
+### `g4-quarter-gemma4-e4b-mtp` (Gemma-4-E4B-it)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4-quarter TIER=g4-quarter PROV=FLEX_START MODELS='unsloth/gemma-4-E4B-it-GGUF|gemma-4-E4B-it-UD-Q4_K_XL.gguf mmproj-BF16.gguf mtp-gemma-4-E4B-it.gguf|gemma4-e4b-mtp' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-quarter-gemma4-e4b-mtp bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/gemma4-e4b-mtp/gemma-4-E4B-it-UD-Q4_K_XL.gguf --mmproj /opt/models_active/gemma4-e4b-mtp/mmproj-BF16.gguf -md /opt/models_active/gemma4-e4b-mtp/mtp-gemma-4-E4B-it.gguf --spec-type draft-mtp --spec-draft-n-max 4 -ngl 99 -fa on --cache-type-k q8_0 --cache-type-v q8_0 -c 131072 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
 ### `g4-quarter-gemma4-e4b-q4kxl` (Gemma-4-E4B-it)
 
 ```bash
@@ -152,6 +168,32 @@ HOST=<vm-ip> RECIPE=g4-quarter-lfm25-24b-a2b bash scripts/serve.sh
 
 # Direct llama-server command (runs on VM):
 /opt/llama/llama-server -m /opt/models_active/lfm25/LFM2.5-24B-A2B-UD-Q4_K_XL.gguf -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 768 -ub 256 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-quarter-flint-v11-q3kxl` (Flint-v1.1)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4-quarter TIER=g4-quarter PROV=FLEX_START MODELS='unsloth/flint-v1.1-GGUF|flint-v1.1-UD-Q3_K_XL.gguf|flint-v11-q3kxl' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-quarter-flint-v11-q3kxl bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/flint-v11-q3kxl/flint-v1.1-UD-Q3_K_XL.gguf -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 -c 32768 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-quarter-ternary-bonsai-25-27b-mtp` (Ternary-Bonsai-2.5-27B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4-quarter TIER=g4-quarter PROV=FLEX_START MODELS='prism-ml/Ternary-Bonsai-2.5-27B-GGUF|Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf|ternary-bonsai-25-27b-mtp' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-quarter-ternary-bonsai-25-27b-mtp bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/ternary-bonsai-25-27b-mtp/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf --mmproj /opt/models_active/ternary-bonsai-25-27b-mtp/Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf --spec-type draft-mtp --spec-draft-n-max 3 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 -c 262144 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-quarter-glm47-flash-q4kxl` (GLM-4.7-Flash)

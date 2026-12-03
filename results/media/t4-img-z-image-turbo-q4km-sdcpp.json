@@ -1,0 +1,21 @@
+{
+  "tag": "t4-img-z-image-turbo-q4km-sdcpp",
+  "category": "image",
+  "model": "Z-Image-Turbo (GGUF Q4)",
+  "hf_id": "unsloth/Z-Image-Turbo-GGUF",
+  "engine": "sd.cpp",
+  "status": "ok",
+  "elo": 936,
+  "edit": false,
+  "resolution": "1024x1024",
+  "steps": 8,
+  "offload": true,
+  "sec_runs": [
+    45.88,
+    45.28
+  ],
+  "sec_median": 45.58,
+  "wall_median": 48.38,
+  "imgs_per_hr": 79.0,
+  "timestamp": "2026-12-03T00:41:30Z"
+}

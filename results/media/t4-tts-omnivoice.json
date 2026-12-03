@@ -1,0 +1,19 @@
+{
+  "tag": "t4-tts-omnivoice",
+  "category": "audio",
+  "sub": "tts",
+  "model": "OmniVoice (600+ lang)",
+  "hf_id": "k2-fsa/OmniVoice",
+  "engine": "omnivoice",
+  "status": "ok",
+  "elo": null,
+  "clone": true,
+  "load_s": 20.4,
+  "sec_median": 2.378,
+  "audio_sec": 15.56,
+  "rtf_median": 6.54,
+  "chars_per_sec": 103.4,
+  "peak_vram_gib": 2.11,
+  "gpu": "Tesla T4",
+  "timestamp": "2026-12-03T00:42:43Z"
+}

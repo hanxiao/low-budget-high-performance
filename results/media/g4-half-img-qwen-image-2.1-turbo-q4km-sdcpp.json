@@ -1,0 +1,21 @@
+{
+  "tag": "g4-half-img-qwen-image-2.1-turbo-q4km-sdcpp",
+  "category": "image",
+  "model": "Qwen-Image-2.1-Turbo (GGUF Q4)",
+  "hf_id": "unsloth/Qwen-Image-2.1-Turbo-GGUF",
+  "engine": "sd.cpp",
+  "status": "ok",
+  "elo": 1064,
+  "edit": true,
+  "resolution": "1024x1024",
+  "steps": 8,
+  "offload": false,
+  "sec_runs": [
+    7.39,
+    7.38
+  ],
+  "sec_median": 7.38,
+  "wall_median": 8.32,
+  "imgs_per_hr": 487.8,
+  "timestamp": "2026-12-03T00:33:09Z"
+}

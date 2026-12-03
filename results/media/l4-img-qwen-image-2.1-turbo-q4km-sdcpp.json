@@ -1,0 +1,21 @@
+{
+  "tag": "l4-img-qwen-image-2.1-turbo-q4km-sdcpp",
+  "category": "image",
+  "model": "Qwen-Image-2.1-Turbo (GGUF Q4)",
+  "hf_id": "unsloth/Qwen-Image-2.1-Turbo-GGUF",
+  "engine": "sd.cpp",
+  "status": "ok",
+  "elo": 1064,
+  "edit": true,
+  "resolution": "1024x1024",
+  "steps": 8,
+  "offload": true,
+  "sec_runs": [
+    24.65,
+    23.45
+  ],
+  "sec_median": 24.05,
+  "wall_median": 26.67,
+  "imgs_per_hr": 149.7,
+  "timestamp": "2026-12-03T00:35:42Z"
+}
