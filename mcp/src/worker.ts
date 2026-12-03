@@ -28,6 +28,10 @@ const SERVER_INSTRUCTIONS = [
 
 const LLAMA_PORTABLE_URL =
   "https://github.com/unslothai/llama.cpp/releases/download/b12858-mix-86f7dbf/app-b12858-mix-86f7dbf-linux-x64-cuda12-portable.tar.gz";
+const SDCPP_NEWER_URL =
+  "https://github.com/unslothai/stable-diffusion.cpp/releases/download/master-982-0518b34-uc4b0713/sd-master-982-0518b34-uc4b0713-linux-x64-cuda12-newer.tar.gz";
+const SDCPP_OLDER_URL =
+  "https://github.com/unslothai/stable-diffusion.cpp/releases/download/master-982-0518b34-uc4b0713/sd-master-982-0518b34-uc4b0713-linux-x64-cuda12-older.tar.gz";
 const GRID_DRIVER_GCS =
   "gs://gce-nvidia-vgpu-drivers/G4_VGPU/NVIDIA-Linux-x86_64-580.159.03-grid-gcp.run";
 
@@ -211,7 +215,7 @@ function getCost(modality: string, r: any, m: any, pricing: string, thinking: st
     return tps > 0 ? +(hr / ((tps * 3600) / 1e6)).toFixed(2) : 999;
   }
   if (modality === "image") return +(hr / (r.imgs_per_hr / 1000)).toFixed(2);
-  if (modality === "video") return +(hr / r.vid_min_per_hr).toFixed(2);
+  if (modality === "video") return +(hr / r.vid_min_per_hr).toFixed(3);
   return +(hr / r.rtf).toFixed(4);
 }
 
@@ -414,7 +418,7 @@ function handleRecommendModel(cat: any, args: any) {
   };
 }
 
-function buildSelfContainedVmProvision(m: any, tier: string, billing: string, modelsSpec: string | null, isMedia: boolean): string {
+function buildSelfContainedVmProvision(m: any, tier: string, billing: string, modelsSpec: string | null, isMedia: boolean, engine?: string): string {
   const isGrid = tier === "g4-quarter" || tier === "g4-half";
   const isG4Full = tier === "g4-full";
   const machine =
@@ -443,14 +447,14 @@ function buildSelfContainedVmProvision(m: any, tier: string, billing: string, mo
 
   const driverBlock = isGrid
     ? [
-        "apt-get update -qq && apt-get install -y -qq build-essential linux-headers-$(uname -r) python3-pip curl jq pkg-config libglvnd-dev >/dev/null",
+        "apt-get update -qq && apt-get install -y -qq build-essential linux-headers-$(uname -r) python3-pip python3-venv python3-dev curl jq pkg-config libglvnd-dev libsndfile1 ffmpeg >/dev/null",
         `gcloud storage cp ${GRID_DRIVER_GCS} /tmp/grid.run && chmod +x /tmp/grid.run && /tmp/grid.run -s --no-questions --dkms && rm -f /tmp/grid.run`,
         "pip3 install --break-system-packages --ignore-installed -q nvidia-cuda-runtime-cu12 nvidia-cublas-cu12 huggingface_hub",
         `python3 -c 'import nvidia.cuda_runtime, nvidia.cublas, os; print(os.path.join(nvidia.cuda_runtime.__path__[0],"lib")+"\\n"+os.path.join(nvidia.cublas.__path__[0],"lib"))' > /etc/ld.so.conf.d/nvidia-pip-cu12.conf && ldconfig`,
       ].join("\n")
     : [
         "if nvidia-smi --query-gpu=ecc.mode.current --format=csv,noheader 2>/dev/null | grep -qi Enabled; then nvidia-smi -e 0 && reboot && exit 0; fi",
-        "apt-get update -qq && apt-get install -y -qq python3-pip python3-venv curl jq mdadm ffmpeg libsndfile1 espeak-ng >/dev/null",
+        "apt-get update -qq && apt-get install -y -qq python3-pip python3-venv python3-dev curl jq mdadm ffmpeg libsndfile1 espeak-ng >/dev/null",
         "pip3 install --break-system-packages --ignore-installed -q huggingface_hub || pip3 install -q huggingface_hub",
       ].join("\n");
 
@@ -462,12 +466,20 @@ function buildSelfContainedVmProvision(m: any, tier: string, billing: string, mo
       ].join("\n")
     : "BASE=/opt";
 
-  const runtimeBlock = isMedia
+  const sdUrl = tier === "t4" ? SDCPP_OLDER_URL : SDCPP_NEWER_URL;
+  const runtimeBlock = engine === "sd.cpp"
+    ? [
+        "mkdir -p $BASE/hf_cache /opt/sdcpp && ln -sfn $BASE/hf_cache /opt/hf_cache",
+        `curl -sL ${sdUrl} -o /opt/sdcpp.tar.gz && tar -xzf /opt/sdcpp.tar.gz -C /opt/sdcpp --strip-components=1 && rm -f /opt/sdcpp.tar.gz`,
+        "chmod +x /opt/sdcpp/sd-cli && ln -sf /opt/sdcpp/sd-cli /usr/local/bin/sd-cli",
+      ].join("\n")
+    : isMedia
     ? [
         "mkdir -p $BASE/hf_cache /opt/venv && ln -sfn $BASE/hf_cache /opt/hf_cache",
         "python3 -m venv /opt/venv",
         "/opt/venv/bin/pip install -q torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128",
-        '/opt/venv/bin/pip install -q "git+https://github.com/huggingface/diffusers.git" transformers accelerate safetensors soundfile scipy imageio imageio-ffmpeg kokoro misaki chatterbox-tts',
+        '/opt/venv/bin/pip install -q "git+https://github.com/huggingface/diffusers.git" accelerate peft safetensors soundfile scipy imageio imageio-ffmpeg kokoro misaki chatterbox-tts omnivoice',
+        '/opt/venv/bin/pip install -q --upgrade "git+https://github.com/huggingface/transformers.git" "tokenizers>=0.23.1" "huggingface_hub>=0.34.0"',
       ].join("\n")
     : [
         "mkdir -p $BASE/models /opt/llama && ln -sfn $BASE/models /opt/models_active",
@@ -608,7 +620,7 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
     }
     const modelsMatch = (rec.launch_cmd || "").match(/MODELS=(\$?'[^']+')/);
     const modelsSpec = modelsMatch ? modelsMatch[1] : null;
-    provisionCmd = buildSelfContainedVmProvision(m, rec.machine_key, billing, modelsSpec, modality !== "llm");
+    provisionCmd = buildSelfContainedVmProvision(m, rec.machine_key, billing, modelsSpec, modality !== "llm", rec.engine);
     if (rec.machine_key === "g4-quarter" || rec.machine_key === "g4-half") {
       driverNotes.push("Fractional G4 (g4-standard-12/24) exposes an SR-IOV vGPU (10de:2bb5) and rejects standard DLVM drivers. The startup script boots clean ubuntu-2404-lts-amd64, installs NVIDIA GRID 580.159.03 from gs://gce-nvidia-vgpu-drivers/G4_VGPU/, and registers pip CUDA 12 runtime libs via ldconfig.");
     } else if (rec.machine_key === "g4-full") {
