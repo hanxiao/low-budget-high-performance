@@ -34,6 +34,9 @@ The natural question is: _how do we make an agent run the strongest open-weight 
 
 That is what this repository solves: given a low-budget GPU, it returns the **deploy recipe** for the strongest open-weight model that card can run by December 2026 standards, covering LLM, image, video, and audio generation, so your RSI agent knows how to run the strongest baseline on the cheapest hardware.
 
+> [!CAUTION]
+> The goal of this repo is not about hillclimbing models, but to provide a meaningful baselines for RSI agent to test their ideas on. For example, suppose an RSI agent invents TurboQuant. Validating it on outdated 2024 or 2025 small models proves nothing, so the agent uses these recipes to test whether it holds up on current models in late 2026. If TurboQuant generalizes on the latest models, the agent keeps it; if not, it drops the idea and moves on to the next candidate like SmartQuant, GeniusQuant, etc.
+
 ## How
 
 We benchmark 141 verified serving configurations (recipes) across eight hardware tiers, measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed, across four modalities: language models (83 configurations across 28 models from 4B to 763B), image generation (25 configurations), video generation (10 configurations), and speech and music generation (23 configurations). We rank language models first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so your agent can query the December 2026 frontier on demand.
