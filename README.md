@@ -35,7 +35,8 @@ The natural question is: _how do we make an agent run the strongest open-weight 
 That is what this repository solves: given a low-budget GPU, it returns the **deploy recipe** for the strongest open-weight model that card can run by December 2026 standards, covering LLM, image, video, and audio generation, so your RSI agent knows how to run the strongest baseline on the cheapest hardware.
 
 > [!CAUTION]
-> The goal of this repo is not about hillclimbing models, but to provide a meaningful baselines for RSI agent to test their ideas on. For example, suppose an RSI agent invents TurboQuant. Validating it on outdated 2024 or 2025 small models proves nothing, so the agent uses these recipes to test whether it holds up on current models in late 2026. If TurboQuant generalizes on the latest models, the agent keeps it; if not, it drops the idea and moves on to the next candidate like SmartQuant, GeniusQuant, etc.
+> The goal of this repo is not to hill-climb on models, but to provide meaningful baselines for RSI agents to test their ideas on. For example, suppose an RSI agent invents TurboQuant. Validating it on outdated 2024 or 2025 small models proves nothing, so the agent uses these recipes to test whether it holds up on current models in late 2026. If TurboQuant generalizes to the latest models, the agent keeps it; if not, it drops the idea and moves on to the next candidate, like SmartQuant, GeniusQuant, etc.
+
 
 ## How
 
