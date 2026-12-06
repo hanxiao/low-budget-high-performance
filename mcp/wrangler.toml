@@ -7,6 +7,6 @@ routes = [
 ]
 
 [vars]
-CATALOG_URL = "https://hanxiao.io/low-budget-high-performance-model/catalog.json"
+CATALOG_URL = "https://raw.githubusercontent.com/hanxiao/low-budget-high-performance/main/catalog.json"
 SITE_URL = "https://hanxiao.io/low-budget-high-performance-model/"
 REPO_URL = "https://github.com/hanxiao/low-budget-high-performance"

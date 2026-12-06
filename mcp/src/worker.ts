@@ -2,7 +2,7 @@
  * Remote Streamable HTTP MCP server at https://mcp.hanxiao.io
  *
  * Exposes live, sanitized GCP GPU Pareto frontier and self-contained deployment
- * recipes synced directly from https://hanxiao.io/low-budget-high-performance-model/catalog.json.
+ * recipes synced directly from https://raw.githubusercontent.com/hanxiao/low-budget-high-performance/main/catalog.json.
  * Zero credentials, project IDs, or private bucket names are ever returned:
  * all user-specific parameters use explicit $ENV_VAR placeholders documented in required_env_vars.
  */
