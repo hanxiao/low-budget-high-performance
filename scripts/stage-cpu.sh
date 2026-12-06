@@ -4,7 +4,7 @@ set -x
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq && apt-get install -y -qq python3-pip curl >/dev/null
 pip3 install -q -U huggingface_hub 2>&1 | tail -1
-curl -sL https://github.com/unslothai/llama.cpp/releases/download/b12858-mix-86f7dbf/app-b12858-mix-86f7dbf-linux-x64-cuda12-portable.tar.gz -o /opt/llama.tar.gz
+curl -sL https://github.com/unslothai/llama.cpp/releases/download/b12966-mix-e49c75f/app-b12966-mix-e49c75f-linux-x64-cuda12-portable.tar.gz -o /opt/llama.tar.gz
 mkdir -p /opt/llama && tar -xzf /opt/llama.tar.gz -C /opt/llama --strip-components=1
 /opt/llama/llama-server --help 2>&1 | grep -A6 "load-mode" | head -12
 mkdir -p /opt/models/inkling /opt/models/qwen38-27b

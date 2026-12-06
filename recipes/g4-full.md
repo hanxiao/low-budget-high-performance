@@ -15,6 +15,8 @@ Boots `common-cu129-ubuntu-2404-nvidia-580` on `hyperdisk-balanced` with 0 or 4 
 | `g4-full-flashnext-iq1s` | Qwen3.8-Flash-Next | llama.cpp | 28 | Yes | UD-IQ1_S (66.4 GB) | draft-mtp n=5 | 262,144 | 4171 / 3946 | 226.5 / 237.9 | $2.63 |
 | `g4-full-glm53-flash` | GLM-5.3-Flash | llama.cpp | 28 | Yes | UD-IQ1_S (93.1 GB) | draft-mtp n=2 (built-in) | 382,720 | 1925 / 1568 | 129.1 / 124.0 | $4.84 |
 | `g4-full-mimo-v26-flash-nvfp4` | MiMo-V2.6-Flash-MOPD | llama.cpp | 27 | Yes | NVFP4 exact + GPU expert cache | draft-dflash (Q8_0) | 524,288 | 5300 / 4500 | 77.0 / 77.0 | $8.12 |
+| `g4-full-qwen4-35b-a3b-q4kxl` | Qwen4-35B-A3B | llama.cpp | 25 | Yes | UD-Q4_K_XL (24.7 GB + 11.5 GB Engram CPU) | draft-mtp n=2 | 1,048,576 | 8056 / 7905 | 236.9 / 257.8 | $2.42 |
+| `g4-full-qwen4-35b-a3b-q8kxl` | Qwen4-35B-A3B | llama.cpp | 25 | Yes | UD-Q8_K_XL (40.5 GB + 21.8 GB Engram CPU) | draft-mtp n=2 | 1,048,576 | 8100 / 7682 | 214.0 / 211.7 | $2.92 |
 | `g4-full-qwen38-27b-dflash2` | Qwen3.8-27B | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 262,144 | 3938 / 3602 | 212.0 / 244.8 | $2.55 |
 | `g4-full-nanbeige43-33b` | Nanbeige4.3-33B | llama.cpp | 20 | No | Q4_K_M (20.8 GB) | none | 524,288 | 3665 / 2416 | 60.4 / 60.4 | $10.35 |
 | `g4-full-nemotron35-super-120b` | Nemotron-3.5-Super-VL-120B | llama.cpp | 13.6 | Yes | NVFP4 (77.7 GB) | draft-lilicorr n=3 | 1,048,576 | 3966 / 4231 | 146.1 / 167.7 | $3.73 |
@@ -113,6 +115,32 @@ HOST=<vm-ip> RECIPE=g4-full-mimo-v26-flash-nvfp4 bash scripts/serve.sh
 
 # Direct llama-server command (runs on VM):
 https://github.com/SSHdotCodes/mimo-v2.6-flash-pro6000
+```
+
+### `g4-full-qwen4-35b-a3b-q4kxl` (Qwen4-35B-A3B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/Qwen4-35B-A3B-GGUF|UD-Q4_K_XL/* mmproj-F16.gguf|qwen4-35b-a3b' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-qwen4-35b-a3b-q4kxl bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/qwen4-35b-a3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --mmproj /opt/models_active/qwen4-35b-a3b/mmproj-F16.gguf --spec-type draft-mtp --spec-draft-n-max 2 -ngl 99 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit-target 1024 -ub 512 -b 2048 --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-qwen4-35b-a3b-q8kxl` (Qwen4-35B-A3B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='unsloth/Qwen4-35B-A3B-GGUF|UD-Q8_K_XL/* mmproj-F16.gguf|qwen4-35b-a3b' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-qwen4-35b-a3b-q8kxl bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/qwen4-35b-a3b/UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf --mmproj /opt/models_active/qwen4-35b-a3b/mmproj-F16.gguf --spec-type draft-mtp --spec-draft-n-max 2 -ngl 99 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit-target 1024 -ub 512 -b 2048 --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --jinja --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-full-qwen38-27b-dflash2` (Qwen3.8-27B)

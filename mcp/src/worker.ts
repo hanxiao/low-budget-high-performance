@@ -27,7 +27,7 @@ const SERVER_INSTRUCTIONS = [
 ].join(" ");
 
 const LLAMA_PORTABLE_URL =
-  "https://github.com/unslothai/llama.cpp/releases/download/b12858-mix-86f7dbf/app-b12858-mix-86f7dbf-linux-x64-cuda12-portable.tar.gz";
+  "https://github.com/unslothai/llama.cpp/releases/download/b12966-mix-e49c75f/app-b12966-mix-e49c75f-linux-x64-cuda12-portable.tar.gz";
 const SDCPP_NEWER_URL =
   "https://github.com/unslothai/stable-diffusion.cpp/releases/download/master-982-0518b34-uc4b0713/sd-master-982-0518b34-uc4b0713-linux-x64-cuda12-newer.tar.gz";
 const SDCPP_OLDER_URL =
@@ -561,7 +561,8 @@ function handleRecommendModel(cat: any, args: any) {
     const bal = (x: any) => 0.45 * ((x.quality ?? 0) / maxQ) + 0.30 * (x.speed / maxS) + 0.25 * (minC / Math.max(minC, x.cost));
     selected.sort((a, b) => bal(b) - bal(a));
   } else if (task === "coding" && modality === "llm") {
-    selected.sort((a, b) => (b.r.swe_v ?? (b.quality ?? -1) * 2.5) - (a.r.swe_v ?? (a.quality ?? -1) * 2.5) || a.cost - b.cost);
+    const codeScore = (x: any) => x.r.deepswe ?? (x.r.swe_v != null ? x.r.swe_v * 0.72 : (x.quality ?? -1) * 2.2);
+    selected.sort((a, b) => codeScore(b) - codeScore(a) || a.cost - b.cost);
   } else {
     // pareto & quality: highest quality first, tie-break by lowest cost
     selected.sort((a, b) => (b.quality ?? -1) - (a.quality ?? -1) || a.cost - b.cost);
@@ -590,6 +591,7 @@ function handleRecommendModel(cat: any, args: any) {
     if (modality === "llm") {
       base.aa_v5 = r.aa_v5;
       base.swe_verified = r.swe_v;
+      base.deepswe = r.deepswe;
       base.vision = r.vision;
       base.quant = r.quant;
       base.speculation = r.speculation;
@@ -733,6 +735,34 @@ function buildSanitizedCloudRunYaml(r: any, m: any): string {
   const cpu = m.tier === "cr-half" ? "10" : "20";
   const mem = m.tier === "cr-half" ? "40Gi" : "80Gi";
   const beta = gpu === "0.5" ? "\n    run.googleapis.com/launch-stage: BETA" : "";
+  const isQwen4 = r.model === "Qwen4-35B-A3B";
+  const specParts = (r.speculation || "none").split(" ");
+  const specType = specParts[0];
+  const specN = specParts.find((p: string) => p.startsWith("n="))?.slice(2);
+  const extraEnvs = isQwen4
+    ? `
+        - name: MMPROJ
+          value: /weights/models/qwen4-35b-a3b/mmproj-F16.gguf
+        - name: SPEC_N
+          value: '${specN || "2"}'
+        - name: KV
+          value: q8_0
+        - name: FIT_TARGET
+          value: '${gpu === "0.5" ? "768" : "1024"}'
+        - name: UB
+          value: '512'
+        - name: NOMAP
+          value: '1'
+        - name: LAZY
+          value: 'off'
+        - name: EXTRA
+          value: -ot per_layer_token_embd=CPU`
+    : `
+        - name: KV
+          value: q4_0`;
+  const modelVal = isQwen4
+    ? "/weights/models/qwen4-35b-a3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
+    : "/weights/models/...   # Stage GGUF into gs://${GCP_WEIGHTS_BUCKET} first";
   return `apiVersion: serving.knative.dev/v1
 kind: Service
 metadata:
@@ -755,11 +785,9 @@ spec:
         - containerPort: 8080
         env:
         - name: MODEL
-          value: /weights/models/...   # Stage GGUF into gs://\${GCP_WEIGHTS_BUCKET} first
+          value: ${modelVal}
         - name: SPEC_TYPE
-          value: '${(r.speculation || "none").split(" ")[0]}'
-        - name: KV
-          value: q4_0
+          value: '${specType}'${extraEnvs}
         resources:
           limits:
             cpu: '${cpu}'
@@ -820,11 +848,14 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
       { name: "GCP_REGION", required: true, example: "us-central1", description: "Cloud Run region (us-central1 or europe-west4 for fractional RTX PRO 6000)" },
       { name: "SERVICE_NAME", required: true, example: rec.id, description: "Cloud Run service name" },
       { name: "GCP_WEIGHTS_BUCKET", required: true, example: "my-lbhp-weights", description: "GCS bucket holding the downloaded GGUF files" },
-      { name: "GCP_LLAMA_IMAGE", required: true, example: "us-central1-docker.pkg.dev/$GCP_PROJECT/lbhp/llama-b12858", description: "Artifact Registry image built from cloudrun/Dockerfile" }
+      { name: "GCP_LLAMA_IMAGE", required: true, example: "us-central1-docker.pkg.dev/$GCP_PROJECT/lbhp/llama-b12966", description: "Artifact Registry image built from cloudrun/Dockerfile" }
     );
     cloudrunYaml = buildSanitizedCloudRunYaml(rec, m);
     provisionCmd = `# Render env vars into service.yaml and deploy via gcloud beta (required for fractional GPU)\nenvsubst < service.yaml > /tmp/service.rendered.yaml\ngcloud beta run services replace /tmp/service.rendered.yaml --project="$GCP_PROJECT" --region="$GCP_REGION"`;
     driverNotes.push("Cloud Run fractional RTX PRO 6000 (0.5 GPU) requires launch-stage: BETA and gcloud beta run services replace.");
+    if (rec.model === "Qwen4-35B-A3B") {
+      driverNotes.push("On Cloud Run with GCS FUSE, NOMAP=1 (--load-mode none) and LAZY=off (--lazy-mode off) eagerly load the 11.5 GB Engram table into host RAM at startup so inference avoids remote FUSE page faults.");
+    }
   } else {
     const defZone =
       rec.machine_key === "l4" ? "asia-southeast1-a"
@@ -865,7 +896,7 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
     usd_hr_flex: m.usd_hr_flex,
     usd_hr_spot: m.usd_hr_spot,
     expected_metrics: modality === "llm"
-      ? { aa_v5: rec.aa_v5, swe_verified: rec.swe_v, vision: rec.vision, ctx: rec.ctx, prefill_tps: rec.prefill_short_tps, decode_tps_on: rec.decode_thinking_on_tps, decode_tps_off: rec.decode_thinking_off_tps, usd_per_1m_out: rec.usd_per_m_out_best }
+      ? { aa_v5: rec.aa_v5, swe_verified: rec.swe_v, deepswe: rec.deepswe, vision: rec.vision, ctx: rec.ctx, prefill_tps: rec.prefill_short_tps, decode_tps_on: rec.decode_thinking_on_tps, decode_tps_off: rec.decode_thinking_off_tps, usd_per_1m_out: rec.usd_per_m_out_best }
       : modality === "image"
       ? { aa_image_elo: rec.elo, edit: rec.edit, resolution: rec.resolution, steps: rec.steps, sec_per_img: rec.sec_per_img, imgs_per_hr: rec.imgs_per_hr, peak_vram_gib: rec.peak_vram_gib, usd_per_1k_imgs: rec.usd_per_1k_best }
       : modality === "video"

@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Unsloth's llama.cpp build: the one that carries draft-mtp / draft-dspark for
 # the 2026 Qwen3.8 and Inkling GGUFs.
-ARG ENGINE_URL=https://github.com/unslothai/llama.cpp/releases/download/b12858-mix-86f7dbf/app-b12858-mix-86f7dbf-linux-x64-cuda12-portable.tar.gz
+ARG ENGINE_URL=https://github.com/unslothai/llama.cpp/releases/download/b12966-mix-e49c75f/app-b12966-mix-e49c75f-linux-x64-cuda12-portable.tar.gz
 RUN curl -sL "$ENGINE_URL" -o /tmp/llama.tar.gz \
  && mkdir -p /llama && tar -xzf /tmp/llama.tar.gz -C /llama --strip-components=1 \
  && rm /tmp/llama.tar.gz

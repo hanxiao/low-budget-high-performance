@@ -38,6 +38,7 @@ Both paths are automated in `scripts/deploy-vm.sh`.
 
 | Model | Release (2026) | Architecture | Native ctx | Speculation / Drafter | Smallest tested GGUF |
 | --- | --- | --- | ---: | --- | --- |
+| Qwen4-35B-A3B | Dec | 35B MoE (3B active) + 20B Engram n-gram + 2B MTP, 3:1 Gated DeltaNet / Qwen Sparse Attn, Apache-2.0, vision | 1,048,576 | built-in `draft-mtp` n=2 | `UD-IQ2_XXS` 23.4 GB (11.9 GB + 11.5 GB Engram), `UD-IQ4_XS` 32.0 GB (20.5 + 11.5 GB), `UD-Q4_K_XL` 36.2 GB (24.7 + 11.5 GB), `UD-Q8_K_XL` 62.3 GB (40.5 + 21.8 GB) |
 | DeepSeek-V4.1-Flash-1017 | Oct/Nov | 763B MoE (6/384 active) + 110.6 GB Engram, vision | 1,048,576 | `draft-dspark` Q8_0 (8.0 GB) | `UD-IQ1_S` 233.0 GB (122.4 GB weights + 110.6 GB NVMe Engram) |
 | GLM-5.3-Flash | Aug/Oct | 320B MoE (18B active), hybrid sparse/linear attn, vision | 1,048,576 | built-in `draft-mtp` n=2 | `UD-IQ1_S` 93.1 GB |
 | Qwen3.8-Flash-Next | Aug/Nov | 125B MoE (6B active) + 51B n-gram table, vision | 262,144 | `draft-mtp` shared Q8_0 (2.8 GB) | `UD-IQ1_S` 66.4 GB |
@@ -55,7 +56,9 @@ Both paths are automated in `scripts/deploy-vm.sh`.
 
 ## Engine and measurement
 
-All 79 JSON files in `results/` were measured with one engine build: Unsloth `llama.cpp` `b12858-mix-86f7dbf` (`app-b12858-mix-86f7dbf-linux-x64-cuda12-portable`), which supports `draft-mtp`, `draft-dspark`, `draft-dflash`, `draft-dflash2`, and `draft-lilicorr` natively.
+The `results/` directory uses Unsloth `llama.cpp` `b12966-mix-e49c75f` (`app-b12966-mix-e49c75f-linux-x64-cuda12-portable`, adding `qwen4_moe` architecture, built-in Qwen4 MTP, and Engram offloading) for Qwen4-35B-A3B and `b12858-mix-86f7dbf` for earlier checkpoints, supporting `draft-mtp`, `draft-dspark`, `draft-dflash`, `draft-dflash2`, and `draft-lilicorr` natively.
+
+Note on Qwen4-35B-A3B Engram offloading on Cloud Run GCS FUSE: on local SSDs (`deploy-vm.sh`), `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU` keeps the 11.5 to 21.8 GB Engram table out of VRAM with zero measurable decode penalty (257.8 tok/s on `g4-full` both with and without `-ot`). On Cloud Run with GCS FUSE, however, lazy mmap triggers synchronous remote HTTP range reads on unseen n-grams, collapsing decode to ~0.7 to 1.2 tok/s. Setting `NOMAP=1` (`--load-mode none`) and `LAZY=off` (`--lazy-mode off`) alongside `-ot per_layer_token_embd=CPU` loads the 11.5 GB Engram table eagerly into host RAM at startup and restores full throughput (189.3 tok/s on Cloud Run 0.5 GPU, 257.1 tok/s on Cloud Run 1 GPU).
 
 `bench/bench.py` measures prefill (`prompt_per_second` on ~6.3k and ~50k prompts, 3 runs, median), decode (`predicted_per_second` on prose, code, and math prompts, `max_tokens 512`, `temperature 0`, `top_k 1`, `cache_prompt false`, 2 runs, median) in both thinking-on and thinking-off modes, and served context from `/props`. Cost per million output tokens is `(hourly price) / (peak decode tok/s * 3600 / 1e6)`.
 

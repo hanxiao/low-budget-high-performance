@@ -19,7 +19,7 @@ done
 
 exec scripts/g beta run deploy "${SERVICE:-lbhp-bench}" \
   --launch-stage=BETA \
-  --image=us-central1-docker.pkg.dev/jinaai-dev/lbhp/llama-b12858 \
+  --image=us-central1-docker.pkg.dev/jinaai-dev/lbhp/llama-b12966 \
   --region=us-central1 --gpu="$GPU" --gpu-type=nvidia-rtx-pro-6000 \
   --cpu="$CPU" --memory="$MEM" --no-cpu-throttling \
   --min-instances=1 --max-instances=1 --timeout=3600 --execution-environment=gen2 \

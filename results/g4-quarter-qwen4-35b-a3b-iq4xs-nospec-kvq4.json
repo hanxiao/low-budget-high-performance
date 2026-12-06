@@ -1,0 +1,136 @@
+{
+  "tag": "g4-quarter-qwen4-35b-a3b-iq4xs-nospec-kvq4",
+  "started": "2026-12-06T04:55:37Z",
+  "model": "/opt/models_active/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+  "model_gib": 19.11,
+  "draft": null,
+  "spec_type": null,
+  "spec_n_max": null,
+  "ctx_arg": "auto",
+  "fit_target": "768",
+  "ub": "512",
+  "batch": "2048",
+  "kv": "q4_0",
+  "ngl": "99",
+  "extra": "--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU",
+  "gpus": [
+    "NVIDIA RTX Pro 6000 Blackwell DC-1-24Q, 24576 MiB, 580.159.03, [N/A]"
+  ],
+  "vram_idle": [
+    {
+      "used_mib": 1,
+      "total_mib": 24576
+    }
+  ],
+  "notes": "",
+  "server_args": "-m /opt/models_active/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf -ngl 99 -ub 512 -b 2048 --parallel 1 --jinja --fit-target 768 --mmproj /opt/models_active/qwen4-35b-a3b/mmproj-F16.gguf -fa on --cache-type-k q4_0 --cache-type-v q4_0 --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU",
+  "status": "loaded",
+  "load_seconds": 4.0,
+  "vram_loaded": [
+    {
+      "used_mib": 22354,
+      "total_mib": 24576
+    }
+  ],
+  "log": {},
+  "served_ctx": 232192,
+  "prefill": [
+    {
+      "target": 4000,
+      "prompt_n": 6301,
+      "prefill_tps": 3201.3,
+      "spread": 79.9,
+      "runs": 3
+    },
+    {
+      "target": 32000,
+      "prompt_n": 50401,
+      "prefill_tps": 2890.3,
+      "spread": 1.9,
+      "runs": 3
+    }
+  ],
+  "thinking_on": {
+    "thinking": true,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    },
+    "prompts": {
+      "prose": {
+        "decode_tps": 78.5,
+        "spread": 2.7,
+        "predicted_n": 512,
+        "draft_n": null,
+        "accept": null,
+        "prefill_tps": 883.6,
+        "runs": 2
+      },
+      "code": {
+        "decode_tps": 78.7,
+        "spread": 2.3,
+        "predicted_n": 512,
+        "draft_n": null,
+        "accept": null,
+        "prefill_tps": 737.3,
+        "runs": 2
+      },
+      "math": {
+        "decode_tps": 78.9,
+        "spread": 1.8,
+        "predicted_n": 512,
+        "draft_n": null,
+        "accept": null,
+        "prefill_tps": 936.0,
+        "runs": 2
+      }
+    },
+    "decode_tps_median": 78.7,
+    "decode_tps_min": 78.5,
+    "decode_tps_max": 78.9
+  },
+  "thinking_off": {
+    "thinking": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "prompts": {
+      "prose": {
+        "decode_tps": 78.2,
+        "spread": 3.3,
+        "predicted_n": 512,
+        "draft_n": null,
+        "accept": null,
+        "prefill_tps": 918.3,
+        "runs": 2
+      },
+      "code": {
+        "decode_tps": 78.6,
+        "spread": 2.5,
+        "predicted_n": 512,
+        "draft_n": null,
+        "accept": null,
+        "prefill_tps": 748.6,
+        "runs": 2
+      },
+      "math": {
+        "decode_tps": 79.5,
+        "spread": 0.7,
+        "predicted_n": 512,
+        "draft_n": null,
+        "accept": null,
+        "prefill_tps": 945.1,
+        "runs": 2
+      }
+    },
+    "decode_tps_median": 78.6,
+    "decode_tps_min": 78.2,
+    "decode_tps_max": 79.5
+  },
+  "vram_end": [
+    {
+      "used_mib": 22460,
+      "total_mib": 24576
+    }
+  ],
+  "finished": "2026-12-06T04:57:59Z"
+}

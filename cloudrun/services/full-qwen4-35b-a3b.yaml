@@ -1,0 +1,82 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    run.googleapis.com/ingress: all
+    run.googleapis.com/ingress-status: all
+  labels:
+    cloud.googleapis.com/location: us-central1
+  name: lbhp-full-qwen4-35b-a3b
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '1'
+        autoscaling.knative.dev/minScale: '1'
+        run.googleapis.com/cpu-throttling: 'false'
+        run.googleapis.com/execution-environment: gen2
+        run.googleapis.com/gpu-zonal-redundancy-disabled: 'true'
+        run.googleapis.com/startup-cpu-boost: 'true'
+      labels:
+        run.googleapis.com/startupProbeType: Custom
+    spec:
+      containerConcurrency: 80
+      containers:
+      - env:
+        - name: MODEL
+          value: /weights/models/qwen4-35b-a3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+        - name: MMPROJ
+          value: /weights/models/qwen4-35b-a3b/mmproj-F16.gguf
+        - name: SPEC_TYPE
+          value: draft-mtp
+        - name: SPEC_N
+          value: '2'
+        - name: KV
+          value: q8_0
+        - name: FIT_TARGET
+          value: '1024'
+        - name: UB
+          value: '512'
+        - name: BATCH
+          value: '2048'
+        - name: PARALLEL
+          value: '1'
+        - name: NOMAP
+          value: '1'
+        - name: LAZY
+          value: 'off'
+        - name: EXTRA
+          value: -ot per_layer_token_embd=CPU
+        image: us-central1-docker.pkg.dev/jinaai-dev/lbhp/llama-b12966
+        ports:
+        - containerPort: 8080
+          name: http1
+        resources:
+          limits:
+            cpu: '20'
+            memory: 80Gi
+            nvidia.com/gpu: '1'
+        startupProbe:
+          failureThreshold: 40
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 30
+          timeoutSeconds: 29
+        volumeMounts:
+        - mountPath: /weights
+          name: weights
+      nodeSelector:
+        run.googleapis.com/accelerator: nvidia-rtx-pro-6000
+      timeoutSeconds: 3600
+      volumes:
+      - csi:
+          driver: gcsfuse.run.googleapis.com
+          readOnly: true
+          volumeAttributes:
+            bucketName: jinaai-dev-lbhp-weights
+        name: weights
+  traffic:
+  - latestRevision: true
+    percent: 100
