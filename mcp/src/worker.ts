@@ -689,6 +689,7 @@ function buildSelfContainedVmProvision(m: any, tier: string, billing: string, mo
     : "BASE=/opt";
 
   const sdUrl = tier === "t4" ? SDCPP_OLDER_URL : SDCPP_NEWER_URL;
+  const hasNanbeigeDflash2 = Boolean(modelsSpec && modelsSpec.includes("Nanbeige4.3-3B-Dflash2"));
   const runtimeBlock = engine === "sd.cpp"
     ? [
         "mkdir -p $BASE/hf_cache /opt/sdcpp && ln -sfn $BASE/hf_cache /opt/hf_cache",
@@ -706,8 +707,19 @@ function buildSelfContainedVmProvision(m: any, tier: string, billing: string, mo
     : [
         "mkdir -p $BASE/models /opt/llama && ln -sfn $BASE/models /opt/models_active",
         `curl -sL ${LLAMA_PORTABLE_URL} -o /opt/llama.tar.gz && tar -xzf /opt/llama.tar.gz -C /opt/llama --strip-components=1 && rm -f /opt/llama.tar.gz`,
+        "chmod +x /opt/llama/llama-server /opt/llama/llama-cli /opt/llama/llama-quantize 2>/dev/null || true",
         modelsSpec
           ? `python3 -c 'import os; from huggingface_hub import snapshot_download; [snapshot_download(repo_id=s.split("|")[0], allow_patterns=s.split("|")[1].split(), local_dir=os.path.join(os.path.realpath("/opt/models_active"), s.split("|")[2])) for s in ${JSON.stringify(modelsSpec.replace(/^\$?'|'$/g, "").split("\\n"))} if s.strip()]'`
+          : "",
+        hasNanbeigeDflash2
+          ? [
+              "git clone --depth 1 https://github.com/ggml-org/llama.cpp.git /opt/llama-convert/llama.cpp",
+              "pip3 install --break-system-packages -q torch safetensors sentencepiece transformers pyyaml numpy protobuf || pip3 install -q torch safetensors sentencepiece transformers pyyaml numpy protobuf",
+              "pip3 install --break-system-packages -q -e /opt/llama-convert/llama.cpp/gguf-py || pip3 install -q -e /opt/llama-convert/llama.cpp/gguf-py",
+              "python3 /opt/llama-convert/llama.cpp/convert_hf_to_gguf.py /opt/models_active/nanbeige43-3b-dflash2 --target-model-dir /opt/models_active/nanbeige43-3b-meta --outfile /opt/models_active/nanbeige43-3b-dflash2/Nanbeige4.3-3B-DFlash2-BF16.gguf --outtype bf16",
+              "/opt/llama/llama-quantize /opt/models_active/nanbeige43-3b-dflash2/Nanbeige4.3-3B-DFlash2-BF16.gguf /opt/models_active/nanbeige43-3b-dflash2/Nanbeige4.3-3B-DFlash2-Q4_K_M.gguf Q4_K_M",
+              "rm -f /opt/models_active/nanbeige43-3b-dflash2/Nanbeige4.3-3B-DFlash2-BF16.gguf",
+            ].join("\n")
           : "",
       ].filter(Boolean).join("\n");
 

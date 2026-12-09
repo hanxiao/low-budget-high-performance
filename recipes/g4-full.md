@@ -19,6 +19,9 @@ Boots `common-cu129-ubuntu-2404-nvidia-580` on `hyperdisk-balanced` with 0 or 4 
 | `g4-full-qwen4-35b-a3b-q8kxl` | Qwen4-35B-A3B | llama.cpp | 25 | Yes | UD-Q8_K_XL (40.5 GB + 21.8 GB Engram CPU) | draft-mtp n=2 | 1,048,576 | 8100 / 7682 | 214.0 / 211.7 | $2.92 |
 | `g4-full-qwen38-27b-dflash2` | Qwen3.8-27B | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 262,144 | 3938 / 3602 | 212.0 / 244.8 | $2.55 |
 | `g4-full-nanbeige43-33b` | Nanbeige4.3-33B | llama.cpp | 20 | No | Q4_K_M (20.8 GB) | none | 524,288 | 3665 / 2416 | 60.4 / 60.4 | $10.35 |
+| `g4-full-nanbeige43-3b-q4km-dflash2` | Nanbeige4.3-3B | llama.cpp | 15 | No | Q4_K_M (2.6 GB) | draft-dflash2 n=7 | 524,288 | 10214 / 4632 | 399.1 / 497.8 | $1.26 |
+| `g4-full-nanbeige43-3b-q6k-dflash2` | Nanbeige4.3-3B | llama.cpp | 15 | No | Q6_K (3.5 GB) | draft-dflash2 n=7 | 524,288 | 9223 / 4412 | 383.7 / 410.2 | $1.52 |
+| `g4-full-nanbeige43-3b-q80-dflash2` | Nanbeige4.3-3B | llama.cpp | 15 | No | Q8_0 (4.1 GB, lossless) | draft-dflash2 n=7 | 524,288 | 10589 / 4702 | 336.2 / 391.6 | $1.60 |
 | `g4-full-nemotron35-super-120b` | Nemotron-3.5-Super-VL-120B | llama.cpp | 13.6 | Yes | NVFP4 (77.7 GB) | draft-lilicorr n=3 | 1,048,576 | 3966 / 4231 | 146.1 / 167.7 | $3.73 |
 | `g4-full-gemma4-31b-qat` | Gemma-4-31B-it-QAT | llama.cpp | 4.4 | Yes | UD-Q4_K_XL (17.3 GB) | draft-mtp n=4 | 262,144 | 3750 / 2580 | 181.4 / 190.2 | $3.29 |
 | `g4-full-gemma4-26b-a4b` | Gemma-4-26B-A4B-it-QAT | llama.cpp | 4 | Yes | UD-Q4_K_XL (14.3 GB) | draft-mtp n=4 | 262,144 | 12671 / 10386 | 433.1 / 476.5 | $1.31 |
@@ -168,6 +171,45 @@ HOST=<vm-ip> RECIPE=g4-full-nanbeige43-33b bash scripts/serve.sh
 
 # Direct llama-server command (runs on VM):
 /opt/llama/llama-server -m /opt/models_active/nanbeige43/Nanbeige_Nanbeige4.3-33B-Q4_K_M.gguf -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-nanbeige43-3b-q4km-dflash2` (Nanbeige4.3-3B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4f TIER=g4-full PROV=FLEX_START MODELS=$'Nanbeige/Nanbeige4.3-3B-GGUF|Nanbeige4.3-3B-Q4_K_M.gguf|nanbeige43-3b\nNanbeige/Nanbeige4.3-3B-Dflash2|*.json *.safetensors|nanbeige43-3b-dflash2\nNanbeige/Nanbeige4.3-3B|*.json tokenizer*|nanbeige43-3b-meta' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-nanbeige43-3b-q4km-dflash2 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/nanbeige43-3b/Nanbeige4.3-3B-Q4_K_M.gguf -md /opt/models_active/nanbeige43-3b-dflash2/Nanbeige4.3-3B-DFlash2-Q4_K_M.gguf --spec-type draft-dflash2 --spec-draft-n-max 7 -ngl 99 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-nanbeige43-3b-q6k-dflash2` (Nanbeige4.3-3B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4f TIER=g4-full PROV=FLEX_START MODELS=$'Nanbeige/Nanbeige4.3-3B-GGUF|Nanbeige4.3-3B-Q6_K.gguf|nanbeige43-3b\nNanbeige/Nanbeige4.3-3B-Dflash2|*.json *.safetensors|nanbeige43-3b-dflash2\nNanbeige/Nanbeige4.3-3B|*.json tokenizer*|nanbeige43-3b-meta' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-nanbeige43-3b-q6k-dflash2 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/nanbeige43-3b/Nanbeige4.3-3B-Q6_K.gguf -md /opt/models_active/nanbeige43-3b-dflash2/Nanbeige4.3-3B-DFlash2-Q4_K_M.gguf --spec-type draft-dflash2 --spec-draft-n-max 7 -ngl 99 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-nanbeige43-3b-q80-dflash2` (Nanbeige4.3-3B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4f TIER=g4-full PROV=FLEX_START MODELS=$'Nanbeige/Nanbeige4.3-3B-GGUF|Nanbeige4.3-3B-Q8_0.gguf|nanbeige43-3b\nNanbeige/Nanbeige4.3-3B-Dflash2|*.json *.safetensors|nanbeige43-3b-dflash2\nNanbeige/Nanbeige4.3-3B|*.json tokenizer*|nanbeige43-3b-meta' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-nanbeige43-3b-q80-dflash2 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/nanbeige43-3b/Nanbeige4.3-3B-Q8_0.gguf -md /opt/models_active/nanbeige43-3b-dflash2/Nanbeige4.3-3B-DFlash2-Q4_K_M.gguf --spec-type draft-dflash2 --spec-draft-n-max 7 -ngl 99 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit-target 1024 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-full-nemotron35-super-120b` (Nemotron-3.5-Super-VL-120B)

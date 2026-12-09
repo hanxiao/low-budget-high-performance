@@ -166,7 +166,7 @@ ln -sfn "\$BASE/models" /opt/models_active
 curl -sL "$ENGINE_URL" -o /opt/llama.tar.gz
 tar -xzf /opt/llama.tar.gz -C /opt/llama --strip-components=1
 rm -f /opt/llama.tar.gz
-chmod +x /opt/llama/llama-server /opt/llama/llama-cli 2>/dev/null || true
+chmod +x /opt/llama/llama-server /opt/llama/llama-cli /opt/llama/llama-quantize 2>/dev/null || true
 
 cat > /opt/models.txt <<'SPECS'
 $MODELS
@@ -190,6 +190,24 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
     for f in [ex.submit(fetch, s) for s in specs]:
         f.result()
 PY
+fi
+
+if [ -f "/opt/models_active/nanbeige43-3b-dflash2/model.safetensors" ] && [ ! -f "/opt/models_active/nanbeige43-3b-dflash2/Nanbeige4.3-3B-DFlash2-Q4_K_M.gguf" ]; then
+  echo "[startup] converting Nanbeige4.3-3B-Dflash2 safetensors -> Q4_K_M GGUF..."
+  git clone --depth 1 https://github.com/ggml-org/llama.cpp.git /opt/llama-convert/llama.cpp
+  pip3 install --break-system-packages -q torch safetensors sentencepiece transformers pyyaml numpy protobuf 2>/dev/null || \
+    pip3 install -q torch safetensors sentencepiece transformers pyyaml numpy protobuf
+  pip3 install --break-system-packages -q -e /opt/llama-convert/llama.cpp/gguf-py 2>/dev/null || \
+    pip3 install -q -e /opt/llama-convert/llama.cpp/gguf-py
+  python3 /opt/llama-convert/llama.cpp/convert_hf_to_gguf.py \
+    /opt/models_active/nanbeige43-3b-dflash2 \
+    --target-model-dir /opt/models_active/nanbeige43-3b-meta \
+    --outfile /opt/models_active/nanbeige43-3b-dflash2/Nanbeige4.3-3B-DFlash2-BF16.gguf \
+    --outtype bf16
+  /opt/llama/llama-quantize \
+    /opt/models_active/nanbeige43-3b-dflash2/Nanbeige4.3-3B-DFlash2-BF16.gguf \
+    /opt/models_active/nanbeige43-3b-dflash2/Nanbeige4.3-3B-DFlash2-Q4_K_M.gguf Q4_K_M
+  rm -f /opt/models_active/nanbeige43-3b-dflash2/Nanbeige4.3-3B-DFlash2-BF16.gguf
 fi
 
 chown -R "\${SUDO_USER:-hanxiao}:\${SUDO_USER:-hanxiao}" "\$BASE/models" /opt/results /opt/llama 2>/dev/null || true
