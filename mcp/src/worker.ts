@@ -24,6 +24,7 @@ const SERVER_INSTRUCTIONS = [
   "Ground-truth GCP GPU serving Pareto frontier and self-contained provisioning recipes across four modalities (LLM, Image, Video, Audio/TTS).",
   "Built for recursive self-improvement (RSI) and autonomous research fleets that need to saturate GCP GPUs with the strongest open-weight models at minimum cost and cycle time instead of defaulting to tiny models.",
   "Workflow: (1) call list_gpus to inspect available GCP GPU tiers, prices, and capability ceilings; (2) call recommend_model with your modality, GPU or hourly budget, and requirements to obtain Pareto-optimal recipe_ids; (3) call get_recipe(recipe_id) to get self-contained shell commands or Cloud Run YAML using $ENV_VAR placeholders and a required_env_vars checklist.",
+  "Teardown: get_recipe never starts a machine; it only returns the provisioning command. When you run that command, always run the returned teardown_cmd as soon as the probe, benchmark, or serving task is finished, including on failure. Flex-Start VMs self-delete after MAX_RUN (default 4h), but standard/on-demand, Spot (which only stops, keeping the disk billed), and Cloud Run services bill until you delete them. One VM per task; delete before provisioning another.",
 ].join(" ");
 
 const LLAMA_PORTABLE_URL =
@@ -636,7 +637,7 @@ function handleRecommendModel(cat: any, args: any) {
     matched_total: items.length,
     returned: results.length,
     results,
-    next_step: "Call get_recipe(recipe_id) to get self-contained provisioning and serving commands.",
+    next_step: "Call get_recipe(recipe_id) to get self-contained provisioning, serving, and teardown commands. Delete the VM or Cloud Run service as soon as the task or probe ends.",
   };
 }
 
@@ -844,6 +845,7 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
   ];
 
   let provisionCmd = "";
+  let teardownCmd = "";
   let serveCmd = sanitizeText(rec.serve_cmd || "").replace("--port 8080", `--port ${port}`);
   let cloudrunYaml: string | undefined;
   const driverNotes: string[] = [];
@@ -851,10 +853,13 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
   if (rec.engine === "SGLang") {
     requiredEnvVars.push(
       { name: "GCP_REGION", required: true, example: "us-central1", description: "Cloud Run region with RTX PRO 6000 quota" },
-      { name: "GCP_WEIGHTS_BUCKET", required: true, example: "my-weights-bucket", description: "GCS bucket for quantized NVFP4/FP8 weights" }
+      { name: "GCP_WEIGHTS_BUCKET", required: true, example: "my-weights-bucket", description: "GCS bucket for quantized NVFP4/FP8 weights" },
+      { name: "SERVICE_NAME", required: true, example: rec.id, description: "Cloud Run service name (delete it with teardown_cmd when done)" }
     );
     provisionCmd = sanitizeText(rec.launch_cmd);
+    teardownCmd = `# Delete the Cloud Run service when the task or probe is done\ngcloud run services delete "$SERVICE_NAME" --project="$GCP_PROJECT" --region="$GCP_REGION" --quiet`;
     driverNotes.push("Uses SGLang v0.5.22 with ModelOpt NVFP4/FP8 quantization (8 concurrent slots). Set your own GCP project and bucket in the cloned repo configs before running.");
+    driverNotes.push("Delete the Cloud Run service as soon as the task or probe ends; it bills for every active GPU-minute otherwise.");
   } else if (m.deploy_type === "cloudrun") {
     requiredEnvVars.push(
       { name: "GCP_REGION", required: true, example: "us-central1", description: "Cloud Run region (us-central1 or europe-west4 for fractional RTX PRO 6000)" },
@@ -864,7 +869,9 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
     );
     cloudrunYaml = buildSanitizedCloudRunYaml(rec, m);
     provisionCmd = `# Render env vars into service.yaml and deploy via gcloud beta (required for fractional GPU)\nenvsubst < service.yaml > /tmp/service.rendered.yaml\ngcloud beta run services replace /tmp/service.rendered.yaml --project="$GCP_PROJECT" --region="$GCP_REGION"`;
+    teardownCmd = `gcloud run services delete "$SERVICE_NAME" --project="$GCP_PROJECT" --region="$GCP_REGION" --quiet`;
     driverNotes.push("Cloud Run fractional RTX PRO 6000 (0.5 GPU) requires launch-stage: BETA and gcloud beta run services replace.");
+    driverNotes.push("minScale is 0, so the service scales to zero when idle, but delete it with teardown_cmd as soon as the task or probe ends.");
     if (rec.model === "Qwen4-35B-A3B") {
       driverNotes.push("On Cloud Run with GCS FUSE, NOMAP=1 (--load-mode none) and LAZY=off (--lazy-mode off) eagerly load the 11.5 GB Engram table into host RAM at startup so inference avoids remote FUSE page faults.");
     }
@@ -884,6 +891,14 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
     const modelsMatch = (rec.launch_cmd || "").match(/MODELS=(\$?'[^']+')/);
     const modelsSpec = modelsMatch ? modelsMatch[1] : null;
     provisionCmd = buildSelfContainedVmProvision(m, rec.machine_key, billing, modelsSpec, modality !== "llm", rec.engine);
+    teardownCmd = `gcloud compute instances delete "$VM_NAME" --project="$GCP_PROJECT" --zone="$GCP_ZONE" --quiet`;
+    if (billing === "FLEX_START") {
+      driverNotes.push(`Flex-Start VM self-deletes after MAX_RUN (default 4h), but run teardown_cmd as soon as the task or probe ends so you do not pay for idle time.`);
+    } else if (billing === "SPOT") {
+      driverNotes.push("Spot instances stop rather than delete when preempted, and Stopped VMs still bill for their boot disk. Run teardown_cmd as soon as the task or probe ends.");
+    } else {
+      driverNotes.push("On-demand VM has no automatic termination. Run teardown_cmd as soon as the task or probe ends; leaving it up bills every hour.");
+    }
     if (rec.machine_key === "g4-quarter" || rec.machine_key === "g4-half") {
       driverNotes.push("Fractional G4 (g4-standard-12/24) exposes an SR-IOV vGPU (10de:2bb5) and rejects standard DLVM drivers. The startup script boots clean ubuntu-2404-lts-amd64, installs NVIDIA GRID 580.159.03 from gs://gce-nvidia-vgpu-drivers/G4_VGPU/, and registers pip CUDA 12 runtime libs via ldconfig.");
     } else if (rec.machine_key === "g4-full") {
@@ -917,6 +932,8 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
     required_env_vars: requiredEnvVars,
     provision_cmd: provisionCmd,
     serve_cmd: serveCmd,
+    teardown_cmd: teardownCmd,
+    teardown_required: true,
     ...(cloudrunYaml ? { cloudrun_yaml: cloudrunYaml } : {}),
     driver_notes: driverNotes,
     interactive_url: `${env.SITE_URL}#${modality}`,

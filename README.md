@@ -378,6 +378,19 @@ scripts/g beta run services replace cloudrun/services/half-qwen4-35b-a3b.yaml --
 scripts/g beta run services replace cloudrun/services/half-gemma4-26b.yaml --region=us-central1
 ```
 
+### Tear down
+
+Delete the VM or Cloud Run service as soon as the probe, benchmark, or serving task ends, including on failure. `get_recipe` returns the matching `teardown_cmd` and sets `teardown_required: true`, and the MCP server instructions tell the agent to run it. One VM per task; delete before provisioning another.
+
+```bash
+# GCE VM
+gcloud compute instances delete "$NAME" --project="$GCP_PROJECT" --zone="$GCP_ZONE" --quiet
+# Cloud Run service
+gcloud run services delete "$SERVICE_NAME" --project="$GCP_PROJECT" --region="$GCP_REGION" --quiet
+```
+
+Flex-Start VMs self-delete after `MAX_RUN` (default 4h), Spot VMs only stop when preempted and keep billing for the boot disk, and standard/on-demand VMs run until deleted. The Cloud Run manifests in `cloudrun/services/` pin `minScale: '1'` for benchmarking and bill continuously until deleted; MCP-rendered YAML uses `minScale: '0'` so it scales to zero when idle.
+
 ## Repository layout
 
 | Path | Contents |
