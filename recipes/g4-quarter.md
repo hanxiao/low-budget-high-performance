@@ -1,6 +1,6 @@
 # RTX PRO 6000 x1/4 24 GB (GCE `g4-standard-12`, MIG `1g.24gb`)
 
-24 GB GDDR7 Blackwell, ~381 GB/s bandwidth, 12 vCPU, 45 GiB host RAM. $0.65/h DWS Flex-Start, $1.29/h on-demand, $0.50/h Spot.
+24 GB GDDR7 Blackwell, ~381 GB/s bandwidth, 12 vCPU, 45 GiB host RAM. $0.71/h DWS Flex-Start, $1.29/h on-demand, $0.51/h Spot.
 
 Fractional G4 exposes an SR-IOV vGPU (`10de:2bb5`). `scripts/deploy-vm.sh` boots clean `ubuntu-2404-lts-amd64` on `hyperdisk-balanced` with `--scopes=cloud-platform`, installs `gs://gce-nvidia-vgpu-drivers/G4_VGPU/NVIDIA-Linux-x86_64-580.159.03-grid-gcp.run`, and registers `nvidia-cuda-runtime-cu12` and `nvidia-cublas-cu12` via `ldconfig`.
 
@@ -8,27 +8,27 @@ Fractional G4 exposes an SR-IOV vGPU (`10de:2bb5`). `scripts/deploy-vm.sh` boots
 
 | Recipe ID | Model | Engine | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M out |
 | --- | --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: |
-| `g4-quarter-muse15-q4kxl-dflash2-fp16kv` | Muse-Glimmer-1.5-30B | llama.cpp | 34 | No | UD-Q4_K_XL (15.7 GB) | draft-dflash2 n=15 | 401,664 | 1235 / 1149 | 77.2 / 77.2 | $2.33 |
-| `g4-quarter-muse15-q4kxl-dflash2-kvq4` | Muse-Glimmer-1.5-30B | llama.cpp | 34 | No | UD-Q4_K_XL (15.7 GB) | draft-dflash2 n=15 | 1,022,976 | 1222 / 1135 | 69.4 / 69.4 | $2.59 |
-| `g4-quarter-qwen4-35b-a3b-iq4xs` | Qwen4-35B-A3B | llama.cpp | 25 | Yes | UD-IQ4_XS (20.5 GB + 11.5 GB Engram CPU) | draft-mtp n=2 | 121,344 | 2896 / 2668 | 122.8 / 127.8 | $1.41 |
-| `g4-quarter-qwen38-27b-dflash2` | Qwen3.8-27B | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 175,360 | 1114 / 954 | 84.7 / 88.3 | $2.04 |
-| `g4-quarter-inkling-q4` | Inkling-2-Mini | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dspark n=3 | 326,144 | 1555 / 1398 | 75.5 / 75.5 | $2.38 |
-| `g4-quarter-qwen36-35b-a3b-iq4xs` | Qwen3.6-35B-A3B | llama.cpp | 19 | Yes | UD-IQ4_XS (17.7 GB) | none | 65,536 | 2908 / 3599 | 104.0 / 104.1 | $1.73 |
-| `g4-quarter-nanbeige43-3b-q4km-dflash2` | Nanbeige4.3-3B | llama.cpp | 15 | No | Q4_K_M (2.6 GB) | draft-dflash2 n=7 | 259,328 | 3255 / 1320 | 174.0 / 199.5 | $0.90 |
-| `g4-quarter-nanbeige43-3b-q6k-dflash2` | Nanbeige4.3-3B | llama.cpp | 15 | No | Q6_K (3.5 GB) | draft-dflash2 n=7 | 248,832 | 2878 / 1254 | 152.7 / 171.6 | $1.05 |
-| `g4-quarter-nanbeige43-3b-q80-dflash2` | Nanbeige4.3-3B | llama.cpp | 15 | No | Q8_0 (4.1 GB, lossless) | draft-dflash2 n=7 | 239,616 | 3450 / 1352 | 126.1 / 138.8 | $1.29 |
-| `g4-quarter-muse-glimmer-30b-q4kxl` | Muse-Glimmer-30B | llama.cpp | 6.3 | No | UD-Q4_K_XL (15.9 GB) | none | 65,536 | 1172 / 1239 | 23.0 / 23.0 | $7.81 |
-| `g4-quarter-nemotron35-lightning-30b-q3kxl` | Nemotron-3.5-Lightning-30B-A3B | llama.cpp | 6 | No | UD-Q3_K_XL (21.2 GB) | none | 32,768 | 2630 / 4538 | 109.1 / 109.1 | $1.65 |
-| `g4-quarter-gemma4-e4b-mtp` | Gemma-4-E4B-it | llama.cpp | 5 | Yes | UD-Q4_K_XL (5.1 GB) | draft-mtp n=4 | 131,072 | 3460 / 8924 | 203.6 / 151.4 | $0.88 |
-| `g4-quarter-gemma4-e4b-q4kxl` | Gemma-4-E4B-it | llama.cpp | 5 | Yes | UD-Q4_K_XL (5.1 GB) | none | 131,072 | 4205 / 9006 | 87.1 / 87.2 | $2.06 |
-| `g4-quarter-gemma4-31b` | Gemma-4-31B-it-QAT | llama.cpp | 4.4 | Yes | UD-Q4_K_XL (17.3 GB) | draft-mtp n=4 | 101,376 | 936 / 600 | 59.8 / 62.3 | $2.88 |
-| `g4-quarter-gemma4-26b-a4b` | Gemma-4-26B-A4B-it-QAT | llama.cpp | 4 | Yes | UD-Q4_K_XL (14.3 GB) | draft-mtp n=4 | 262,144 | 3112 / 2195 | 189.9 / 191.5 | $0.94 |
-| `g4-quarter-gpt-oss-20b-q4kxl` | gpt-oss-20b | llama.cpp | 4 | No | UD-Q4_K_XL (11.9 GB) | none | 65,536 | 4703 / 6169 | 125.3 / 125.3 | $1.43 |
-| `g4-quarter-lfm25-24b-a2b` | LFM2.5-24B-A2B | llama.cpp | - | No | UD-Q4_K_XL (14.9 GB) | none | 131,072 | 4264 / 3719 | 164.1 / 164.3 | $1.09 |
-| `g4-quarter-flint-v11-q3kxl` | Flint-v1.1 | llama.cpp | - | No | UD-Q3_K_XL (18.5 GB) | none | 32,768 | 2528 / 3686 | 103.4 / 103.3 | $1.74 |
-| `g4-quarter-ternary-bonsai-25-27b-mtp` | Ternary-Bonsai-2.5-27B | llama.cpp | - | Yes | Q2_0-mtp (7.9 GB) | draft-mtp n=3 | 262,144 | 1055 / 1120 | 95.5 / 66.2 | $1.88 |
-| `g4-quarter-glm47-flash-q4kxl` | GLM-4.7-Flash | llama.cpp | - | No | UD-Q4_K_XL (17.5 GB) | none | 65,536 | 2425 / 2822 | 92.7 / 92.5 | $1.94 |
-| `g4-quarter-nemotron35-bolt-74b-iq2xxs` | Nemotron-3.5-Bolt-74B-A9B | llama.cpp | - | No | UD-IQ2_XXS (22.0 GB) | none | 32,768 | 1315 / 1686 | 58.1 / 58.1 | $3.09 |
+| `g4-quarter-muse15-q4kxl-dflash2-fp16kv` | Muse-Glimmer-1.5-30B | llama.cpp | 34 | No | UD-Q4_K_XL (15.7 GB) | draft-dflash2 n=15 | 401,664 | 1235 / 1149 | 77.2 / 77.2 | $2.56 |
+| `g4-quarter-muse15-q4kxl-dflash2-kvq4` | Muse-Glimmer-1.5-30B | llama.cpp | 34 | No | UD-Q4_K_XL (15.7 GB) | draft-dflash2 n=15 | 1,022,976 | 1222 / 1135 | 69.4 / 69.4 | $2.85 |
+| `g4-quarter-qwen4-35b-a3b-iq4xs` | Qwen4-35B-A3B | llama.cpp | 25 | Yes | UD-IQ4_XS (20.5 GB + 11.5 GB Engram CPU) | draft-mtp n=2 | 121,344 | 2896 / 2668 | 122.8 / 127.8 | $1.55 |
+| `g4-quarter-qwen38-27b-dflash2` | Qwen3.8-27B | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 175,360 | 1114 / 954 | 84.7 / 88.3 | $2.24 |
+| `g4-quarter-inkling-q4` | Inkling-2-Mini | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dspark n=3 | 326,144 | 1555 / 1398 | 75.5 / 75.5 | $2.62 |
+| `g4-quarter-qwen36-35b-a3b-iq4xs` | Qwen3.6-35B-A3B | llama.cpp | 19 | Yes | UD-IQ4_XS (17.7 GB) | none | 65,536 | 2908 / 3599 | 104.0 / 104.1 | $1.90 |
+| `g4-quarter-nanbeige43-3b-q4km-dflash2` | Nanbeige4.3-3B | llama.cpp | 15 | No | Q4_K_M (2.6 GB) | draft-dflash2 n=7 | 259,328 | 3255 / 1320 | 174.0 / 199.5 | $0.99 |
+| `g4-quarter-nanbeige43-3b-q6k-dflash2` | Nanbeige4.3-3B | llama.cpp | 15 | No | Q6_K (3.5 GB) | draft-dflash2 n=7 | 248,832 | 2878 / 1254 | 152.7 / 171.6 | $1.15 |
+| `g4-quarter-nanbeige43-3b-q80-dflash2` | Nanbeige4.3-3B | llama.cpp | 15 | No | Q8_0 (4.1 GB, lossless) | draft-dflash2 n=7 | 239,616 | 3450 / 1352 | 126.1 / 138.8 | $1.42 |
+| `g4-quarter-muse-glimmer-30b-q4kxl` | Muse-Glimmer-30B | llama.cpp | 6.3 | No | UD-Q4_K_XL (15.9 GB) | none | 65,536 | 1172 / 1239 | 23.0 / 23.0 | $8.60 |
+| `g4-quarter-nemotron35-lightning-30b-q3kxl` | Nemotron-3.5-Lightning-30B-A3B | llama.cpp | 6 | No | UD-Q3_K_XL (21.2 GB) | none | 32,768 | 2630 / 4538 | 109.1 / 109.1 | $1.81 |
+| `g4-quarter-gemma4-e4b-mtp` | Gemma-4-E4B-it | llama.cpp | 5 | Yes | UD-Q4_K_XL (5.1 GB) | draft-mtp n=4 | 131,072 | 3460 / 8924 | 203.6 / 151.4 | $0.97 |
+| `g4-quarter-gemma4-e4b-q4kxl` | Gemma-4-E4B-it | llama.cpp | 5 | Yes | UD-Q4_K_XL (5.1 GB) | none | 131,072 | 4205 / 9006 | 87.1 / 87.2 | $2.27 |
+| `g4-quarter-gemma4-31b` | Gemma-4-31B-it-QAT | llama.cpp | 4.4 | Yes | UD-Q4_K_XL (17.3 GB) | draft-mtp n=4 | 101,376 | 936 / 600 | 59.8 / 62.3 | $3.17 |
+| `g4-quarter-gemma4-26b-a4b` | Gemma-4-26B-A4B-it-QAT | llama.cpp | 4 | Yes | UD-Q4_K_XL (14.3 GB) | draft-mtp n=4 | 262,144 | 3112 / 2195 | 189.9 / 191.5 | $1.03 |
+| `g4-quarter-gpt-oss-20b-q4kxl` | gpt-oss-20b | llama.cpp | 4 | No | UD-Q4_K_XL (11.9 GB) | none | 65,536 | 4703 / 6169 | 125.3 / 125.3 | $1.58 |
+| `g4-quarter-lfm25-24b-a2b` | LFM2.5-24B-A2B | llama.cpp | - | No | UD-Q4_K_XL (14.9 GB) | none | 131,072 | 4264 / 3719 | 164.1 / 164.3 | $1.20 |
+| `g4-quarter-flint-v11-q3kxl` | Flint-v1.1 | llama.cpp | - | No | UD-Q3_K_XL (18.5 GB) | none | 32,768 | 2528 / 3686 | 103.4 / 103.3 | $1.91 |
+| `g4-quarter-ternary-bonsai-25-27b-mtp` | Ternary-Bonsai-2.5-27B | llama.cpp | - | Yes | Q2_0-mtp (7.9 GB) | draft-mtp n=3 | 262,144 | 1055 / 1120 | 95.5 / 66.2 | $2.07 |
+| `g4-quarter-glm47-flash-q4kxl` | GLM-4.7-Flash | llama.cpp | - | No | UD-Q4_K_XL (17.5 GB) | none | 65,536 | 2425 / 2822 | 92.7 / 92.5 | $2.13 |
+| `g4-quarter-nemotron35-bolt-74b-iq2xxs` | Nemotron-3.5-Bolt-74B-A9B | llama.cpp | - | No | UD-IQ2_XXS (22.0 GB) | none | 32,768 | 1315 / 1686 | 58.1 / 58.1 | $3.40 |
 
 ## Deploy commands
 

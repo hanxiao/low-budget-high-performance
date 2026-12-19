@@ -2,28 +2,31 @@
 
 ## Machine catalogue, December 2026, us-central1
 
-Prices are verified against the Google Cloud Billing SKU API (`services/6F81-5844-456A`) and the official Accelerator-Optimized VM Pricing sheet (`cloud.google.com/products/compute/pricing/accelerator-optimized`) for Iowa (`us-central1`). Machine vCPU and RAM are included in every total column.
+Prices are verified against the Google Cloud Billing SKU API (`services/6F81-5844-456A` Compute Engine and `152E-C115-5142` Cloud Run) for Iowa (`us-central1`). All SKUs below carry `effectiveTime: 2026-12-18T08:00:00Z`; this refresh replaced earlier December 1 figures (notably G4 DWS Flex-Start and G4 Spot GPU rates rose 10%). Machine vCPU and RAM are included in every total column.
 
-| Machine | GPU memory | Bandwidth | Host RAM | Local SSD | On-demand $/h | DWS Flex-Start $/h | Spot $/h | Availability observed (2026-12-01/02) |
+| Machine | GPU memory | Bandwidth | Host RAM | Local SSD | On-demand $/h | DWS Flex-Start $/h | Spot $/h | Availability observed (2026-12-01/02, re-checked 2026-12-18) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| T4 (`n1-standard-4` + 1x T4) | 16 GB | 320 GB/s | 15 GB | 0 | 0.540 | — | 0.312 | us-central1-a: immediate |
-| L4 (`g2-standard-8`) | 24 GB | 300 GB/s | 32 GB | 0 | 0.853 | — | 0.512 | US stocked out; asia-southeast1-a: immediate ($0.98/h) |
-| G4 1/8 RTX PRO 6000 (`g4-standard-6`, vGPU) | 12 GB | ~190 GB/s | 22 GB | 0 | 0.647 | 0.323 | 0.250 | not benchmarked |
-| G4 1/4 RTX PRO 6000 (`g4-standard-12`, MIG `1g.24gb`) | 24 GB | ~381 GB/s | 45 GB | 375 GiB | 1.294 | 0.647 | 0.500 | us-central1-b Flex-Start: immediate |
-| G4 1/2 RTX PRO 6000 (`g4-standard-24`, vGPU) | 48 GB | ~765 GB/s | 90 GB | 750 GiB | 2.588 | 1.294 | 0.999 | us-central1-b Flex-Start: immediate |
-| G4 1x RTX PRO 6000 (`g4-standard-48`, full card) | 96 GB | 1,524 GB/s | 180 GB | 1,500 GiB | 4.500 | 2.250 | 1.738 | us-central1-b Flex-Start: immediate |
+| T4 (`n1-standard-4` + 1x T4) | 16 GB | 320 GB/s | 15 GB | 0 | 0.540 | — | 0.307 | us-central1-a: immediate |
+| L4 (`g2-standard-8`) | 24 GB | 300 GB/s | 32 GB | 0 | 0.854 | — | 0.511 | us-central1-a: immediate (2026-12-18) |
+| G4 1/8 RTX PRO 6000 (`g4-standard-6`, vGPU) | 12 GB | ~190 GB/s | 22 GB | 0 | 0.647 | 0.356 | 0.257 | not benchmarked |
+| G4 1/4 RTX PRO 6000 (`g4-standard-12`, MIG `1g.24gb`) | 24 GB | ~381 GB/s | 45 GB | 375 GiB | 1.294 | 0.712 | 0.513 | us-central1-b Flex-Start: immediate |
+| G4 1/2 RTX PRO 6000 (`g4-standard-24`, vGPU) | 48 GB | ~765 GB/s | 90 GB | 750 GiB | 2.588 | 1.423 | 1.026 | us-central1-b Flex-Start: immediate |
+| G4 1x RTX PRO 6000 (`g4-standard-48`, full card) | 96 GB | 1,524 GB/s | 180 GB | 1,500 GiB | 4.500 | 2.475 | 1.785 | us-central1-b Flex-Start: immediate |
 | Cloud Run RTX PRO 6000 x0.5 (MIG `2g.48gb`, 10 vCPU, 40 GiB) | 47.6 GB | 765 GB/s | 40 GiB | — | 1.593 | — | — | us-central1: immediate, scales to zero |
 | Cloud Run RTX PRO 6000 x1 (20 vCPU, 80 GiB) | 96 GB | 1,524 GB/s | 80 GiB | — | 3.187 | — | — | us-central1: immediate, scales to zero |
 | Cloud Run L4 (4 vCPU, 16 GiB) | 24 GB | 300 GB/s | 16 GiB | — | 1.047 | — | — | us-central1: immediate |
-| A100 40 GB (`a2-highgpu-1g`) | 40 GB | 2,039 GB/s | 85 GB | 0 | 3.670 | — | 2.200 | us-central1-f: immediate |
-| A100 80 GB (`a2-ultragpu-1g`) | 80 GB | 2,039 GB/s | 170 GB | 0 | 4.670 | — | — | quota is 0 in this project |
+| A100 40 GB (`a2-highgpu-1g`) | 40 GB | 2,039 GB/s | 85 GB | 0 | 3.673 | — | 2.138 | us-central1-f: immediate |
+| A100 80 GB (`a2-ultragpu-1g`) | 80 GB | 2,039 GB/s | 170 GB | 0 | 5.028 | — | 2.918 | quota is 0 in this project |
 
-Billing SKU breakdown in `us-central1`:
-N1 predefined core $0.03161/h, RAM $0.00424/GB-h, T4 GPU $0.3500/h ($0.2100/h spot, N1 spot core $0.01698/h, RAM $0.00228/GB-h).
-G2 core $0.02499/h, RAM $0.00293/GB-h, L4 GPU $0.56004/h ($0.3352/h spot).
-G4 fractional GPUs use all-inclusive bundled SKUs (`1/8 vGPU` = $0.64688/h OD, $0.32344/h DWS Flex-Start, $0.24980/h Spot; `g4-standard-12` is 2x, `g4-standard-24` is 4x).
-G4 full (`g4-standard-48`) bills 48 cores ($0.04891 OD / $0.02446 Flex / $0.01826 Spot), 180 GB RAM ($0.00587 OD / $0.00294 Flex / $0.00219 Spot), 1x RTX 6000 96GB ($1.09565 OD / $0.54783 Flex / $0.46720 Spot), and Local Titanium SSD at $0.00/h.
+Billing SKU breakdown in `us-central1` (effective 2026-12-18T08:00:00Z):
+N1 predefined core $0.03161/h, RAM $0.00424/GB-h, T4 GPU $0.3500/h ($0.2100/h spot, N1 spot core $0.01613/h, RAM $0.00216/GB-h).
+G2 core $0.02499/h, RAM $0.00293/GB-h, L4 GPU $0.56004/h ($0.3352/h spot, G2 spot core $0.01495/h, RAM $0.00175/GB-h).
+A100 40 GB GPU $2.933908/h ($1.7603/h spot); A100 80 GB GPU $3.92808/h ($2.3568/h spot).
+G4 fractional GPUs use all-inclusive bundled SKUs (`1/8 vGPU` = $0.64688/h OD, $0.355784/h DWS Flex-Start, $0.25650/h Spot; `g4-standard-12` is 2x, `g4-standard-24` is 4x).
+G4 full (`g4-standard-48`) bills 48 cores ($0.04891 OD / $0.0269005 Flex / $0.01826 Spot), 180 GB RAM ($0.00587 OD / $0.0032285 Flex / $0.00219 Spot), 1x RTX 6000 96GB ($1.09565 OD / $0.602613 Flex / $0.51390 Spot), and Local Titanium SSD at $0.00/h.
 Cloud Run bills non-zonal `nvidia-rtx-pro-6000` at $0.00036522/s, CPU at $0.000018/vCPU-s, memory at $0.000002/GiB-s.
+
+V100 is supported in us-central1 (4 zones, project quota 8) but is not included as a tier: the Tesla V100 16 GB GPU alone costs $2.48/h on-demand and $1.4843/h spot, and with a 4-vCPU `n1-standard-4` basis totals $2.67/h on-demand and $1.58/h spot, which is 3.1x the L4 ($0.854/$0.511) and 3.75x the G4 x1/4 Flex rate ($0.712) while offering 16 GB instead of 24 GB.
 
 ## Solving the GCE G4 driver and local SSD requirements
 
