@@ -40,7 +40,7 @@ const TOOLS = [
   {
     name: "list_gpus",
     description:
-      "List all measured GCP GPU tiers (NVIDIA GPU model + GCP SKU, VRAM, host RAM, memory bandwidth, on-demand/Flex-Start/Spot hourly prices, and peak model capability/speed). Call this first to see which GPUs fit your budget or model scale.",
+      "List all measured GCP GPU tiers (NVIDIA GPU model + GCP SKU, VRAM, host RAM, memory bandwidth, lowest/on-demand/Flex-Start/Spot hourly prices, and peak model capability/speed). Call this first to see which GPUs fit your budget or model scale.",
     inputSchema: {
       type: "object",
       properties: {
@@ -51,8 +51,8 @@ const TOOLS = [
         },
         pricing: {
           type: "string",
-          enum: ["best", "ondemand", "spot"],
-          description: "Pricing basis (best uses DWS Flex-Start on G4 and on-demand/serverless elsewhere). Default: best.",
+          enum: ["best", "ondemand", "flex", "spot"],
+          description: "Pricing basis: best (default) is the lowest listed GCP rate for each machine config (Spot where available, Flex-Start/on-demand otherwise, Cloud Run active rate), or specify ondemand, flex, or spot.",
         },
       },
       additionalProperties: false,
@@ -61,7 +61,7 @@ const TOOLS = [
   {
     name: "recommend_model",
     description:
-      "Recommend open-weight models for a GPU, budget, task, and agent preference (pareto frontier, fastest speed, lowest cost, longest context, highest quality, or balanced). Supports modality/task presets, vision/edit/I2V/voice-clone/VRAM/quality filters, and returns per-unit and workload cost_estimation across Flex-Start, on-demand, and Spot. Pass returned recipe_ids to get_recipe.",
+      "Recommend open-weight models for a GPU, budget, task, and agent preference (pareto frontier, fastest speed, lowest cost, longest context, highest quality, or balanced). Supports modality/task presets, vision/edit/I2V/voice-clone/VRAM/quality filters, and returns per-unit and workload cost_estimation (best/lowest, on-demand, and Spot). Pass returned recipe_ids to get_recipe.",
     inputSchema: {
       type: "object",
       properties: {
@@ -111,8 +111,8 @@ const TOOLS = [
         },
         pricing: {
           type: "string",
-          enum: ["best", "ondemand", "spot"],
-          description: "Pricing mode for filtering and cost ranking. Default: best.",
+          enum: ["best", "ondemand", "flex", "spot"],
+          description: "Pricing mode for filtering and cost ranking. Default: best (lowest listed GCP rate per machine config: Spot where available, Flex-Start/on-demand otherwise, Cloud Run active rate).",
         },
         thinking: {
           type: "string",
@@ -218,7 +218,7 @@ const TOOLS = [
         billing: {
           type: "string",
           enum: ["FLEX_START", "STANDARD", "SPOT"],
-          description: "Override GCE VM provisioning model (defaults to FLEX_START on G4 and STANDARD elsewhere).",
+          description: "Override GCE VM provisioning model (defaults to the lowest-priced mode: SPOT where available, otherwise FLEX_START on G4 or STANDARD elsewhere).",
         },
         port: {
           type: "integer",
@@ -267,8 +267,16 @@ async function fetchCatalog(env: Env): Promise<any> {
 
 function getHourly(m: any, pricing: string): number {
   if (pricing === "ondemand") return m.usd_hr_ondemand;
+  if (pricing === "flex") return m.usd_hr_flex ?? m.usd_hr_ondemand;
   if (pricing === "spot") return m.usd_hr_spot ?? m.usd_hr_ondemand;
   return m.best_usd_hr;
+}
+
+function priceModeFor(m: any, pricing: string): string {
+  if (pricing === "ondemand") return "on-demand";
+  if (pricing === "flex") return m.usd_hr_flex != null ? "flex-start" : (m.deploy_type === "cloudrun" ? "serverless" : "on-demand");
+  if (pricing === "spot") return m.usd_hr_spot != null ? "spot" : (m.deploy_type === "cloudrun" ? "serverless" : "on-demand");
+  return m.best_price_mode || "on-demand";
 }
 
 function getDecode(r: any, thinking: string): number {
@@ -346,6 +354,7 @@ function handleListGpus(cat: any, args: any) {
         ram_gb: m.ram_gb,
         bandwidth_gbs: m.bandwidth_gbs,
         usd_hr_selected: hr,
+        price_mode_selected: priceModeFor(m, pricing),
         usd_hr_ondemand: m.usd_hr_ondemand,
         usd_hr_flex: m.usd_hr_flex,
         usd_hr_spot: m.usd_hr_spot,
@@ -354,9 +363,10 @@ function handleListGpus(cat: any, args: any) {
       };
     });
 
+  const basis = pricing === "best" ? "lowest available GCP rate per machine config (Spot where available, Flex-Start/on-demand otherwise, Cloud Run active rate)" : pricing;
   return {
     modality,
-    pricing_basis: `${pricing} (us-central1)`,
+    pricing_basis: `${basis} (us-central1)`,
     tiers,
   };
 }
@@ -365,7 +375,7 @@ function buildCostEstimation(modality: string, r: any, m: any, thinking: string,
   const hrBest = m.best_usd_hr;
   const hrOd = m.usd_hr_ondemand;
   const hrSpot = m.usd_hr_spot ?? null;
-  const bestMode = m.usd_hr_flex ? "flex-start" : m.deploy_type === "cloudrun" ? "serverless" : "on-demand";
+  const bestMode = m.best_price_mode || (m.usd_hr_flex ? "flex-start" : m.deploy_type === "cloudrun" ? "serverless" : "on-demand");
 
   const unitLabel =
     modality === "llm" ? "usd_per_1m_output_tokens"
@@ -587,6 +597,7 @@ function handleRecommendModel(cat: any, args: any) {
       vram_gb: m.vram_gb,
       engine: r.engine,
       usd_hr: getHourly(m, pricing),
+      price_mode: priceModeFor(m, pricing),
       [costUnit]: cost,
     };
     if (modality === "llm") {
@@ -838,7 +849,7 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
 
   const m = cat.machines[rec.machine_key];
   const port = args?.port ?? 8080;
-  const billing = args?.billing || (m.usd_hr_flex ? "FLEX_START" : "STANDARD");
+  const billing = args?.billing || (m.best_price_mode === "spot" ? "SPOT" : m.best_price_mode === "flex-start" ? "FLEX_START" : "STANDARD");
 
   const requiredEnvVars: Array<{ name: string; required: boolean; example: string; description: string }> = [
     { name: "GCP_PROJECT", required: true, example: "my-gcp-project", description: "Your Google Cloud project ID" },
@@ -918,6 +929,7 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
     ram_gb: m.ram_gb,
     engine: rec.engine,
     billing_mode: m.deploy_type === "cloudrun" ? "serverless" : billing,
+    price_mode_best: m.best_price_mode,
     usd_hr_best: m.best_usd_hr,
     usd_hr_ondemand: m.usd_hr_ondemand,
     usd_hr_flex: m.usd_hr_flex,

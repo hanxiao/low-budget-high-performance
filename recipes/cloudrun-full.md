@@ -1,12 +1,12 @@
 # RTX PRO 6000 x1 96 GB (Cloud Run 1 GPU, serverless)
 
-96 GB GDDR7 Blackwell, 1,524 GB/s bandwidth, 20 vCPU, 80 GiB RAM. $3.19/h active, scales to zero.
+96 GB GDDR7 Blackwell, 1,524 GB/s bandwidth, 20 vCPU, 80 GiB RAM. $3.19/h active (lowest), scales to zero.
 
 Includes both `llama.cpp` single-slot GGUF YAMLs and 8-slot SGLang v0.5.22 ModelOpt NVFP4/FP8 production deployments.
 
 ## Verified models
 
-| Recipe ID | Model | Engine | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M out |
+| Recipe ID | Model | Engine | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | Lowest $/M out |
 | --- | --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: |
 | `cr-full-flashnext-iq1s` | Qwen3.8-Flash-Next | llama.cpp | 28 | Yes | UD-IQ1_S (66.4 GB) | draft-mtp n=5 | 65,536 | 2651 | 193.1 / 12.3 | $4.58 |
 | `cr-full-qwen4-35b-a3b-q4kxl` | Qwen4-35B-A3B | llama.cpp | 25 | Yes | UD-Q4_K_XL (24.7 GB + 11.5 GB Engram RAM) | draft-mtp n=2 | 1,048,576 | 8353 / 7951 | 236.2 / 257.1 | $3.44 |

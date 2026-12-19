@@ -5,18 +5,18 @@
 # zone capacity retries, and optional immediate llama-server startup.
 #
 # Examples:
-#   # 1/4 RTX PRO 6000 (24 GB, $0.71/h Flex-Start) serving Gemma 4 26B-A4B QAT+MTP
-#   NAME=gemma4-q TIER=g4-quarter PROV=FLEX_START \
+#   # 1/4 RTX PRO 6000 (24 GB, $0.51/h Spot, $0.71/h Flex-Start) serving Gemma 4 26B-A4B QAT+MTP
+#   NAME=gemma4-q TIER=g4-quarter PROV=SPOT \
 #   MODELS='unsloth/gemma-4-26B-A4B-it-qat-GGUF|*UD-Q4_K_XL.gguf mtp-gemma-4-26B-A4B-it.gguf mmproj-F16.gguf|gemma4-26b' \
 #   bash scripts/deploy-vm.sh
 #
-#   # 1x RTX PRO 6000 (96 GB VRAM + 180 GB RAM + 1.5 TB NVMe, $2.47/h Flex-Start) for 763B DeepSeek-V4.1-Flash
-#   NAME=ds41-1gpu TIER=g4-full PROV=FLEX_START \
+#   # 1x RTX PRO 6000 (96 GB VRAM + 180 GB RAM + 1.5 TB NVMe, $1.78/h Spot, $2.47/h Flex-Start) for 763B DeepSeek-V4.1-Flash
+#   NAME=ds41-1gpu TIER=g4-full PROV=SPOT \
 #   MODELS='unsloth/DeepSeek-V4.1-Flash-1017-GGUF|UD-IQ1_S/* *dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf|ds41-flash' \
 #   bash scripts/deploy-vm.sh
 #
-#   # Cheapest GPU on GCP: T4 16 GB ($0.54/h OD, $0.31/h Spot)
-#   NAME=t4-box TIER=t4 PROV=STANDARD \
+#   # Cheapest GPU on GCP: T4 16 GB ($0.31/h Spot, $0.54/h OD)
+#   NAME=t4-box TIER=t4 PROV=SPOT \
 #   MODELS='unsloth/LFM2.5-24B-A2B-GGUF|*UD-Q4_K_XL.gguf|lfm25' \
 #   bash scripts/deploy-vm.sh
 #

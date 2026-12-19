@@ -2,7 +2,7 @@
 
 ## Machine catalogue, December 2026, us-central1
 
-Prices are verified against the Google Cloud Billing SKU API (`services/6F81-5844-456A` Compute Engine and `152E-C115-5142` Cloud Run) for Iowa (`us-central1`). All SKUs below carry `effectiveTime: 2026-12-18T08:00:00Z`; this refresh replaced earlier December 1 figures (notably G4 DWS Flex-Start and G4 Spot GPU rates rose 10%). Machine vCPU and RAM are included in every total column.
+Prices are verified against the Google Cloud Billing SKU API (`services/6F81-5844-456A` Compute Engine and `152E-C115-5142` Cloud Run) for Iowa (`us-central1`). All SKUs below carry `effectiveTime: 2026-12-18T08:00:00Z`; this refresh replaced earlier December 1 figures (notably G4 DWS Flex-Start and G4 Spot GPU rates rose 10%). Machine vCPU and RAM are included in every total column. The catalog's `best_usd_hr` and every headline $/h and $/M figure use the lowest listed hourly rate for each configuration: Spot when available on GCE, DWS Flex-Start or on-demand when it is not, and the active rate on Cloud Run (no Spot SKU). DWS Flex-Start is non-preemptible for up to seven days at the rates above; Spot is preemptible and is the basis of the lowest-price figures.
 
 | Machine | GPU memory | Bandwidth | Host RAM | Local SSD | On-demand $/h | DWS Flex-Start $/h | Spot $/h | Availability observed (2026-12-01/02, re-checked 2026-12-18) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -26,7 +26,7 @@ G4 fractional GPUs use all-inclusive bundled SKUs (`1/8 vGPU` = $0.64688/h OD, $
 G4 full (`g4-standard-48`) bills 48 cores ($0.04891 OD / $0.0269005 Flex / $0.01826 Spot), 180 GB RAM ($0.00587 OD / $0.0032285 Flex / $0.00219 Spot), 1x RTX 6000 96GB ($1.09565 OD / $0.602613 Flex / $0.51390 Spot), and Local Titanium SSD at $0.00/h.
 Cloud Run bills non-zonal `nvidia-rtx-pro-6000` at $0.00036522/s, CPU at $0.000018/vCPU-s, memory at $0.000002/GiB-s.
 
-V100 is supported in us-central1 (4 zones, project quota 8) but is not included as a tier: the Tesla V100 16 GB GPU alone costs $2.48/h on-demand and $1.4843/h spot, and with a 4-vCPU `n1-standard-4` basis totals $2.67/h on-demand and $1.58/h spot, which is 3.1x the L4 ($0.854/$0.511) and 3.75x the G4 x1/4 Flex rate ($0.712) while offering 16 GB instead of 24 GB.
+V100 is supported in us-central1 (4 zones, project quota 8) but is not included as a tier: the Tesla V100 16 GB GPU alone costs $2.48/h on-demand and $1.4843/h spot, and with a 4-vCPU `n1-standard-4` basis totals $2.67/h on-demand and $1.58/h spot, which is 3.1x the L4 ($0.854 on-demand / $0.511 Spot) and 3.1x the G4 x1/4 lowest rate ($0.513/h Spot) while offering 16 GB instead of 24 GB.
 
 ## Solving the GCE G4 driver and local SSD requirements
 

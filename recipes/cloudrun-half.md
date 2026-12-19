@@ -1,12 +1,12 @@
 # RTX PRO 6000 x1/2 48 GB (Cloud Run 0.5 GPU, serverless)
 
-48 GB GDDR7 Blackwell, 765 GB/s bandwidth, 10 vCPU, 40 GiB RAM. $1.59/h active, billed per second, scales to zero.
+48 GB GDDR7 Blackwell, 765 GB/s bandwidth, 10 vCPU, 40 GiB RAM. $1.59/h active (lowest), billed per second, scales to zero.
 
 Deploy with `scripts/g beta run services replace` because fractional Cloud Run GPUs require the BETA launch stage. Weights mount read-only from `gs://jinaai-dev-lbhp-weights`.
 
 ## Verified models
 
-| Recipe ID | Model | Engine | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M out |
+| Recipe ID | Model | Engine | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | Lowest $/M out |
 | --- | --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: |
 | `cr-half-qwen4-35b-a3b-q4kxl` | Qwen4-35B-A3B | llama.cpp | 25 | Yes | UD-Q4_K_XL (24.7 GB + 11.5 GB Engram RAM) | draft-mtp n=2 | 1,000,192 | 5354 / 4998 | 182.4 / 189.3 | $2.34 |
 | `cr-half-qwen38-27b-dflash2` | Qwen3.8-27B | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 262,144 | 2091 / 1841 | 141.3 / 161.2 | $2.75 |

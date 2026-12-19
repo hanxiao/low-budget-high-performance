@@ -21,14 +21,13 @@ STYLE = {
     "cr-full": ("v", "#52606d", ""),
     "a100": ("X", "#9aa5b1", ""),
 }
+MODE_LABEL = {"spot": "Spot", "flex-start": "Flex", "on-demand": "OD", "serverless": "active"}
 for mk, (_, _, _) in list(STYLE.items()):
     m = machines[mk]
     price = m["best_usd_hr"]
     gpu = m["gpu_name"].replace("RTX PRO 6000", "RTX 6000")
-    if m["best_price_mode"] == "flex-start":
-        label = f"{gpu} {m['vram_gb']} GB ({m['gcp_short']} · ${price:.2f}/h Flex)"
-    else:
-        label = f"{gpu} {m['vram_gb']} GB ({m['gcp_short']} · ${price:.2f}/h)"
+    mode = MODE_LABEL[m["best_price_mode"]]
+    label = f"{gpu} {m['vram_gb']} GB ({m['gcp_short']} · ${price:.2f}/h {mode})"
     STYLE[mk] = (STYLE[mk][0], STYLE[mk][1], label)
 
 pts = []
@@ -50,7 +49,7 @@ fig, ax = plt.subplots(figsize=(12, 6.6), dpi=72)
 fig.subplots_adjust(left=0.07, right=0.99, top=0.86, bottom=0.15)
 
 ax.set_xscale("log")
-ax.set_xlim(0.82, 18.5)
+ax.set_xlim(0.55, 18.5)
 ax.set_ylim(0, 40)
 
 ax.plot([p["cost"] for p in front], [p["aa"] for p in front],
@@ -98,13 +97,13 @@ def label(rid, title, show_tps=True):
     return title, sub
 
 ann = [
-    ("g4-quarter-gemma4-e4b-mtp", "Gemma-4-E4B MTP", False, (1.02, 8.1), "left"),
-    ("g4-quarter-nanbeige43-3b-q4km-dflash2", "Nanbeige4.3-3B DFlash2", True, (1.14, 17.6), "center"),
-    ("g4-quarter-qwen4-35b-a3b-iq4xs", "Qwen4-35B-A3B", True, (0.98, 27.2), "left"),
-    ("g4-half-flashnext-iq1s", "Qwen3.8-Flash-Next 125B", True, (1.58, 31.2), "center"),
-    ("g4-quarter-muse15-q4kxl-dflash2-fp16kv", "Muse-Glimmer-1.5-30B", True, (1.82, 37.1), "center"),
-    ("g4-full-nanbeige43-3b-q4km-dflash2", "Nanbeige4.3-3B 512K", True, (1.78, 11.9), "center"),
-    ("g4-full-muse15-q4kxl-dflash2", "Muse-Glimmer-1.5-30B 1M ctx", True, (3.45, 31.9), "center"),
+    ("g4-quarter-gemma4-e4b-mtp", "Gemma-4-E4B MTP", False, (0.82, 9.2), "left"),
+    ("g4-quarter-nanbeige43-3b-q4km-dflash2", "Nanbeige4.3-3B DFlash2", True, (0.80, 17.4), "left"),
+    ("g4-quarter-qwen4-35b-a3b-iq4xs", "Qwen4-35B-A3B", True, (1.62, 22.8), "left"),
+    ("g4-half-flashnext-iq1s", "Qwen3.8-Flash-Next 125B", True, (1.95, 31.2), "center"),
+    ("g4-quarter-muse15-q4kxl-dflash2-fp16kv", "Muse-Glimmer-1.5-30B", True, (2.15, 37.1), "center"),
+    ("g4-full-nanbeige43-3b-q4km-dflash2", "Nanbeige4.3-3B 512K", True, (1.60, 11.4), "center"),
+    ("g4-full-muse15-q4kxl-dflash2", "Muse-Glimmer-1.5-30B 1M ctx", True, (3.50, 31.9), "center"),
     ("g4-full-nemotron35-super-120b", "Nemotron 120B 1M ctx", False, (4.15, 10.6), "left"),
 ]
 

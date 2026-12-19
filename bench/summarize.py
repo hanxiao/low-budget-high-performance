@@ -80,7 +80,7 @@ def main():
 
     if a.catalog:
         cat = json.load(open("catalog.json"))
-        print("| Recipe ID | Machine | $/h (best) | Model | Quant | Speculation | Context | Prefill | Decode on / off | $/M out |")
+        print("| Recipe ID | Machine | Lowest $/h | Model | Quant | Speculation | Context | Prefill | Decode on / off | Lowest $/M out |")
         print("| --- | --- | ---: | --- | --- | --- | ---: | --- | --- | ---: |")
         for r in sorted(cat["recipes"], key=lambda x: x["usd_per_m_out_best"]):
             pf = f"{r['prefill_short_tps']:.0f} / {r['prefill_long_tps']:.0f}" if r["prefill_long_tps"] else (f"{r['prefill_short_tps']:.0f}" if r["prefill_short_tps"] else "-")
