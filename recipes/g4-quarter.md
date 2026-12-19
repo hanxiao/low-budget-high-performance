@@ -8,6 +8,8 @@ Fractional G4 exposes an SR-IOV vGPU (`10de:2bb5`). `scripts/deploy-vm.sh` boots
 
 | Recipe ID | Model | Engine | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M out |
 | --- | --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: |
+| `g4-quarter-muse15-q4kxl-dflash2-fp16kv` | Muse-Glimmer-1.5-30B | llama.cpp | 34 | No | UD-Q4_K_XL (15.7 GB) | draft-dflash2 n=15 | 401,664 | 1235 / 1149 | 77.2 / 77.2 | $2.33 |
+| `g4-quarter-muse15-q4kxl-dflash2-kvq4` | Muse-Glimmer-1.5-30B | llama.cpp | 34 | No | UD-Q4_K_XL (15.7 GB) | draft-dflash2 n=15 | 1,022,976 | 1222 / 1135 | 69.4 / 69.4 | $2.59 |
 | `g4-quarter-qwen4-35b-a3b-iq4xs` | Qwen4-35B-A3B | llama.cpp | 25 | Yes | UD-IQ4_XS (20.5 GB + 11.5 GB Engram CPU) | draft-mtp n=2 | 121,344 | 2896 / 2668 | 122.8 / 127.8 | $1.41 |
 | `g4-quarter-qwen38-27b-dflash2` | Qwen3.8-27B | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dflash2 n=7 | 175,360 | 1114 / 954 | 84.7 / 88.3 | $2.04 |
 | `g4-quarter-inkling-q4` | Inkling-2-Mini | llama.cpp | 20.1 | Yes | UD-Q4_K_XL (16.4 GB) | draft-dspark n=3 | 326,144 | 1555 / 1398 | 75.5 / 75.5 | $2.38 |
@@ -29,6 +31,32 @@ Fractional G4 exposes an SR-IOV vGPU (`10de:2bb5`). `scripts/deploy-vm.sh` boots
 | `g4-quarter-nemotron35-bolt-74b-iq2xxs` | Nemotron-3.5-Bolt-74B-A9B | llama.cpp | - | No | UD-IQ2_XXS (22.0 GB) | none | 32,768 | 1315 / 1686 | 58.1 / 58.1 | $3.09 |
 
 ## Deploy commands
+
+### `g4-quarter-muse15-q4kxl-dflash2-fp16kv` (Muse-Glimmer-1.5-30B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4-quarter TIER=g4-quarter PROV=FLEX_START MODELS='unsloth/Muse-Glimmer-1.5-30B-GGUF|Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf|muse15-q4' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-quarter-muse15-q4kxl-dflash2-fp16kv bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/muse15-q4/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf -md /opt/models_active/muse15-q4/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf --spec-type draft-dflash2 --spec-draft-n-max 15 -ngl 99 --fit-target 768 -ub 512 -b 2048 --parallel 1 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-quarter-muse15-q4kxl-dflash2-kvq4` (Muse-Glimmer-1.5-30B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4-quarter TIER=g4-quarter PROV=FLEX_START MODELS='unsloth/Muse-Glimmer-1.5-30B-GGUF|Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf|muse15-q4' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-quarter-muse15-q4kxl-dflash2-kvq4 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/muse15-q4/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf -md /opt/models_active/muse15-q4/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf --spec-type draft-dflash2 --spec-draft-n-max 15 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 768 -ub 512 -b 2048 --parallel 1 --jinja --host 0.0.0.0 --port 8080
+```
 
 ### `g4-quarter-qwen4-35b-a3b-iq4xs` (Qwen4-35B-A3B)
 

@@ -30,7 +30,7 @@ PROV="${PROV:-}"          # STANDARD | SPOT | FLEX_START (defaults by tier)
 MAX_RUN="${MAX_RUN:-4h}"  # for FLEX_START
 MODELS="${MODELS:-}"
 ZONES_OVERRIDE="${ZONES:-}"
-ENGINE_URL="${ENGINE_URL:-https://github.com/unslothai/llama.cpp/releases/download/b12966-mix-e49c75f/app-b12966-mix-e49c75f-linux-x64-cuda12-portable.tar.gz}"
+ENGINE_URL="${ENGINE_URL:-https://github.com/unslothai/llama.cpp/releases/download/b13171-mix-8dc11a8/app-b13171-mix-8dc11a8-linux-x64-cuda12-portable.tar.gz}"
 GRID_DRIVER_GCS="${GRID_DRIVER_GCS:-gs://gce-nvidia-vgpu-drivers/G4_VGPU/NVIDIA-Linux-x86_64-580.159.03-grid-gcp.run}"
 GCLOUD="scripts/g"
 

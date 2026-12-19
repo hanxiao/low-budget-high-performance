@@ -14,7 +14,7 @@ MACHINE="${MACHINE:-g2-standard-8}"
 ZONE="${ZONE:?zone}"
 MODELS="${MODELS:-}"
 DISK="${DISK:-200GB}"
-ENGINE_URL="${ENGINE_URL:-https://github.com/unslothai/llama.cpp/releases/download/b12966-mix-e49c75f/app-b12966-mix-e49c75f-linux-x64-cuda12-portable.tar.gz}"
+ENGINE_URL="${ENGINE_URL:-https://github.com/unslothai/llama.cpp/releases/download/b13171-mix-8dc11a8/app-b13171-mix-8dc11a8-linux-x64-cuda12-portable.tar.gz}"
 GCLOUD="scripts/g"
 IMG_FAMILY="${IMG_FAMILY:-common-cu129-ubuntu-2204-nvidia-580}"
 

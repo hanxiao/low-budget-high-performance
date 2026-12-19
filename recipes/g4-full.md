@@ -8,6 +8,8 @@ Boots `common-cu129-ubuntu-2404-nvidia-580` on `hyperdisk-balanced` with 0 or 4 
 
 | Recipe ID | Model | Engine | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M out |
 | --- | --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: |
+| `g4-full-muse15-q4kxl-dflash2` | Muse-Glimmer-1.5-30B | llama.cpp | 34 | No | UD-Q4_K_XL (15.7 GB) | draft-dflash2 n=15 | 1,048,576 | 4367 / 4113 | 248.2 / 248.7 | $2.51 |
+| `g4-full-muse15-q8-dflash2` | Muse-Glimmer-1.5-30B | llama.cpp | 34 | No | Q8_0 (29.6 GB) | draft-dflash2 n=15 | 1,048,576 | 4553 / 4286 | 163.9 / 164.1 | $3.81 |
 | `g4-full-ds41-flash` | DeepSeek-V4.1-Flash-1017 | llama.cpp | 32 | Yes | UD-IQ1_S (233 GB, 122 GB active + NVMe Engram) | draft-dspark n=2 (Q8_0) | 131,072 | 679 / 691 | 67.7 / 76.0 | $8.22 |
 | `g4-full-inkling2-small` | Inkling-2-Small | llama.cpp | 31 | Yes | UD-IQ1_S (171.7 GB) | none | 131,072 | 315 / 328 | 35.5 / 35.3 | $17.61 |
 | `g4-full-ling31-flash-1019` | Ling-3.1-Flash-1019 | llama.cpp | 30 | No | IQ1_S (131.0 GB) | none | 131,072 | 623 / 621 | 52.9 / 52.9 | $11.81 |
@@ -28,6 +30,32 @@ Boots `common-cu129-ubuntu-2404-nvidia-580` on `hyperdisk-balanced` with 0 or 4 
 | `g4-full-ornith15-122b` | Ornith-1.5-122B | llama.cpp | - | Yes | UD-Q4_K_XL (79.7 GB) | none | 262,144 | 4830 / 4504 | 111.6 / 111.6 | $5.60 |
 
 ## Deploy commands
+
+### `g4-full-muse15-q4kxl-dflash2` (Muse-Glimmer-1.5-30B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4-full TIER=g4-full PROV=FLEX_START MODELS='unsloth/Muse-Glimmer-1.5-30B-GGUF|Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf|muse15-q4' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-muse15-q4kxl-dflash2 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/muse15-q4/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf -md /opt/models_active/muse15-q4/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf --spec-type draft-dflash2 --spec-draft-n-max 15 -ngl 99 --fit-target 768 -ub 512 -b 2048 --parallel 1 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-muse15-q8-dflash2` (Muse-Glimmer-1.5-30B)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4-full TIER=g4-full PROV=FLEX_START MODELS='unsloth/Muse-Glimmer-1.5-30B-GGUF|Muse-Glimmer-1.5-30B-Q8_0.gguf dflash/dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf|muse15-q8' bash scripts/deploy-vm.sh
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-muse15-q8-dflash2 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/muse15-q8/Muse-Glimmer-1.5-30B-Q8_0.gguf -md /opt/models_active/muse15-q8/dflash/dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf --spec-type draft-dflash2 --spec-draft-n-max 15 -ngl 99 --fit-target 768 -ub 512 -b 2048 --parallel 1 --jinja --host 0.0.0.0 --port 8080
+```
 
 ### `g4-full-ds41-flash` (DeepSeek-V4.1-Flash-1017)
 

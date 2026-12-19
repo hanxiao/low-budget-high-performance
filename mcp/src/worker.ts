@@ -28,7 +28,7 @@ const SERVER_INSTRUCTIONS = [
 ].join(" ");
 
 const LLAMA_PORTABLE_URL =
-  "https://github.com/unslothai/llama.cpp/releases/download/b12966-mix-e49c75f/app-b12966-mix-e49c75f-linux-x64-cuda12-portable.tar.gz";
+  "https://github.com/unslothai/llama.cpp/releases/download/b13171-mix-8dc11a8/app-b13171-mix-8dc11a8-linux-x64-cuda12-portable.tar.gz";
 const SDCPP_NEWER_URL =
   "https://github.com/unslothai/stable-diffusion.cpp/releases/download/master-982-0518b34-uc4b0713/sd-master-982-0518b34-uc4b0713-linux-x64-cuda12-newer.tar.gz";
 const SDCPP_OLDER_URL =
