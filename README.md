@@ -23,7 +23,7 @@
   &nbsp;&middot;&nbsp;
   <a href="#rtx-pro-6000-x1-96-gb-gce-g4-standard-48-178h-spot-247h-flex-and-cloud-run-319h">RTX PRO 6000 &times;1 (96GB)</a>
   &nbsp;&middot;&nbsp;
-  <a href="#a100-40-gb-gce-a2-highgpu-1g-214h-spot-367h-od">A100 40GB</a>
+  <a href="#a100-40-gb-gce-a2-highgpu-1g-220h-spot-367h-od">A100 40GB</a>
 </p>
 
 ## Why
@@ -40,7 +40,7 @@ That is what this repository solves: given a low-budget GPU, it returns the **de
 
 ## How
 
-We benchmark 173 verified serving configurations (recipes) across eight hardware tiers, measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed, across four modalities: language models (115 configurations across 31 models from 3B to 763B), image generation (25 configurations), video generation (10 configurations), and speech and music generation (23 configurations). We rank language models first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so your agent can query the December 2026 frontier on demand.
+We benchmark 174 verified serving configurations (recipes) across eight hardware tiers, measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed, across four modalities: language models (116 configurations across 32 models from 3B to 763B), image generation (25 configurations), video generation (10 configurations), and speech and music generation (23 configurations). We rank language models first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so your agent can query the December 2026 frontier on demand.
 
 We did that once, so RSI agents do not need to figure out those recipes again and again.
 
@@ -81,19 +81,19 @@ The table below pairs every NVIDIA GPU model with its machine type or serverless
 | RTX PRO 6000 x1/4 | GCE `g4-standard-12` | 24 GB | 45 GB | $0.51 | 34.0 | Muse-Glimmer-1.5-30B Q4 | 203.6 | **$0.70** | [g4-quarter.md](recipes/g4-quarter.md) |
 | RTX PRO 6000 x1/2 | GCE `g4-standard-24` | 48 GB | 90 GB | $1.03 | 34.0 | Muse-Glimmer-1.5-30B Q4 | 333.0 | $0.86 | [g4-half.md](recipes/g4-half.md) |
 | RTX PRO 6000 x1/2 | Cloud Run 0.5 GPU | 48 GB | 40 GB | $1.59 | 25.0 | Qwen4-35B-A3B Q4 (1M ctx) | 300.5 | $1.47 | [cloudrun-half.md](recipes/cloudrun-half.md) |
-| RTX PRO 6000 x1 | GCE `g4-standard-48` | 96 GB | 180 GB | $1.78 | **34.0** | **Muse-Glimmer-1.5-30B Q4** | **497.8** | $1.00 | [g4-full.md](recipes/g4-full.md) |
+| RTX PRO 6000 x1 | GCE `g4-standard-48` | 96 GB | 180 GB | $1.78 | **38.0** | **DeepSeek-V4.1-Flash-1214** | **497.8** | $1.00 | [g4-full.md](recipes/g4-full.md) |
 | RTX PRO 6000 x1 | Cloud Run 1 GPU | 96 GB | 80 GB | $3.19 | 28.0 | Qwen3.8-Flash-Next 125B / Qwen4-35B-A3B | 257.1 | $3.44 | [cloudrun-full.md](recipes/cloudrun-full.md) |
-| A100 | GCE `a2-highgpu-1g` | 40 GB | 85 GB | $2.14 | 34.0 | Muse-Glimmer-1.5-30B Q4 | 162.8 | $3.65 | [notes.md](notes.md) |
+| A100 | GCE `a2-highgpu-1g` | 40 GB | 85 GB | $2.20 | 34.0 | Muse-Glimmer-1.5-30B Q4 | 162.8 | $3.76 | [notes.md](notes.md) |
 
 ### Cloud Run GPU vs GCE G4
 
-Cloud Run GPU and GCE G4 attach the same NVIDIA RTX PRO 6000 silicon (48 GB half-card or 96 GB full-card), but they differ in host memory, local storage, ECC configuration, and billing. Our 125B to 763B MoE recipes rely on hybrid VRAM, host RAM, and NVMe offloading. Cloud Run provides 40 GB RAM on the half-card compared with 90 GB on GCE `g4-standard-24`, and 80 GB RAM on the full-card compared with 180 GB plus 1.5 TB NVMe RAID0 on GCE `g4-standard-48`, mounting weights over GCS FUSE with no local NVMe. As a result, Qwen3.8-Flash-Next 125B (AA 28.0) runs out of memory on Cloud Run 0.5 GPU, capping that tier at Qwen4-35B-A3B (AA 25.0, 1M context, 189.3 tok/s when the 11.5 GB Engram table is eagerly loaded into RAM with `--load-mode none --lazy-mode off` instead of lazy GCS FUSE paging), and 320B to 763B models (DeepSeek-V4.1-Flash AA 32.0, Inkling-2-Small AA 31.0, Ling-3.1-Flash AA 30.0) only run on GCE `g4-standard-48`.
+Cloud Run GPU and GCE G4 attach the same NVIDIA RTX PRO 6000 silicon (48 GB half-card or 96 GB full-card), but they differ in host memory, local storage, ECC configuration, and billing. Our 125B to 763B MoE recipes rely on hybrid VRAM, host RAM, and NVMe offloading. Cloud Run provides 40 GB RAM on the half-card compared with 90 GB on GCE `g4-standard-24`, and 80 GB RAM on the full-card compared with 180 GB plus 1.5 TB NVMe RAID0 on GCE `g4-standard-48`, mounting weights over GCS FUSE with no local NVMe. As a result, Qwen3.8-Flash-Next 125B (AA 28.0) runs out of memory on Cloud Run 0.5 GPU, capping that tier at Qwen4-35B-A3B (AA 25.0, 1M context, 189.3 tok/s when the 11.5 GB Engram table is eagerly loaded into RAM with `--load-mode none --lazy-mode off` instead of lazy GCS FUSE paging), and 320B to 763B models (DeepSeek-V4.1-Flash-1214 AA 38.0, Inkling-2-Small AA 31.0, Ling-3.1-Flash AA 30.0) only run on GCE `g4-standard-48`.
 
 ECC also remains enabled on Cloud Run. On the full 96 GB card, Qwen3.8-27B in `llama.cpp` decodes at 180.9 tok/s on Cloud Run compared with 244.8 tok/s on GCE `g4-48` after disabling ECC with `nvidia-smi -e 0`, though 8-slot SGLang NVFP4 on Cloud Run recovers 235.4 tok/s decode and 12,003 tok/s prefill, and Qwen4-35B-A3B matches GCE at 257.1 tok/s on Cloud Run 1 GPU and 189.3 tok/s on Cloud Run 0.5 GPU. Cloud Run costs 55% to 79% more per active GPU-hour than the lowest GCE G4 rate ($1.59/h vs $1.03/h half Spot; $3.19/h vs $1.78/h full Spot), while scaling to $0/h when idle behind managed HTTPS. GCE G4 fits sustained RSI sweeps and 125B to 763B frontier baselines; Cloud Run fits bursty or low-duty-cycle services up to 35B MoE.
 
 ## Pareto frontier
 
-The figure below plots Artificial Analysis Intelligence Index v5.0 against output token cost across all rated configurations, with marker area encoding decode throughput. Five configurations define the intelligence-to-cost frontier: Gemma-4-E4B-it MTP on RTX PRO 6000 x1/4 at $0.70/M (AA 5.0, 203.6 tok/s, vision), Nanbeige4.3-3B (`Q4_K_M` with DFlash2) on RTX PRO 6000 x1/4 at $0.71/M (AA 15.0, 199.5 tok/s, text-only), Qwen4-35B-A3B on RTX PRO 6000 x1/4 at $1.12/M (AA 25.0, 127.8 tok/s, vision), Qwen3.8-Flash-Next 125B on RTX PRO 6000 x1/2 (`g4-standard-24`) at $1.68/M (AA 28.0, 170.1 tok/s, vision), and Muse-Glimmer-1.5-30B on RTX PRO 6000 x1/4 at $1.85/M (AA 34.0, 77.2 tok/s, 401,664 ctx; vision requires llama.cpp PR #35153).
+The figure below plots Artificial Analysis Intelligence Index v5.0 against output token cost across all rated configurations, with marker area encoding decode throughput. Six configurations define the intelligence-to-cost frontier: Gemma-4-E4B-it MTP on RTX PRO 6000 x1/4 at $0.70/M (AA 5.0, 203.6 tok/s, vision), Nanbeige4.3-3B (`Q4_K_M` with DFlash2) on RTX PRO 6000 x1/4 at $0.71/M (AA 15.0, 199.5 tok/s, text-only), Qwen4-35B-A3B on RTX PRO 6000 x1/4 at $1.12/M (AA 25.0, 127.8 tok/s, vision), Qwen3.8-Flash-Next 125B on RTX PRO 6000 x1/2 (`g4-standard-24`) at $1.68/M (AA 28.0, 170.1 tok/s, vision), Muse-Glimmer-1.5-30B on RTX PRO 6000 x1/4 at $1.85/M (AA 34.0, 77.2 tok/s, 401,664 ctx; vision requires llama.cpp PR #35153), and DeepSeek-V4.1-Flash-1214 on RTX PRO 6000 x1 at $6.03/M (AA 38.0, 82.2 tok/s, vision).
 
 <p align="center">
   <img src="assets/pareto-frontier.svg" alt="Pareto frontier of Artificial Analysis Intelligence Index v5.0 against cost per million output tokens" width="100%" />
@@ -101,7 +101,7 @@ The figure below plots Artificial Analysis Intelligence Index v5.0 against outpu
 
 ## Inference engines
 
-We use Unsloth `llama.cpp` (`b13171-mix-8dc11a8` for Muse-Glimmer-1.5-30B, `b12966-mix-e49c75f` for Qwen4-35B-A3B, and `b12858-mix-86f7dbf` for earlier checkpoints) as the primary engine across all eight tiers. It combines sub-4-bit Unsloth Dynamic GGUF quantization (`UD-IQ1_S`, `UD-IQ2_XXS`, `UD-Q2_K_XL`, `UD-IQ4_XS`), `q4_0` KV caches that expand context capacity on 16 to 24 GB cards, unified speculative draft heads (`draft-dflash2`, `draft-dflash`, `draft-mtp`, `draft-dspark`, `draft-lilicorr`), and hybrid VRAM, host RAM, and NVMe offloading (`--override-tensor per_layer_token_embd=CPU` and `--n-cpu-moe`). This hybrid path keeps the 11.5 to 21.8 GB Engram n-gram table of Qwen4-35B-A3B out of VRAM on every card from T4 16 GB to RTX PRO 6000 96 GB (using `--load-mode mmap --lazy-mode on` on local SSDs and `--load-mode none --lazy-mode off` on GCS FUSE Cloud Run to prevent remote page faults), keeps the 26.8 GB per-layer n-gram table of Qwen3.8-Flash-Next in host RAM on a 48 GB half-card (`g4-standard-24`), and maps the 110.6 GB Engram table of 763B DeepSeek-V4.1-Flash from local NVMe on a single 96 GB card (`g4-standard-48`).
+We use Unsloth `llama.cpp` (`b13171-mix-8dc11a8` for Muse-Glimmer-1.5-30B, `b12966-mix-e49c75f` for Qwen4-35B-A3B, and `b12858-mix-86f7dbf` for earlier checkpoints) as the primary engine across all eight tiers. It combines sub-4-bit Unsloth Dynamic GGUF quantization (`UD-IQ1_S`, `UD-IQ2_XXS`, `UD-Q2_K_XL`, `UD-IQ4_XS`), `q4_0` KV caches that expand context capacity on 16 to 24 GB cards, unified speculative draft heads (`draft-dflash2`, `draft-dflash`, `draft-mtp`, `draft-dspark`, `draft-lilicorr`), and hybrid VRAM, host RAM, and NVMe offloading (`--override-tensor per_layer_token_embd=CPU` and `--n-cpu-moe`). This hybrid path keeps the 11.5 to 21.8 GB Engram n-gram table of Qwen4-35B-A3B out of VRAM on every card from T4 16 GB to RTX PRO 6000 96 GB (using `--load-mode mmap --lazy-mode on` on local SSDs and `--load-mode none --lazy-mode off` on GCS FUSE Cloud Run to prevent remote page faults), keeps the 26.8 GB per-layer n-gram table of Qwen3.8-Flash-Next in host RAM on a 48 GB half-card (`g4-standard-24`), and maps the 110.6 GB Engram table of 763B DeepSeek-V4.1-Flash-1214 from local NVMe on a single 96 GB card (`g4-standard-48`).
 
 Muse-Glimmer-1.5-30B uses 13 global attention layers and 39 sliding-window layers of 2,048 tokens, so its FP16 KV cache costs 13 KiB per token on the global layers and a fixed window on the local layers. With `q4_0` KV cache it reaches 1,048,576 tokens on L4 and 1,022,976 on `g4-standard-12`; with FP16 KV it reaches 470,528 and 401,664 there and the full 1,048,576 on 40 GB and larger cards. The pinned `b13171` prebuilt serves the text model and its `draft-dflash2` drafter but predates ggml-org/llama.cpp PR #35153, so multimodal serving (`--mmproj mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf`) requires a build that includes that PR; it was verified on upstream master on `g4-standard-48`.
 
@@ -215,9 +215,10 @@ We measure prefill throughput on 6.3k and 50k token prompts over three runs and 
 
 | GCP SKU | Engine | Model | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | Lowest $/M out | Recipe |
 | --- | --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: | --- |
-| GCE `g4-48` | llama.cpp | Muse-Glimmer-1.5-30B | **34.0** | No | `UD-Q4_K_XL` 15.7 GB | `draft-dflash2` n=15 | 1,048,576 | 4,367 / 4,113 | 248.2 / 248.7 | $1.99 | [deploy](recipes/g4-full.md#g4-full-muse15-q4kxl-dflash2-muse-glimmer-15-30b) |
+| GCE `g4-48` | llama.cpp | DeepSeek-V4.1-Flash-1214 763B | **38.0** | Yes | `UD-IQ1_S` 233 GB | `draft-dspark` n=2 | 131,072 | 833 / 890 | 73.4 / 82.2 | $6.03 | [deploy](recipes/g4-full.md#g4-full-ds41-1214-deepseek-v41-flash-1214) |
+| GCE `g4-48` | llama.cpp | Muse-Glimmer-1.5-30B | 34.0 | No | `UD-Q4_K_XL` 15.7 GB | `draft-dflash2` n=15 | 1,048,576 | 4,367 / 4,113 | 248.2 / 248.7 | $1.99 | [deploy](recipes/g4-full.md#g4-full-muse15-q4kxl-dflash2-muse-glimmer-15-30b) |
 | GCE `g4-48` | llama.cpp | Muse-Glimmer-1.5-30B | 34.0 | No | `Q8_0` 29.6 GB | `draft-dflash2` n=15 | 1,048,576 | 4,553 / 4,286 | 163.9 / 164.1 | $3.02 | [deploy](recipes/g4-full.md#g4-full-muse15-q8-dflash2-muse-glimmer-15-30b) |
-| GCE `g4-48` | llama.cpp | DeepSeek-V4.1-Flash 763B | 32.0 | Yes | `UD-IQ1_S` 233 GB | `draft-dspark` n=2 | 131,072 | 679 / 691 | 67.7 / 76.0 | $6.52 | [deploy](recipes/g4-full.md#g4-full-ds41-flash-deepseek-v41-flash-1017) |
+| GCE `g4-48` | llama.cpp | DeepSeek-V4.1-Flash-1017 763B | 32.0 | Yes | `UD-IQ1_S` 233 GB | `draft-dspark` n=2 | 131,072 | 679 / 691 | 67.7 / 76.0 | $6.52 | [deploy](recipes/g4-full.md#g4-full-ds41-flash-deepseek-v41-flash-1017) |
 | GCE `g4-48` | llama.cpp | Inkling-2-Small 594B | 31.0 | Yes | `UD-IQ1_S` 172 GB | none | 131,072 | 315 / 328 | 35.5 / 35.3 | $13.97 | [deploy](recipes/g4-full.md) |
 | GCE `g4-48` | llama.cpp | Ling-3.1-Flash-1019 | 30.0 | No | `IQ1_S` 131 GB | none | 131,072 | 461 / 469 | 52.9 / 52.9 | $9.37 | [deploy](recipes/g4-full.md) |
 | GCE `g4-48` | llama.cpp | MiniMax-M3.1-Flash | 29.0 | Yes | `UD-IQ1_M` 129 GB | `draft-dspark` n=2 | 131,072 | 336 / 308 | 35.5 / 35.5 | $13.97 | [deploy](recipes/g4-full.md) |
@@ -238,14 +239,14 @@ We measure prefill throughput on 6.3k and 50k token prompts over three runs and 
 | GCE `g4-48` | llama.cpp | Gemma-4-26B-A4B-it-QAT | 4.0 | Yes | `UD-Q4_K_XL` 14.3 GB | `draft-mtp` n=4 | 262,144 | **12,671** / 10,387 | **433.1** / 476.5 | $1.04 | [deploy](recipes/g4-full.md#g4-full-gemma4-26b-a4b-gemma-4-26b-a4b-it-qat) |
 | GCE `g4-48` | llama.cpp | Ornith-1.5-122B | - | Yes | `UD-Q4_K_XL` 79.7 GB | none | 262,144 | 4,830 / 4,504 | 111.6 / 111.6 | $4.44 | [deploy](recipes/g4-full.md#g4-full-ornith15-122b-ornith-15-122b) |
 
-### A100 40 GB (GCE `a2-highgpu-1g`, $2.14/h Spot, $3.67/h OD)
+### A100 40 GB (GCE `a2-highgpu-1g`, $2.20/h Spot, $3.67/h OD)
 
 | Model | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M Spot | Recipe |
 | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: | --- |
-| Muse-Glimmer-1.5-30B | **34.0** | No | `UD-Q4_K_XL` 15.7 GB | `draft-dflash2` n=15 | **1,048,576** | 1,431 / 1,361 | **162.4** / **162.8** | **$3.65** | [notes.md](notes.md) |
-| Qwen4-35B-A3B | 25.0 | Yes | `UD-Q4_K_XL` 24.7 GB + Engram CPU | `draft-mtp` n=2 | 705,280 | **3,372** / **3,290** | 134.6 / 141.1 | $4.21 | [notes.md](notes.md) |
-| Qwen3.8-27B | 20.1 | Yes | `UD-Q4_K_XL` 16.4 GB | `draft-mtp` n=4 | 262,144 | 1,153 / 1,074 | 106.8 / 118.8 | $5.00 | [notes.md](notes.md) |
-| Inkling-2-Mini | 20.1 | Yes | `UD-Q8_K_XL` 21.3 GB | `draft-dspark` n=3 | **1,048,576** | 1,540 / 1,404 | 89.6 / 89.6 | $6.63 | [notes.md](notes.md) |
+| Muse-Glimmer-1.5-30B | **34.0** | No | `UD-Q4_K_XL` 15.7 GB | `draft-dflash2` n=15 | **1,048,576** | 1,431 / 1,361 | **162.4** / **162.8** | **$3.76** | [notes.md](notes.md) |
+| Qwen4-35B-A3B | 25.0 | Yes | `UD-Q4_K_XL` 24.7 GB + Engram CPU | `draft-mtp` n=2 | 705,280 | **3,372** / **3,290** | 134.6 / 141.1 | $4.34 | [notes.md](notes.md) |
+| Qwen3.8-27B | 20.1 | Yes | `UD-Q4_K_XL` 16.4 GB | `draft-mtp` n=4 | 262,144 | 1,153 / 1,074 | 106.8 / 118.8 | $5.15 | [notes.md](notes.md) |
+| Inkling-2-Mini | 20.1 | Yes | `UD-Q8_K_XL` 21.3 GB | `draft-dspark` n=3 | **1,048,576** | 1,540 / 1,404 | 89.6 / 89.6 | $6.83 | [notes.md](notes.md) |
 
 ## Image, video, speech, and music benchmarks
 
@@ -333,7 +334,7 @@ The first ablation isolates GPU architecture and speculative drafter choice on a
 | RTX PRO 6000 x1/4 (GCE `g4-standard-12`) | ~381 GB/s | $0.51 | 59.4 | **88.3** | +48.7% | **$1.61** |
 | RTX PRO 6000 x1/2 (GCE `g4-standard-24`) | 765 GB/s | $1.03 | - | **161.5** | - | $1.76 |
 | RTX PRO 6000 x1/2 (Cloud Run) | 765 GB/s | $1.59 | 106.9 | **161.2** | **+50.8%** | $2.75 |
-| A100 40 GB (GCE `a2-highgpu-1g`) | 2,039 GB/s | $2.14 | 118.8 | **152.6** | +28.5% | $3.89 |
+| A100 40 GB (GCE `a2-highgpu-1g`) | 2,039 GB/s | $2.20 | 118.8 | **152.6** | +28.5% | $4.01 |
 | RTX PRO 6000 x1 (GCE `g4-standard-48`) | 1,524 GB/s | $1.78 | 181.5 | **244.8** | +34.9% | $2.03 |
 
 The second ablation isolates speculative decoding gain on the remaining model families. On 320B GLM-5.3-Flash and 763B DeepSeek-V4.1-Flash-1017, built-in MTP and DSpark add 47% to 50% decode throughput on a single RTX PRO 6000.
@@ -358,14 +359,14 @@ At 148,801 tokens filled in KV cache (`bench/longctx.py`, Qwen3.8-27B `UD-Q4_K_X
 Every VM tier deploys through `scripts/deploy-vm.sh` and serves through `scripts/serve.sh`. The script automates zone fallback, ECC disabling on discrete GPUs, NVIDIA GRID vGPU driver (`580.159.03`) plus CUDA 12 runtime registration on fractional G4 instances (`g4-standard-12` and `g4-standard-24`), and four-way NVMe RAID0 mounting on `g4-standard-48`.
 
 ```bash
-# Inspect all 173 verified recipes
+# Inspect all 174 verified recipes
 python3 bench/summarize.py --catalog
 
-# Highest AA v5: Muse-Glimmer-1.5-30B (AA 34, 1M ctx, 69 tok/s, $2.05/M) on RTX PRO 6000 x1/4
-NAME=muse15-q TIER=g4-quarter PROV=SPOT \
-MODELS='unsloth/Muse-Glimmer-1.5-30B-GGUF|Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf|muse15-q4' \
+# Highest AA v5: DeepSeek-V4.1-Flash-1214 (AA 38, Vision, 82 tok/s, $6.03/M) on RTX PRO 6000 x1
+NAME=ds41-1214 TIER=g4-full PROV=SPOT \
+MODELS='unsloth/DeepSeek-V4.1-Flash-1214-GGUF|UD-IQ1_S/* *dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf|ds41-1214' \
 bash scripts/deploy-vm.sh
-HOST=<vm-ip> RECIPE=g4-quarter-muse15-q4kxl-dflash2-kvq4 bash scripts/serve.sh
+HOST=<vm-ip> RECIPE=g4-full-ds41-1214 bash scripts/serve.sh
 
 # Cheapest AA 15 frontier: Nanbeige4.3-3B (AA 15, 200 tok/s, $0.71/M, DFlash2) on RTX PRO 6000 x1/4
 NAME=nb3b-q TIER=g4-quarter PROV=SPOT \
@@ -385,7 +386,7 @@ MODELS='unsloth/Qwen3.8-Flash-Next-GGUF|UD-IQ1_S/* *mtp-Qwen3.8-Flash-Next-share
 bash scripts/deploy-vm.sh
 HOST=<vm-ip> RECIPE=g4-half-flashnext-iq1s bash scripts/serve.sh
 
-# Highest-intelligence 763B: DeepSeek-V4.1-Flash-1017 (AA 32, Vision, 76 tok/s, $6.52/M) on RTX PRO 6000 x1
+# Previous 763B baseline: DeepSeek-V4.1-Flash-1017 (AA 32, Vision, 76 tok/s, $6.52/M) on RTX PRO 6000 x1
 NAME=ds41-1gpu TIER=g4-full PROV=SPOT \
 MODELS='unsloth/DeepSeek-V4.1-Flash-1017-GGUF|UD-IQ1_S/* *dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf|ds41-flash' \
 bash scripts/deploy-vm.sh
@@ -413,7 +414,7 @@ Flex-Start VMs self-delete after `MAX_RUN` (default 4h), Spot VMs only stop when
 
 | Path | Contents |
 | --- | --- |
-| `catalog.json` | Index of all 173 verified recipes across LLM, image, video, and audio, validated by `python3 bench/summarize.py --validate` |
+| `catalog.json` | Index of all 174 verified recipes across LLM, image, video, and audio, validated by `python3 bench/summarize.py --validate` |
 | `recipes/` | Per-tier playbooks (`t4.md`, `l4.md`, `g4-quarter.md`, `g4-half.md`, `cloudrun-half.md`, `g4-full.md`, `cloudrun-full.md`) and `media.md` |
 | `scripts/deploy-vm.sh` | Unified GCE VM deployer for T4, L4, G4 fractional, G4 full, and A100 (auto-converts DFlash2 safetensors drafters to GGUF) |
 | `scripts/convert-dflash2.sh` | Converts Hugging Face DFlash2 safetensors drafters (e.g. `Nanbeige/Nanbeige4.3-3B-Dflash2`) to quantized GGUF |
@@ -421,7 +422,7 @@ Flex-Start VMs self-delete after `MAX_RUN` (default 4h), Spot VMs only stop when
 | `scripts/stage-cpu.sh` | Stages GGUF weights into `gs://jinaai-dev-lbhp-weights` from a CPU VM |
 | `cloudrun/services/` | Thirteen ready-to-apply Cloud Run YAML manifests |
 | `bench/` | `bench.py`, `longctx.py`, `run.py`, `summarize.py`, and sweep configs |
-| `results/` | Raw JSON outputs and server logs for all 115 LLM and 58 media benchmark runs |
+| `results/` | Raw JSON outputs and server logs for all 116 LLM and 58 media benchmark runs |
 | `mcp/` | Cloudflare Worker Streamable HTTP MCP server deployed at `https://mcp.hanxiao.io/low-budget` |
 | `assets/` | Minimalist `social-banner.png`, `social-banner.svg`, and `pareto-frontier.svg` |
 | `notes.md` | Billing SKUs, G4 driver configuration, model inventory, and measurement protocol |

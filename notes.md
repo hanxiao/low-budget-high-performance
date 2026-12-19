@@ -2,7 +2,7 @@
 
 ## Machine catalogue, December 2026, us-central1
 
-Prices are verified against the Google Cloud Billing SKU API (`services/6F81-5844-456A` Compute Engine and `152E-C115-5142` Cloud Run) for Iowa (`us-central1`). All SKUs below carry `effectiveTime: 2026-12-18T08:00:00Z`; this refresh replaced earlier December 1 figures (notably G4 DWS Flex-Start and G4 Spot GPU rates rose 10%). Machine vCPU and RAM are included in every total column. The catalog's `best_usd_hr` and every headline $/h and $/M figure use the lowest listed hourly rate for each configuration: Spot when available on GCE, DWS Flex-Start or on-demand when it is not, and the active rate on Cloud Run (no Spot SKU). DWS Flex-Start is non-preemptible for up to seven days at the rates above; Spot is preemptible and is the basis of the lowest-price figures.
+Prices are verified against the Google Cloud Billing SKU API (`services/6F81-5844-456A` Compute Engine and `152E-C115-5142` Cloud Run) for Iowa (`us-central1`). All SKUs below carry `effectiveTime: 2026-12-19T08:00:00Z`; the 2026-12-19 refresh updated the A100 40 GB Spot total to $2.204/h (A2 Spot core and RAM rates) and left every other tier unchanged. The 2026-12-18 refresh had replaced earlier December 1 figures (notably G4 DWS Flex-Start and G4 Spot GPU rates rose 10%). Machine vCPU and RAM are included in every total column. The catalog's `best_usd_hr` and every headline $/h and $/M figure use the lowest listed hourly rate for each configuration: Spot when available on GCE, DWS Flex-Start or on-demand when it is not, and the active rate on Cloud Run (no Spot SKU). DWS Flex-Start is non-preemptible for up to seven days at the rates above; Spot is preemptible and is the basis of the lowest-price figures.
 
 | Machine | GPU memory | Bandwidth | Host RAM | Local SSD | On-demand $/h | DWS Flex-Start $/h | Spot $/h | Availability observed (2026-12-01/02, re-checked 2026-12-18) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -15,13 +15,13 @@ Prices are verified against the Google Cloud Billing SKU API (`services/6F81-584
 | Cloud Run RTX PRO 6000 x0.5 (MIG `2g.48gb`, 10 vCPU, 40 GiB) | 47.6 GB | 765 GB/s | 40 GiB | — | 1.593 | — | — | us-central1: immediate, scales to zero |
 | Cloud Run RTX PRO 6000 x1 (20 vCPU, 80 GiB) | 96 GB | 1,524 GB/s | 80 GiB | — | 3.187 | — | — | us-central1: immediate, scales to zero |
 | Cloud Run L4 (4 vCPU, 16 GiB) | 24 GB | 300 GB/s | 16 GiB | — | 1.047 | — | — | us-central1: immediate |
-| A100 40 GB (`a2-highgpu-1g`) | 40 GB | 2,039 GB/s | 85 GB | 0 | 3.673 | — | 2.138 | us-central1-f: immediate |
+| A100 40 GB (`a2-highgpu-1g`) | 40 GB | 2,039 GB/s | 85 GB | 0 | 3.673 | — | 2.204 | us-central1-f: immediate |
 | A100 80 GB (`a2-ultragpu-1g`) | 80 GB | 2,039 GB/s | 170 GB | 0 | 5.028 | — | 2.918 | quota is 0 in this project |
 
-Billing SKU breakdown in `us-central1` (effective 2026-12-18T08:00:00Z):
+Billing SKU breakdown in `us-central1` (effective 2026-12-19T08:00:00Z):
 N1 predefined core $0.03161/h, RAM $0.00424/GB-h, T4 GPU $0.3500/h ($0.2100/h spot, N1 spot core $0.01613/h, RAM $0.00216/GB-h).
 G2 core $0.02499/h, RAM $0.00293/GB-h, L4 GPU $0.56004/h ($0.3352/h spot, G2 spot core $0.01495/h, RAM $0.00175/GB-h).
-A100 40 GB GPU $2.933908/h ($1.7603/h spot); A100 80 GB GPU $3.92808/h ($2.3568/h spot).
+A100 40 GB GPU $2.933908/h ($1.7603/h spot), A2 spot core $0.01897/h, RAM $0.002542/GB-h (12 cores + 85 GB + GPU = $2.204/h spot); A100 80 GB GPU $3.92808/h ($2.3568/h spot).
 G4 fractional GPUs use all-inclusive bundled SKUs (`1/8 vGPU` = $0.64688/h OD, $0.355784/h DWS Flex-Start, $0.25650/h Spot; `g4-standard-12` is 2x, `g4-standard-24` is 4x).
 G4 full (`g4-standard-48`) bills 48 cores ($0.04891 OD / $0.0269005 Flex / $0.01826 Spot), 180 GB RAM ($0.00587 OD / $0.0032285 Flex / $0.00219 Spot), 1x RTX 6000 96GB ($1.09565 OD / $0.602613 Flex / $0.51390 Spot), and Local Titanium SSD at $0.00/h.
 Cloud Run bills non-zonal `nvidia-rtx-pro-6000` at $0.00036522/s, CPU at $0.000018/vCPU-s, memory at $0.000002/GiB-s.
@@ -43,6 +43,7 @@ Both paths are automated in `scripts/deploy-vm.sh`.
 | --- | --- | --- | ---: | --- | --- |
 | Qwen4-35B-A3B | Dec | 35B MoE (3B active) + 20B Engram n-gram + 2B MTP, 3:1 Gated DeltaNet / Qwen Sparse Attn, Apache-2.0, vision | 1,048,576 | built-in `draft-mtp` n=2 | `UD-IQ2_XXS` 23.4 GB (11.9 GB + 11.5 GB Engram), `UD-IQ4_XS` 32.0 GB (20.5 + 11.5 GB), `UD-Q4_K_XL` 36.2 GB (24.7 + 11.5 GB), `UD-Q8_K_XL` 62.3 GB (40.5 + 21.8 GB) |
 | DeepSeek-V4.1-Flash-1017 | Oct/Nov | 763B MoE (6/384 active) + 110.6 GB Engram, vision | 1,048,576 | `draft-dspark` Q8_0 (8.0 GB) | `UD-IQ1_S` 233.0 GB (122.4 GB weights + 110.6 GB NVMe Engram) |
+| DeepSeek-V4.1-Flash-1214 | Dec | 763B MoE (6/384 active) + 110.6 GB Engram, MIT, vision | 1,048,576 | `draft-dspark` Q8_0 (8.0 GB) | `UD-IQ1_S` 233.0 GB (122.4 GB weights + 110.6 GB NVMe Engram) |
 | GLM-5.3-Flash | Aug/Oct | 320B MoE (18B active), hybrid sparse/linear attn, vision | 1,048,576 | built-in `draft-mtp` n=2 | `UD-IQ1_S` 93.1 GB |
 | Qwen3.8-Flash-Next | Aug/Nov | 125B MoE (6B active) + 51B n-gram table, vision | 262,144 | `draft-mtp` shared Q8_0 (2.8 GB) | `UD-IQ1_S` 66.4 GB |
 | Ornith-1.5-122B | Oct | 122B MoE (MIT), vision | 262,144 | none | `UD-Q4_K_XL` 79.7 GB |
@@ -64,6 +65,8 @@ Both paths are automated in `scripts/deploy-vm.sh`.
 The `results/` directory uses Unsloth `llama.cpp` `b13171-mix-8dc11a8` for Muse-Glimmer-1.5-30B, `b12966-mix-e49c75f` (`app-b12966-mix-e49c75f-linux-x64-cuda12-portable`, adding `qwen4_moe` architecture, built-in Qwen4 MTP, and Engram offloading) for Qwen4-35B-A3B, and `b12858-mix-86f7dbf` for earlier checkpoints, supporting `draft-mtp`, `draft-dspark`, `draft-dflash`, `draft-dflash2`, and `draft-lilicorr` natively.
 
 Note on Muse-Glimmer-1.5-30B: the pinned `b13171-mix-8dc11a8` prebuilt runs the text model with `--spec-type draft-dflash2 --spec-draft-n-max 15`, but predates ggml-org/llama.cpp PR #35153 (merged 2026-12-18) and fails to load the `muse-glimmer-1.5` projector (`unknown projector type: muse-glimmer-1.5`). Building upstream master and serving `--mmproj mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf` loads the projector and answers image prompts (verified on `g4-standard-48` with a red-square test prompt). Its chat template takes `reasoning_effort` (`low`/`medium`/`high`/`xhigh`, default `xhigh`) rather than `enable_thinking`, so both decode columns in its results reflect `xhigh`. Prefill, decode, and context for Q4_K_XL + DFlash2 n=15: L4 1,048,576 ctx (q4_0 KV) at 49.3 tok/s and 470,528 ctx (FP16 KV) at 57.1 tok/s; `g4-standard-12` 1,022,976 ctx (q4_0) at 69.4 tok/s and 401,664 ctx (FP16) at 77.2 tok/s; `g4-standard-24` 1,048,576 ctx (FP16) at 139.5 tok/s; `g4-standard-48` 1,048,576 ctx (FP16) at 248.2 tok/s; `a2-highgpu-1g` 1,048,576 ctx (FP16) at 162.4 tok/s. Q8_0 + DFlash2 Q8_0 reaches 1,048,576 ctx on 48 GB and 96 GB at 89.8 and 163.9 tok/s.
+
+Note on DeepSeek-V4.1-Flash-1214: it keeps the `UD-IQ1_S` + DSpark n=2 configuration of 1017 and measures 833.1 / 890.4 tok/s prefill and 73.4 / 82.2 tok/s decode on `g4-standard-48` at 131,072 context (AA v5 38.0, up from 32.0).
 
 Note on Qwen4-35B-A3B Engram offloading on Cloud Run GCS FUSE: on local SSDs (`deploy-vm.sh`), `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU` keeps the 11.5 to 21.8 GB Engram table out of VRAM with zero measurable decode penalty (257.8 tok/s on `g4-full` both with and without `-ot`). On Cloud Run with GCS FUSE, however, lazy mmap triggers synchronous remote HTTP range reads on unseen n-grams, collapsing decode to ~0.7 to 1.2 tok/s. Setting `NOMAP=1` (`--load-mode none`) and `LAZY=off` (`--lazy-mode off`) alongside `-ot per_layer_token_embd=CPU` loads the 11.5 GB Engram table eagerly into host RAM at startup and restores full throughput (189.3 tok/s on Cloud Run 0.5 GPU, 257.1 tok/s on Cloud Run 1 GPU).
 
