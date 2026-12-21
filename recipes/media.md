@@ -22,15 +22,15 @@ python3 -m venv /opt/venv
 | `g4-quarter-img-z-image-turbo` | Z-Image-Turbo | 936 | No | RTX PRO 6000 ×¼ (GCE g4-12) | 8.334 | 432 | 21.67 GB | $1.19 |
 | `l4-img-flux2-klein-4b` | FLUX.2-klein-4B | 931 | Yes | L4 (GCE g2) | 3.842 | 937 | 17.32 GB | $0.55 |
 | `l4-img-z-image-turbo` | Z-Image-Turbo | 936 | No | L4 (GCE g2) | 12.244 | 294 | 21.67 GB | $1.74 |
-| `t4-img-z-image-turbo` | Z-Image-Turbo | 936 | No | T4 (GCE n1) | 394.775 | 9 | 12.04 GB | $33.74 |
+| `t4-img-z-image-turbo` | Z-Image-Turbo | 936 | No | T4 (GCE n1) | 394.775 | 9 | 12.04 GB | $34.26 |
 | `g4-full-img-flux3-klein-q4km-sdcpp` | FLUX.3 Image Klein | 1039 | Yes | RTX PRO 6000 ×1 (GCE g4-48) | 1.04 | 3462 | 6.5 GB | $0.52 |
 | `g4-full-img-flux3-klein-q80-sdcpp` | FLUX.3 Image Klein (Q8) | 1039 | Yes | RTX PRO 6000 ×1 (GCE g4-48) | 1.21 | 2975 | 9.0 GB | $0.60 |
 | `g4-quarter-img-flux3-klein-q4km-sdcpp` | FLUX.3 Image Klein | 1039 | Yes | RTX PRO 6000 ×¼ (GCE g4-12) | 4.08 | 882 | 6.5 GB | $0.58 |
 | `g4-quarter-img-qwen-image-2.1-turbo-q4km-sdcpp` | Qwen-Image-2.1-Turbo (GGUF Q4) | 1064 | Yes | RTX PRO 6000 ×¼ (GCE g4-12) | 10.595 | 340 | 9.9 GB | $1.51 |
 | `g4-full-img-qwen-image-2.1-turbo-q4km-sdcpp` | Qwen-Image-2.1-Turbo (GGUF Q4) | 1064 | Yes | RTX PRO 6000 ×1 (GCE g4-48) | 2.83 | 1272 | 9.9 GB | $1.40 |
-| `t4-img-flux2-klein-4b-q4km-sdcpp` | FLUX.2-klein-4B (GGUF Q4) | 931 | Yes | T4 (GCE n1) | 19.94 | 180 | 5.5 GB | $1.70 |
-| `t4-img-flux3-klein-q4km-sdcpp` | FLUX.3 Image Klein | 1039 | Yes | T4 (GCE n1) | 23.42 | 154 | 6.5 GB | $2.00 |
-| `t4-img-z-image-turbo-q4km-sdcpp` | Z-Image-Turbo (GGUF Q4) | 936 | No | T4 (GCE n1) | 45.58 | 79 | 6.0 GB | $3.89 |
+| `t4-img-flux2-klein-4b-q4km-sdcpp` | FLUX.2-klein-4B (GGUF Q4) | 931 | Yes | T4 (GCE n1) | 19.94 | 180 | 5.5 GB | $1.73 |
+| `t4-img-flux3-klein-q4km-sdcpp` | FLUX.3 Image Klein | 1039 | Yes | T4 (GCE n1) | 23.42 | 154 | 6.5 GB | $2.03 |
+| `t4-img-z-image-turbo-q4km-sdcpp` | Z-Image-Turbo (GGUF Q4) | 936 | No | T4 (GCE n1) | 45.58 | 79 | 6.0 GB | $3.95 |
 | `l4-img-flux3-klein-q4km-sdcpp` | FLUX.3 Image Klein | 1039 | Yes | L4 (GCE g2) | 7.97 | 452 | 6.5 GB | $1.13 |
 | `l4-img-qwen-image-2.1-turbo-q4km-sdcpp` | Qwen-Image-2.1-Turbo (GGUF Q4) | 1064 | Yes | L4 (GCE g2) | 24.05 | 150 | 9.9 GB | $3.41 |
 | `l4-img-minimax-h3-image-q2kxl-sdcpp` | MiniMax-H3-Image (Q2) | 1065 | Yes | L4 (GCE g2) | 106.77 | 34 | 18.0 GB | $15.16 |
@@ -318,16 +318,16 @@ python3 -c 'import torch; from diffusers import WanPipeline; from huggingface_hu
 | `l4-music-acestep` | ACE-Step 3.5B | MUSIC | - | L4 (GCE g2) | 8.54x RT | 8.48 GB | $0.0598 |
 | `l4-tts-chatterbox` | Chatterbox | TTS | 1023 | L4 (GCE g2) | 1.12x RT | 3.27 GB | $0.4562 |
 | `l4-tts-kokoro-82m` | Kokoro 82M | TTS | 1060 | L4 (GCE g2) | 85.6x RT | 0.79 GB | $0.0060 |
-| `t4-tts-chatterbox` | Chatterbox | TTS | 1023 | T4 (GCE n1) | 1.1x RT | 3.23 GB | $0.2791 |
-| `t4-tts-kokoro-82m` | Kokoro 82M | TTS | 1060 | T4 (GCE n1) | 44.4x RT | 0.79 GB | $0.0069 |
-| `t4-tts-qwen3-1.7b` | Qwen3-TTS 1.7B | TTS | 932 | T4 (GCE n1) | 0.38x RT | 4.31 GB | $0.8079 |
+| `t4-tts-chatterbox` | Chatterbox | TTS | 1023 | T4 (GCE n1) | 1.1x RT | 3.23 GB | $0.2835 |
+| `t4-tts-kokoro-82m` | Kokoro 82M | TTS | 1060 | T4 (GCE n1) | 44.4x RT | 0.79 GB | $0.0070 |
+| `t4-tts-qwen3-1.7b` | Qwen3-TTS 1.7B | TTS | 932 | T4 (GCE n1) | 0.38x RT | 4.31 GB | $0.8205 |
 | `g4-quarter-tts-phonon-31m` | Phonon 31M | TTS | 1108 | RTX PRO 6000 ×¼ (GCE g4-12) | 6.9x RT | 0.07 GB | $0.0743 |
 | `g4-full-tts-phonon-31m` | Phonon 31M | TTS | 1108 | RTX PRO 6000 ×1 (GCE g4-48) | 5.3x RT | 0.07 GB | $0.3368 |
 | `l4-tts-phonon-31m` | Phonon 31M | TTS | 1108 | L4 (GCE g2) | 3.19x RT | 0.07 GB | $0.1602 |
 | `l4-tts-omnivoice` | OmniVoice (600+ lang) | TTS | - | L4 (GCE g2) | 7.72x RT | 2.11 GB | $0.0662 |
 | `g4-quarter-tts-omnivoice` | OmniVoice (600+ lang) | TTS | - | RTX PRO 6000 ×¼ (GCE g4-12) | 18.12x RT | 2.15 GB | $0.0283 |
-| `t4-tts-phonon-31m` | Phonon 31M | TTS | 1108 | T4 (GCE n1) | 2.9x RT | 0.08 GB | $0.1059 |
-| `t4-tts-omnivoice` | OmniVoice (600+ lang) | TTS | - | T4 (GCE n1) | 6.54x RT | 2.11 GB | $0.0469 |
+| `t4-tts-phonon-31m` | Phonon 31M | TTS | 1108 | T4 (GCE n1) | 2.9x RT | 0.08 GB | $0.1075 |
+| `t4-tts-omnivoice` | OmniVoice (600+ lang) | TTS | - | T4 (GCE n1) | 6.54x RT | 2.11 GB | $0.0477 |
 | `g4-half-tts-phonon-31m` | Phonon 31M | TTS | 1108 | RTX PRO 6000 ×½ (GCE g4-24) | 15.38x RT | 2.72 GB | $0.0667 |
 | `g4-half-tts-omnivoice` | OmniVoice (600+ lang) | TTS | - | RTX PRO 6000 ×½ (GCE g4-24) | 32.98x RT | 2.16 GB | $0.0311 |
 

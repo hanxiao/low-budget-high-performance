@@ -76,7 +76,7 @@ The table below pairs every NVIDIA GPU model with its machine type or serverless
 
 | NVIDIA GPU | GCP SKU | VRAM | RAM | Lowest $/h | Peak AA v5 | Strongest model | Peak tok/s | Lowest $/M | Recipe |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | --- |
-| T4 | GCE `n1-standard-4` | 16 GB | 15 GB | $0.31 | 25.0 | Qwen4-35B-A3B IQ2 | 83.8 | $1.02 | [t4.md](recipes/t4.md) |
+| T4 | GCE `n1-standard-4` | 16 GB | 15 GB | $0.31 | 25.0 | Qwen4-35B-A3B IQ2 | 83.8 | $1.03 | [t4.md](recipes/t4.md) |
 | L4 | GCE `g2-standard-8` | 24 GB | 32 GB | $0.51 | 34.0 | Muse-Glimmer-1.5-30B Q4 | 158.6 | $0.89 | [l4.md](recipes/l4.md) |
 | RTX PRO 6000 x1/4 | GCE `g4-standard-12` | 24 GB | 45 GB | $0.51 | 34.0 | Muse-Glimmer-1.5-30B Q4 | 203.6 | **$0.70** | [g4-quarter.md](recipes/g4-quarter.md) |
 | RTX PRO 6000 x1/2 | GCE `g4-standard-24` | 48 GB | 90 GB | $1.03 | 34.0 | Muse-Glimmer-1.5-30B Q4 | 333.0 | $0.86 | [g4-half.md](recipes/g4-half.md) |
@@ -115,23 +115,23 @@ We measure prefill throughput on 6.3k and 50k token prompts over three runs and 
 
 | Model | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M OD | $/M Spot | Recipe |
 | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: | ---: | --- |
-| Qwen4-35B-A3B | **25.0** | Yes | `UD-IQ2_XXS` 11.9 GB + Engram CPU | `draft-mtp` n=2 | 244,224 | 678 / 482 | 55.0 / 56.8 | $2.64 | $1.50 | [deploy](recipes/t4.md#t4-qwen4-35b-a3b-iq2xxs-qwen4-35b-a3b) |
-| Inkling-2-Mini | 20.1 | Yes | `UD-Q2_K_XL` 9.1 GB | `draft-dspark` n=3 | **450,560** | 375 / 294 | 31.5 / 31.5 | $4.76 | $2.71 | [deploy](recipes/t4.md#t4-inkling-q2-inkling-2-mini) |
-| Inkling-2-Mini | 20.1 | Yes | `UD-IQ3_XXS` 11.7 GB | `draft-dspark` n=3 | 264,192 | 324 / 286 | 29.5 / 29.3 | $5.08 | $2.89 | [deploy](recipes/t4.md#t4-inkling-iq3-inkling-2-mini) |
-| Qwen3.8-27B | 20.1 | Yes | `UD-Q2_K_XL` 10.0 GB | `draft-mtp` n=4 | 196,864 | 250 / 197 | 14.2 / 17.0 | $8.82 | $5.02 | [deploy](recipes/t4.md#t4-qwen38-27b-q2-qwen38-27b) |
-| Qwen3.6-35B-A3B | 19.0 | Yes | `UD-Q2_K_XL` 12.3 GB | none | 32,768 | 1,029 / 1,148 | 62.9 / **63.4** | **$2.37** | **$1.35** | [deploy](recipes/t4.md) |
-| Nanbeige4.3-3B | 15.0 | No | `Q6_K` 3.5 GB | `draft-dflash2` n=7 | 159,744 | 767 / 263 | 33.2 / 44.9 | $3.34 | $1.90 | [deploy](recipes/t4.md#t4-nanbeige43-3b-q6k-dflash2-nanbeige43-3b) |
-| Nanbeige4.3-3B | 15.0 | No | `Q4_K_M` 2.6 GB | `draft-dflash2` n=7 | 170,240 | 789 / 266 | 34.8 / 44.3 | $3.39 | $1.93 | [deploy](recipes/t4.md#t4-nanbeige43-3b-q4km-dflash2-nanbeige43-3b) |
-| Gemma-4-E4B-it (MTP) | 5.0 | Yes | `UD-Q4_K_XL` 5.1 GB | `draft-mtp` n=4 | 65,536 | 2,286 / 2,528 | 66.5 / 51.4 | $2.26 | $1.28 | [deploy](recipes/t4.md) |
-| Ternary-Bonsai-2.5-27B | - (SWE 75.6) | Yes | `Q2_0-mtp` 7.9 GB | `draft-mtp` n=3 | 131,072 | 292 / 294 | 25.4 / 15.9 | $5.91 | $3.36 | [deploy](recipes/t4.md) |
-| Flint-v1.1 | - | No | `UD-Q2_K_XL` 13.6 GB | none | 32,768 | 776 / 1,202 | 63.2 / 63.5 | $2.36 | $1.34 | [deploy](recipes/t4.md) |
-| Gemma-4-26B-A4B-it-QAT | 4.0 | Yes | `UD-Q4_K_XL` 14.3 GB | `draft-mtp` n=4 | 94,976 | 865 / 615 | **83.8** / 78.1 | **$1.79** | **$1.02** | [deploy](recipes/t4.md#t4-gemma4-26b-a4b-gemma-4-26b-a4b-it-qat) |
-| gpt-oss-20b | 4.0 | No | `UD-Q4_K_XL` 11.9 GB | none | 32,768 | 1,224 / 1,495 | 58.0 / 59.2 | $2.53 | $1.44 | [deploy](recipes/t4.md) |
-| LFM2.5-24B-A2B | - | No | `UD-Q4_K_XL` 14.9 GB | none | 131,072 | 1,120 / 914 | 83.4 / **83.2** | $1.80 | $1.02 | [deploy](recipes/t4.md#t4-lfm25-24b-a2b-lfm25-24b-a2b) |
-| Gemma-4-12B-it | - | Yes | `UD-Q4_K_XL` 7.4 GB | `draft-mtp` n=4 | 262,144 | 572 / 404 | 33.7 / 31.8 | $4.45 | $2.53 | [deploy](recipes/t4.md#t4-gemma4-12b-gemma-4-12b-it) |
-| Nemotron-3.5-Bolt-E4B | - | Yes | `UD-Q4_K_XL` 5.1 GB | `draft-dflash` n=5 | 131,072 | 1,563 / 1,017 | 66.7 / 64.6 | $2.25 | $1.28 | [deploy](recipes/t4.md) |
-| GLM-4.7-Flash (30B-A3B) | - | No | `UD-Q2_K_XL` 11.9 GB | none | 32,768 | 840 / 723 | 52.2 / 52.7 | $2.85 | $1.62 | [deploy](recipes/t4.md) |
-| Qwen3.5-9B | - | Yes | `UD-Q4_K_XL` 6.0 GB | none | 65,536 | 945 / 1,040 | 28.3 / 30.1 | $4.98 | $2.83 | [deploy](recipes/t4.md) |
+| Qwen4-35B-A3B | **25.0** | Yes | `UD-IQ2_XXS` 11.9 GB + Engram CPU | `draft-mtp` n=2 | 244,224 | 678 / 482 | 55.0 / 56.8 | $2.64 | $1.52 | [deploy](recipes/t4.md#t4-qwen4-35b-a3b-iq2xxs-qwen4-35b-a3b) |
+| Inkling-2-Mini | 20.1 | Yes | `UD-Q2_K_XL` 9.1 GB | `draft-dspark` n=3 | **450,560** | 375 / 294 | 31.5 / 31.5 | $4.76 | $2.75 | [deploy](recipes/t4.md#t4-inkling-q2-inkling-2-mini) |
+| Inkling-2-Mini | 20.1 | Yes | `UD-IQ3_XXS` 11.7 GB | `draft-dspark` n=3 | 264,192 | 324 / 286 | 29.5 / 29.3 | $5.08 | $2.94 | [deploy](recipes/t4.md#t4-inkling-iq3-inkling-2-mini) |
+| Qwen3.8-27B | 20.1 | Yes | `UD-Q2_K_XL` 10.0 GB | `draft-mtp` n=4 | 196,864 | 250 / 197 | 14.2 / 17.0 | $8.82 | $5.09 | [deploy](recipes/t4.md#t4-qwen38-27b-q2-qwen38-27b) |
+| Qwen3.6-35B-A3B | 19.0 | Yes | `UD-Q2_K_XL` 12.3 GB | none | 32,768 | 1,029 / 1,148 | 62.9 / **63.4** | **$2.37** | **$1.37** | [deploy](recipes/t4.md) |
+| Nanbeige4.3-3B | 15.0 | No | `Q6_K` 3.5 GB | `draft-dflash2` n=7 | 159,744 | 767 / 263 | 33.2 / 44.9 | $3.34 | $1.93 | [deploy](recipes/t4.md#t4-nanbeige43-3b-q6k-dflash2-nanbeige43-3b) |
+| Nanbeige4.3-3B | 15.0 | No | `Q4_K_M` 2.6 GB | `draft-dflash2` n=7 | 170,240 | 789 / 266 | 34.8 / 44.3 | $3.39 | $1.96 | [deploy](recipes/t4.md#t4-nanbeige43-3b-q4km-dflash2-nanbeige43-3b) |
+| Gemma-4-E4B-it (MTP) | 5.0 | Yes | `UD-Q4_K_XL` 5.1 GB | `draft-mtp` n=4 | 65,536 | 2,286 / 2,528 | 66.5 / 51.4 | $2.26 | $1.30 | [deploy](recipes/t4.md) |
+| Ternary-Bonsai-2.5-27B | - (SWE 75.6) | Yes | `Q2_0-mtp` 7.9 GB | `draft-mtp` n=3 | 131,072 | 292 / 294 | 25.4 / 15.9 | $5.91 | $3.41 | [deploy](recipes/t4.md) |
+| Flint-v1.1 | - | No | `UD-Q2_K_XL` 13.6 GB | none | 32,768 | 776 / 1,202 | 63.2 / 63.5 | $2.36 | $1.36 | [deploy](recipes/t4.md) |
+| Gemma-4-26B-A4B-it-QAT | 4.0 | Yes | `UD-Q4_K_XL` 14.3 GB | `draft-mtp` n=4 | 94,976 | 865 / 615 | **83.8** / 78.1 | **$1.79** | **$1.03** | [deploy](recipes/t4.md#t4-gemma4-26b-a4b-gemma-4-26b-a4b-it-qat) |
+| gpt-oss-20b | 4.0 | No | `UD-Q4_K_XL` 11.9 GB | none | 32,768 | 1,224 / 1,495 | 58.0 / 59.2 | $2.53 | $1.46 | [deploy](recipes/t4.md) |
+| LFM2.5-24B-A2B | - | No | `UD-Q4_K_XL` 14.9 GB | none | 131,072 | 1,120 / 914 | 83.4 / **83.2** | $1.80 | $1.04 | [deploy](recipes/t4.md#t4-lfm25-24b-a2b-lfm25-24b-a2b) |
+| Gemma-4-12B-it | - | Yes | `UD-Q4_K_XL` 7.4 GB | `draft-mtp` n=4 | 262,144 | 572 / 404 | 33.7 / 31.8 | $4.45 | $2.57 | [deploy](recipes/t4.md#t4-gemma4-12b-gemma-4-12b-it) |
+| Nemotron-3.5-Bolt-E4B | - | Yes | `UD-Q4_K_XL` 5.1 GB | `draft-dflash` n=5 | 131,072 | 1,563 / 1,017 | 66.7 / 64.6 | $2.25 | $1.30 | [deploy](recipes/t4.md) |
+| GLM-4.7-Flash (30B-A3B) | - | No | `UD-Q2_K_XL` 11.9 GB | none | 32,768 | 840 / 723 | 52.2 / 52.7 | $2.85 | $1.64 | [deploy](recipes/t4.md) |
+| Qwen3.5-9B | - | Yes | `UD-Q4_K_XL` 6.0 GB | none | 65,536 | 945 / 1,040 | 28.3 / 30.1 | $4.98 | $2.88 | [deploy](recipes/t4.md) |
 
 ### L4 24 GB (GCE `g2-standard-8`, $0.51/h Spot, $0.85/h OD)
 
@@ -268,11 +268,11 @@ We benchmark image, video, speech, and music generation with PyTorch 2.11 (`cu12
 | FLUX.3 Image Klein (GGUF Q4) | sd.cpp | 1039 | Yes | RTX PRO 6000 x1/4 (`g4-12` Spot) | 4 | 4.08 | 882 | 6.5 GB | $0.58 |
 | FLUX.3 Image Klein (GGUF Q4) | sd.cpp | 1039 | Yes | RTX PRO 6000 x1/2 (`g4-24` Spot) | 4 | 3.42 | 1,053 | 6.5 GB | $0.97 |
 | FLUX.3 Image Klein (GGUF Q4) | sd.cpp | 1039 | Yes | L4 (`g2-8` Spot) | 4 | 7.97 | 452 | 6.5 GB | $1.13 |
-| FLUX.3 Image Klein (GGUF Q4) | sd.cpp | 1039 | Yes | T4 (`n1-4` Spot) | 4 | 23.42 | 154 | 6.5 GB | $2.00 |
-| Z-Image-Turbo (GGUF Q4) | sd.cpp | 936 | No | T4 (`n1-4` Spot) | 8 | 45.58 | 79 | 6.0 GB | $3.89 |
+| FLUX.3 Image Klein (GGUF Q4) | sd.cpp | 1039 | Yes | T4 (`n1-4` Spot) | 4 | 23.42 | 154 | 6.5 GB | $2.03 |
+| Z-Image-Turbo (GGUF Q4) | sd.cpp | 936 | No | T4 (`n1-4` Spot) | 8 | 45.58 | 79 | 6.0 GB | $3.95 |
 | FLUX.2-klein-4B | diffusers | 931 | Yes | RTX PRO 6000 x1 (`g4-48` Spot) | 4 | **0.66** | **5,422** | 17.3 GB | **$0.33** |
 | FLUX.2-klein-4B | diffusers | 931 | Yes | RTX PRO 6000 x1/4 (`g4-12` Spot) | 4 | 2.51 | 1,432 | 17.3 GB | $0.36 |
-| FLUX.2-klein-4B (GGUF Q4) | sd.cpp | 931 | Yes | T4 (`n1-4` Spot) | 4 | 19.94 | 181 | 5.5 GB | $1.70 |
+| FLUX.2-klein-4B (GGUF Q4) | sd.cpp | 931 | Yes | T4 (`n1-4` Spot) | 4 | 19.94 | 181 | 5.5 GB | $1.73 |
 
 ### Video generation (5s clips)
 
@@ -297,12 +297,12 @@ Applying 4-step distribution distillation (`lightx2v/Wan2.2-Distill-Loras`, `gui
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
 | Phonon 31M | TTS | **1108** | RTX PRO 6000 x1/2 (`g4-24` Spot) | **15.38x** | **0.07 GB** | **$1.01** | **$0.067** |
 | Phonon 31M | TTS | **1108** | RTX PRO 6000 x1/4 (`g4-12` Spot) | 6.9x | **0.07 GB** | $1.08 | $0.074 |
-| Phonon 31M | TTS | **1108** | T4 (`n1-4` Spot) | 2.90x | **0.08 GB** | $1.62 | $0.106 |
+| Phonon 31M | TTS | **1108** | T4 (`n1-4` Spot) | 2.90x | **0.08 GB** | $1.65 | $0.108 |
 | Phonon 31M | TTS | **1108** | L4 (`g2-8` Spot) | 3.19x | **0.07 GB** | $2.40 | $0.160 |
 | Phonon 31M | TTS | **1108** | RTX PRO 6000 x1 (`g4-48` Spot) | 5.3x | **0.07 GB** | $4.89 | $0.337 |
 | OmniVoice (600+ lang) | TTS (Clone) | - | RTX PRO 6000 x1/4 (`g4-12` Spot) | 18.12x | 2.15 GB | **$0.50** | **$0.028** |
 | OmniVoice (600+ lang) | TTS (Clone) | - | RTX PRO 6000 x1/2 (`g4-24` Spot) | **32.98x** | 2.16 GB | $0.55 | $0.031 |
-| OmniVoice (600+ lang) | TTS (Clone) | - | T4 (`n1-4` Spot) | 6.54x | 2.11 GB | $0.82 | $0.047 |
+| OmniVoice (600+ lang) | TTS (Clone) | - | T4 (`n1-4` Spot) | 6.54x | 2.11 GB | $0.84 | $0.048 |
 | OmniVoice (600+ lang) | TTS (Clone) | - | L4 (`g2-8` Spot) | 7.72x | 2.11 GB | $1.16 | $0.066 |
 | Kokoro 82M | TTS | 1060 | RTX PRO 6000 x1/4 (`g4-12` Spot) | 112.6x | 0.8 GB | **$0.09** | **$0.005** |
 | Kokoro 82M | TTS | 1060 | RTX PRO 6000 x1 (`g4-48` Spot) | **289.6x** | 0.8 GB | $0.12 | $0.006 |

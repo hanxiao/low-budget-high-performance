@@ -2,11 +2,11 @@
 
 ## Machine catalogue, December 2026, us-central1
 
-Prices are verified against the Google Cloud Billing SKU API (`services/6F81-5844-456A` Compute Engine and `152E-C115-5142` Cloud Run) for Iowa (`us-central1`). All SKUs below carry `effectiveTime: 2026-12-19T08:00:00Z`; the 2026-12-19 refresh updated the A100 40 GB Spot total to $2.204/h (A2 Spot core and RAM rates) and left every other tier unchanged. The 2026-12-18 refresh had replaced earlier December 1 figures (notably G4 DWS Flex-Start and G4 Spot GPU rates rose 10%). Machine vCPU and RAM are included in every total column. The catalog's `best_usd_hr` and every headline $/h and $/M figure use the lowest listed hourly rate for each configuration: Spot when available on GCE, DWS Flex-Start or on-demand when it is not, and the active rate on Cloud Run (no Spot SKU). DWS Flex-Start is non-preemptible for up to seven days at the rates above; Spot is preemptible and is the basis of the lowest-price figures.
+Prices are verified against the Google Cloud Billing SKU API (`services/6F81-5844-456A` Compute Engine and `152E-C115-5142` Cloud Run) for Iowa (`us-central1`). All SKUs below carry `effectiveTime: 2026-12-21T08:00:00Z`; the 2026-12-21 refresh raised the N1 Spot core and RAM rates and moved the T4 Spot total from $0.307/h to $0.312/h while leaving every other tier unchanged. The 2026-12-19 refresh updated the A100 40 GB Spot total to $2.204/h (A2 Spot core and RAM rates). The 2026-12-18 refresh had replaced earlier December 1 figures (notably G4 DWS Flex-Start and G4 Spot GPU rates rose 10%). Machine vCPU and RAM are included in every total column. The catalog's `best_usd_hr` and every headline $/h and $/M figure use the lowest listed hourly rate for each configuration: Spot when available on GCE, DWS Flex-Start or on-demand when it is not, and the active rate on Cloud Run (no Spot SKU). DWS Flex-Start is non-preemptible for up to seven days at the rates above; Spot is preemptible and is the basis of the lowest-price figures.
 
 | Machine | GPU memory | Bandwidth | Host RAM | Local SSD | On-demand $/h | DWS Flex-Start $/h | Spot $/h | Availability observed (2026-12-01/02, re-checked 2026-12-18) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| T4 (`n1-standard-4` + 1x T4) | 16 GB | 320 GB/s | 15 GB | 0 | 0.540 | — | 0.307 | us-central1-a: immediate |
+| T4 (`n1-standard-4` + 1x T4) | 16 GB | 320 GB/s | 15 GB | 0 | 0.540 | — | 0.312 | us-central1-a: immediate |
 | L4 (`g2-standard-8`) | 24 GB | 300 GB/s | 32 GB | 0 | 0.854 | — | 0.511 | us-central1-a: immediate (2026-12-18) |
 | G4 1/8 RTX PRO 6000 (`g4-standard-6`, vGPU) | 12 GB | ~190 GB/s | 22 GB | 0 | 0.647 | 0.356 | 0.257 | not benchmarked |
 | G4 1/4 RTX PRO 6000 (`g4-standard-12`, MIG `1g.24gb`) | 24 GB | ~381 GB/s | 45 GB | 375 GiB | 1.294 | 0.712 | 0.513 | us-central1-b Flex-Start: immediate |
@@ -18,8 +18,8 @@ Prices are verified against the Google Cloud Billing SKU API (`services/6F81-584
 | A100 40 GB (`a2-highgpu-1g`) | 40 GB | 2,039 GB/s | 85 GB | 0 | 3.673 | — | 2.204 | us-central1-f: immediate |
 | A100 80 GB (`a2-ultragpu-1g`) | 80 GB | 2,039 GB/s | 170 GB | 0 | 5.028 | — | 2.918 | quota is 0 in this project |
 
-Billing SKU breakdown in `us-central1` (effective 2026-12-19T08:00:00Z):
-N1 predefined core $0.03161/h, RAM $0.00424/GB-h, T4 GPU $0.3500/h ($0.2100/h spot, N1 spot core $0.01613/h, RAM $0.00216/GB-h).
+Billing SKU breakdown in `us-central1` (effective 2026-12-21T08:00:00Z):
+N1 predefined core $0.03161/h, RAM $0.00424/GB-h, T4 GPU $0.3500/h ($0.2100/h spot, N1 spot core $0.01694/h, RAM $0.00227/GB-h).
 G2 core $0.02499/h, RAM $0.00293/GB-h, L4 GPU $0.56004/h ($0.3352/h spot, G2 spot core $0.01495/h, RAM $0.00175/GB-h).
 A100 40 GB GPU $2.933908/h ($1.7603/h spot), A2 spot core $0.01897/h, RAM $0.002542/GB-h (12 cores + 85 GB + GPU = $2.204/h spot); A100 80 GB GPU $3.92808/h ($2.3568/h spot).
 G4 fractional GPUs use all-inclusive bundled SKUs (`1/8 vGPU` = $0.64688/h OD, $0.355784/h DWS Flex-Start, $0.25650/h Spot; `g4-standard-12` is 2x, `g4-standard-24` is 4x).
