@@ -420,6 +420,26 @@ gcloud run services delete "$SERVICE_NAME" --project="$GCP_PROJECT" --region="$G
 
 Flex-Start VMs self-delete after `MAX_RUN` (default 4h), Spot VMs only stop when preempted and keep billing for the boot disk, and standard/on-demand VMs run until deleted. The Cloud Run manifests in `cloudrun/services/` pin `minScale: '1'` for benchmarking and bill continuously until deleted; MCP-rendered YAML uses `minScale: '0'` so it scales to zero when idle.
 
+## Model supply-chain scan
+
+`scripts/scan-gguf.sh` scans every Hugging Face repository referenced by `recipes/*.md` for bytes appended after the last GGUF tensor and for poisoned chat templates with [`gguf-radar`](https://github.com/Root0ne/gguf-radar) `0.2.8` (`pip install gguf-radar==0.2.8`). It reads only GGUF headers, file tails, and template metadata through HTTP Range requests, so model weights are not downloaded. A Hugging Face scan returns `INCOMPLETE` when nothing is found because the weights are not checked, `SUSPICIOUS` or `MALICIOUS` with exit code 2 on a finding, and `ERROR` with exit code 1 when a target cannot be read. Set `HF_TOKEN` for gated repositories and higher rate limits.
+
+```bash
+scripts/scan-gguf.sh
+scripts/scan-gguf.sh --workers 16 --json gguf-radar-report.json
+```
+
+The 2026-12-27 run covered all 35 referenced repositories and 1,224 GGUF and template files. Four GGUF shards carried 6,144,182,800 bytes past the end of their last tensor, all in unused quants of the two DeepSeek-V4.1-Flash repositories:
+
+```text
+unsloth/DeepSeek-V4.1-Flash-1017-GGUF/UD-Q3_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q3_K_XL-00008-of-00008.gguf
+unsloth/DeepSeek-V4.1-Flash-1017-GGUF/UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00008-of-00009.gguf
+unsloth/DeepSeek-V4.1-Flash-1017-GGUF/UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00008-of-00009.gguf
+unsloth/DeepSeek-V4.1-Flash-1214-GGUF/UD-Q8_K_XL/DeepSeek-V4.1-Flash-1214-UD-Q8_K_XL-00008-of-00009.gguf
+```
+
+The `UD-Q4_K_XL` and `UD-Q8_K_XL` shard 8 files in `DeepSeek-V4.1-Flash-1017-GGUF` are byte-identical (`xetHash 1f0f6d47749111e9f596684c83ba014ccacc792b40320e720dcce9cd685eae5e`) despite different quantization directories. The deployed recipes use only `UD-IQ1_S`, which is unaffected. No file produced a critical chat-template finding; the 102 `SUSPICIOUS` file results come from `HIGH`-severity `conditional_logic_bomb` and `fabricated_turn` template heuristics on the vendors' own templates. The 53 metadata-only first shards that `gguf-radar` 0.2.8 rejects with HTTP 416 were scanned locally and had no trailing overlay or critical template finding.
+
 ## Repository layout
 
 | Path | Contents |
@@ -430,6 +450,7 @@ Flex-Start VMs self-delete after `MAX_RUN` (default 4h), Spot VMs only stop when
 | `scripts/convert-dflash2.sh` | Converts Hugging Face DFlash2 safetensors drafters (e.g. `Nanbeige/Nanbeige4.3-3B-Dflash2`) to quantized GGUF |
 | `scripts/serve.sh` | Starts `llama-server` on a provisioned VM from a `catalog.json` recipe ID |
 | `scripts/stage-cpu.sh` | Stages GGUF weights into `gs://jinaai-dev-lbhp-weights` from a CPU VM |
+| `scripts/scan-gguf.sh` | Scans every Hugging Face repository referenced by `recipes/*.md` for trailing GGUF payloads and poisoned chat templates with `gguf-radar` |
 | `cloudrun/services/` | Thirteen ready-to-apply Cloud Run YAML manifests |
 | `bench/` | `bench.py`, `longctx.py`, `run.py`, `summarize.py`, and sweep configs |
 | `results/` | Raw JSON outputs and server logs for all 118 LLM and 58 media benchmark runs |
