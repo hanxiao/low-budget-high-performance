@@ -2,12 +2,14 @@
 
 96 GB GDDR7 Blackwell, 1,524 GB/s bandwidth, 48 vCPU, 180 GiB host RAM, 4 x 375 GiB Local Titanium NVMe RAID0 ($0/h extra). $2.47/h DWS Flex-Start, $4.50/h on-demand, $1.78/h Spot (lowest).
 
-Boots `common-cu129-ubuntu-2404-nvidia-580` on `hyperdisk-balanced` with 0 or 4 local NVMe SSDs. Serves 763B DeepSeek-V4.1-Flash-1214 (AA 38.0, 82.2 tok/s), 594B Inkling-2-Small (AA 31.0), MiniMax-M3.1-Flash (AA 29.0), and 320B GLM-5.3-Flash (AA 28.0, 129.1 tok/s) on one GPU.
+Boots `common-cu129-ubuntu-2404-nvidia-580` on `hyperdisk-balanced` with 0 or 4 local NVMe SSDs. Serves 560B Ling-3.3-flash (AA 41.0, 55.5 tok/s), 763B DeepSeek-V4.1-Flash-1214 (AA 38.0, 82.2 tok/s), 594B Inkling-2-Small (AA 31.0), MiniMax-M3.1-Flash (AA 29.0), and 320B GLM-5.3-Flash (AA 28.0, 129.1 tok/s) on one GPU.
 
 ## Verified models
 
 | Recipe ID | Model | Engine | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | Lowest $/M out |
 | --- | --- | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: |
+| `g4-full-ling33-flash-iq1m` | Ling-3.3-flash | llama.cpp | 41 | Yes | IQ1_M (139.1 GB) | draft-dspark n=5 (Q4_K_M) | 131,072 | 220 / 239 | 38.6 / 55.5 | $8.93 |
+| `g4-full-ling33-flash-iq2s` | Ling-3.3-flash | llama.cpp | 41 | Yes | IQ2_S (171.0 GB) | draft-dspark n=5 (Q4_K_M) | 131,072 | 275 / 298 | 35.9 / 41.4 | $11.98 |
 | `g4-full-ds41-1214` | DeepSeek-V4.1-Flash-1214 | llama.cpp | 38 | Yes | UD-IQ1_S (233 GB, 122 GB active + NVMe Engram) | draft-dspark n=2 (Q8_0) | 131,072 | 833 / 890 | 73.4 / 82.2 | $6.03 |
 | `g4-full-muse15-q4kxl-dflash2` | Muse-Glimmer-1.5-30B | llama.cpp | 34 | No | UD-Q4_K_XL (15.7 GB) | draft-dflash2 n=15 | 1,048,576 | 4367 / 4113 | 248.2 / 248.7 | $1.99 |
 | `g4-full-muse15-q8-dflash2` | Muse-Glimmer-1.5-30B | llama.cpp | 34 | No | Q8_0 (29.6 GB) | draft-dflash2 n=15 | 1,048,576 | 4553 / 4286 | 163.9 / 164.1 | $3.02 |
@@ -31,6 +33,38 @@ Boots `common-cu129-ubuntu-2404-nvidia-580` on `hyperdisk-balanced` with 0 or 4 
 | `g4-full-ornith15-122b` | Ornith-1.5-122B | llama.cpp | - | Yes | UD-Q4_K_XL (79.7 GB) | none | 262,144 | 4830 / 4504 | 111.6 / 111.6 | $4.44 |
 
 ## Deploy commands
+
+### `g4-full-ling33-flash-iq1m` (Ling-3.3-flash)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='Xylolabs/Ling-3.3-flash-GGUF|Ling-3.3-flash-IQ1_M-*.gguf mmproj-Ling-3.3-flash-F16.gguf dspark-Ling-3.3-flash-Q4_K_M.gguf|ling33' bash scripts/deploy-vm.sh
+
+# 1b. Build the model-specific engine on the VM
+export PATH=/usr/local/cuda/bin:$PATH && sudo apt-get install -y -qq build-essential cmake ninja-build && git clone --branch ling-3.3 --depth 1 https://github.com/XylolabsInc/llama.cpp /opt/llama-ling33-src && cmake -S /opt/llama-ling33-src -B /opt/llama-ling33-src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON && cmake --build /opt/llama-ling33-src/build --target llama-server --parallel $(nproc)
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-ling33-flash-iq1m bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama-ling33-src/build/bin/llama-server -m /opt/models_active/ling33/Ling-3.3-flash-IQ1_M-00001-of-00004.gguf --mmproj /opt/models_active/ling33/mmproj-Ling-3.3-flash-F16.gguf -md /opt/models_active/ling33/dspark-Ling-3.3-flash-Q4_K_M.gguf --spec-type draft-dspark --spec-draft-n-max 5 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 -c 131072 -ub 512 -b 2048 --n-cpu-moe 34 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-full-ling33-flash-iq2s` (Ling-3.3-flash)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4 TIER=g4-full PROV=FLEX_START MODELS='Xylolabs/Ling-3.3-flash-GGUF|Ling-3.3-flash-IQ2_S-*.gguf mmproj-Ling-3.3-flash-F16.gguf dspark-Ling-3.3-flash-Q4_K_M.gguf|ling33-iq2s' bash scripts/deploy-vm.sh
+
+# 1b. Build the model-specific engine on the VM
+export PATH=/usr/local/cuda/bin:$PATH && sudo apt-get install -y -qq build-essential cmake ninja-build && git clone --branch ling-3.3 --depth 1 https://github.com/XylolabsInc/llama.cpp /opt/llama-ling33-src && cmake -S /opt/llama-ling33-src -B /opt/llama-ling33-src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON && cmake --build /opt/llama-ling33-src/build --target llama-server --parallel $(nproc)
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-full-ling33-flash-iq2s bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama-ling33-src/build/bin/llama-server -m /opt/models_active/ling33-iq2s/Ling-3.3-flash-IQ2_S-00001-of-00004.gguf --mmproj /opt/models_active/ling33/mmproj-Ling-3.3-flash-F16.gguf -md /opt/models_active/ling33/dspark-Ling-3.3-flash-Q4_K_M.gguf --spec-type draft-dspark --spec-draft-n-max 5 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 -c 131072 -ub 512 -b 2048 --n-cpu-moe 44 --jinja --host 0.0.0.0 --port 8080
+```
 
 ### `g4-full-ds41-1214` (DeepSeek-V4.1-Flash-1214)
 

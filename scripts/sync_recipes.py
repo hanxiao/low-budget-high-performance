@@ -38,7 +38,7 @@ TIER_META = {
     ]),
     "g4-full": ("recipes/g4-full.md", "RTX PRO 6000 x1 96 GB (GCE `g4-standard-48`)", [
         f"96 GB GDDR7 Blackwell, 1,524 GB/s bandwidth, 48 vCPU, 180 GiB host RAM, 4 x 375 GiB Local Titanium NVMe RAID0 ($0/h extra). {usd('g4-full', 'usd_hr_flex')} DWS Flex-Start, {usd('g4-full', 'usd_hr_ondemand')} on-demand, {usd('g4-full', 'usd_hr_spot')} Spot (lowest).",
-        "Boots `common-cu129-ubuntu-2404-nvidia-580` on `hyperdisk-balanced` with 0 or 4 local NVMe SSDs. Serves 763B DeepSeek-V4.1-Flash-1214 (AA 38.0, 82.2 tok/s), 594B Inkling-2-Small (AA 31.0), MiniMax-M3.1-Flash (AA 29.0), and 320B GLM-5.3-Flash (AA 28.0, 129.1 tok/s) on one GPU.",
+        "Boots `common-cu129-ubuntu-2404-nvidia-580` on `hyperdisk-balanced` with 0 or 4 local NVMe SSDs. Serves 560B Ling-3.3-flash (AA 41.0, 55.5 tok/s), 763B DeepSeek-V4.1-Flash-1214 (AA 38.0, 82.2 tok/s), 594B Inkling-2-Small (AA 31.0), MiniMax-M3.1-Flash (AA 29.0), and 320B GLM-5.3-Flash (AA 28.0, 129.1 tok/s) on one GPU.",
     ]),
     "cr-full": ("recipes/cloudrun-full.md", "RTX PRO 6000 x1 96 GB (Cloud Run 1 GPU, serverless)", [
         f"96 GB GDDR7 Blackwell, 1,524 GB/s bandwidth, 20 vCPU, 80 GiB RAM. {usd('cr-full', 'best_usd_hr')} active (lowest), scales to zero.",
@@ -70,6 +70,10 @@ for mkey, (rel_path, title, intros) in TIER_META.items():
         else:
             lines.append("# 1. Provision VM and download weights")
             lines.append(r["launch_cmd"])
+            if r.get("setup_cmd"):
+                lines.append("")
+                lines.append("# 1b. Build the model-specific engine on the VM")
+                lines.append(r["setup_cmd"])
             lines.append("")
             lines.append("# 2. Start OpenAI-compatible server on port 8080")
             lines.append(f"HOST=<vm-ip> RECIPE={r['id']} bash scripts/serve.sh")

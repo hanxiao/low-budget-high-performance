@@ -50,7 +50,7 @@ fig.subplots_adjust(left=0.07, right=0.99, top=0.86, bottom=0.15)
 
 ax.set_xscale("log")
 ax.set_xlim(0.55, 18.5)
-ax.set_ylim(0, 40)
+ax.set_ylim(0, 46)
 
 ax.plot([p["cost"] for p in front], [p["aa"] for p in front],
         color="#c84b31", lw=2.2, zorder=2)
@@ -69,7 +69,7 @@ ax.grid(True, which="major", color="#e5e7eb", lw=0.9, zorder=0)
 ax.set_axisbelow(True)
 ax.set_xticks([1, 2, 3, 5, 8, 12, 16])
 ax.set_xticklabels(["$1", "$2", "$3", "$5", "$8", "$12", "$16"])
-ax.set_yticks([0, 5, 10, 15, 20, 25, 30, 35])
+ax.set_yticks([0, 5, 10, 15, 20, 25, 30, 35, 40, 45])
 ax.minorticks_off()
 ax.tick_params(axis="both", labelsize=9.5, length=3, colors="#111827")
 for side in ["top", "right"]:
@@ -105,6 +105,7 @@ ann = [
     ("g4-full-nanbeige43-3b-q4km-dflash2", "Nanbeige4.3-3B 512K", True, (1.60, 11.4), "center"),
     ("g4-full-muse15-q4kxl-dflash2", "Muse-Glimmer-1.5-30B 1M ctx", True, (3.50, 31.9), "center"),
     ("g4-full-nemotron35-super-120b", "Nemotron 120B 1M ctx", False, (4.15, 10.6), "left"),
+    ("g4-full-ling33-flash-iq1m", "Ling-3.3-flash", True, (5.4, 43.2), "center"),
 ]
 
 for rid, title, show_tps, (tx, ty), ha in ann:

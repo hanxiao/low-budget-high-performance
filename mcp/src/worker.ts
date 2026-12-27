@@ -858,6 +858,7 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
   let provisionCmd = "";
   let teardownCmd = "";
   let serveCmd = sanitizeText(rec.serve_cmd || "").replace("--port 8080", `--port ${port}`);
+  const setupCmd = rec.setup_cmd ? sanitizeText(rec.setup_cmd) : "";
   let cloudrunYaml: string | undefined;
   const driverNotes: string[] = [];
 
@@ -917,6 +918,9 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
     } else {
       driverNotes.push("Disables GPU ECC on first boot for ~10% extra memory bandwidth.");
     }
+    if (setupCmd) {
+      driverNotes.push("Run setup_cmd on the VM after provisioning and before serve_cmd; it builds the model-specific llama.cpp engine that serve_cmd runs.");
+    }
   }
 
   return {
@@ -943,6 +947,7 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
       : { type: rec.sub, speech_elo: rec.elo, voice_clone: rec.clone, rtf: rec.rtf, peak_vram_gib: rec.peak_vram_gib, usd_per_hr_audio: rec.usd_per_hr_audio_best, usd_per_1m_chars: rec.usd_per_1m_chars_best },
     required_env_vars: requiredEnvVars,
     provision_cmd: provisionCmd,
+    ...(setupCmd ? { setup_cmd: setupCmd } : {}),
     serve_cmd: serveCmd,
     teardown_cmd: teardownCmd,
     teardown_required: true,
