@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hanxiao/low-budget-high-performance",
+  "title": "Low-Budget High-Performance GPU Recipes",
+  "description": "GCP GPU Pareto frontier and verified serving recipes across LLM, Image, Video, and Audio.",
+  "version": "1.1.0",
+  "websiteUrl": "https://hanxiao.io/low-budget-high-performance-model/",
+  "repository": {
+    "url": "https://github.com/hanxiao/low-budget-high-performance",
+    "source": "github",
+    "id": "1479962531",
+    "subfolder": "mcp"
+  },
+  "icons": [
+    {
+      "src": "https://hanxiao.io/low-budget-high-performance-model/icon.png",
+      "sizes": [
+        "180x180"
+      ],
+      "mimeType": "image/png"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.hanxiao.io/low-budget"
+    }
+  ]
+}

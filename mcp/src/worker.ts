@@ -7,17 +7,33 @@
  * all user-specific parameters use explicit $ENV_VAR placeholders documented in required_env_vars.
  */
 
+import pkg from "../package.json";
+
 export interface Env {
   CATALOG_URL: string;
   SITE_URL: string;
   REPO_URL: string;
 }
 
+const SERVER_NAME = "io.github.hanxiao/low-budget-high-performance";
+const SERVER_TITLE = "Low-Budget High-Performance GPU Recipes";
+const SERVER_DESCRIPTION = "GCP GPU Pareto frontier and verified serving recipes across LLM, Image, Video, and Audio.";
+const SITE_URL = "https://hanxiao.io/low-budget-high-performance-model/";
+const ENDPOINT_URL = "https://mcp.hanxiao.io/low-budget";
+const SERVER_CARD_URL = "https://mcp.hanxiao.io/low-budget/server-card";
+const LLMS_TXT_URL = "https://mcp.hanxiao.io/llms.txt";
+const SERVER_CARD_SCHEMA = "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json";
+const ICON_URL = `${SITE_URL}icon.png`;
+const SKILL_URL = `${SITE_URL}SKILL.md`;
+const REPO_URL = "https://github.com/hanxiao/low-budget-high-performance";
+
 const SERVER_INFO = {
   name: "low-budget-high-performance",
-  title: "min_cost(max_perf(model)) — for faster & cheaper RSI experiment cycle",
-  version: "1.0.0",
-  websiteUrl: "https://hanxiao.io/low-budget-high-performance-model/",
+  title: SERVER_TITLE,
+  description: SERVER_DESCRIPTION,
+  version: pkg.version,
+  websiteUrl: SITE_URL,
+  icons: [{ src: ICON_URL, sizes: ["180x180"], mimeType: "image/png" }],
 };
 
 const SERVER_INSTRUCTIONS = [
@@ -256,13 +272,21 @@ function sanitizeText(s: string): string {
     .replace(/gs:\/\/[a-z0-9._-]+-weights\b/g, "gs://${GCP_WEIGHTS_BUCKET}");
 }
 
+const CATALOG_MEMO_MS = 60_000;
+let catalogMemo: { at: number; data: any } | null = null;
+
 async function fetchCatalog(env: Env): Promise<any> {
+  if (catalogMemo && Date.now() - catalogMemo.at < CATALOG_MEMO_MS) {
+    return catalogMemo.data;
+  }
   const res = await fetch(env.CATALOG_URL, {
     cf: { cacheEverything: true, cacheTtl: 300 },
-    headers: { "User-Agent": "lbhp-mcp/1.0" },
+    headers: { "User-Agent": `lbhp-mcp/${pkg.version}` },
   });
   if (!res.ok) throw new Error(`Failed to fetch catalog.json: HTTP ${res.status}`);
-  return await res.json();
+  const data = await res.json();
+  catalogMemo = { at: Date.now(), data };
+  return data;
 }
 
 function getHourly(m: any, pricing: string): number {
@@ -1053,7 +1077,142 @@ async function handleRpcMessage(msg: any, env: Env): Promise<any | null> {
   }
 }
 
-function landingHtml(counts: { llm: number; image: number; video: number; audio: number }): string {
+type Counts = { llm: number; image: number; video: number; audio: number };
+const FALLBACK_COUNTS: Counts = { llm: 118, image: 25, video: 10, audio: 23 };
+
+function countsFromCatalog(cat: any): Counts {
+  return {
+    llm: (cat.recipes || []).length,
+    image: (cat.media?.image || []).length,
+    video: (cat.media?.video || []).length,
+    audio: (cat.media?.audio || []).length,
+  };
+}
+
+async function loadCounts(env: Env): Promise<Counts> {
+  try {
+    return countsFromCatalog(await fetchCatalog(env));
+  } catch {
+    return FALLBACK_COUNTS;
+  }
+}
+
+function serverCard() {
+  return {
+    $schema: SERVER_CARD_SCHEMA,
+    name: SERVER_NAME,
+    title: SERVER_TITLE,
+    description: SERVER_DESCRIPTION,
+    version: pkg.version,
+    websiteUrl: SITE_URL,
+    repository: {
+      url: REPO_URL,
+      source: "github",
+      id: "1479962531",
+      subfolder: "mcp",
+    },
+    icons: [{ src: ICON_URL, sizes: ["180x180"], mimeType: "image/png" }],
+    remotes: [
+      {
+        type: "streamable-http",
+        url: ENDPOINT_URL,
+        supportedProtocolVersions: ["2025-11-25", "2025-06-18", "2025-03-26"],
+      },
+    ],
+    authentication: { type: "none", required: false },
+    documentation: `${SITE_URL}llms.txt`,
+    skill: SKILL_URL,
+  };
+}
+
+function legacyServerCard() {
+  return {
+    ...serverCard(),
+    capabilities: {
+      tools: { listChanged: false },
+      resources: { subscribe: false, listChanged: false },
+    },
+    tools: TOOLS,
+    resources: RESOURCES,
+  };
+}
+
+function mcpDescriptor() {
+  return {
+    server: SERVER_INFO,
+    instructions: SERVER_INSTRUCTIONS,
+    endpoint: ENDPOINT_URL,
+    registry_name: SERVER_NAME,
+    server_card: SERVER_CARD_URL,
+    llms_txt: LLMS_TXT_URL,
+    tools: TOOLS.map((t) => t.name),
+    resources: RESOURCES.map((r) => r.uri),
+  };
+}
+
+function renderLlmsTxt(counts: Counts): string {
+  const total = counts.llm + counts.image + counts.video + counts.audio;
+  return [
+    "# Low-Budget High-Performance GPU Recipes",
+    "",
+    `> ${SERVER_DESCRIPTION}`,
+    "",
+    `${total} verified GCP GPU serving configs (${counts.llm} LLM, ${counts.image} Image, ${counts.video} Video, ${counts.audio} Audio/TTS), live-synced from catalog.json. Zero credentials: every command uses $ENV_VAR placeholders.`,
+    "",
+    `Endpoint: ${ENDPOINT_URL} (Streamable HTTP, no authentication)`,
+    `Registry name: ${SERVER_NAME}`,
+    `Server Card: ${SERVER_CARD_URL}`,
+    "",
+    "## Connect",
+    "",
+    "Claude Code:",
+    "",
+    "```sh",
+    `claude mcp add --transport http low-budget ${ENDPOINT_URL}`,
+    "```",
+    "",
+    "Codex:",
+    "",
+    "```sh",
+    `codex mcp add low-budget --url ${ENDPOINT_URL}`,
+    "```",
+    "",
+    "Generic MCP JSON:",
+    "",
+    "```json",
+    JSON.stringify({ mcpServers: { "low-budget": { type: "http", url: ENDPOINT_URL } } }, null, 2),
+    "```",
+    "",
+    "## Tools",
+    "",
+    "- `list_gpus`: measured GCP GPU tiers, prices by pricing mode, and peak model capability and speed for a modality.",
+    "- `recommend_model`: Pareto-optimal `recipe_id` values for a modality, GPU, budget, and capability constraints, with cost estimates.",
+    "- `get_recipe`: self-contained provisioning, serving, and `teardown_cmd` commands plus `required_env_vars` for one recipe.",
+    "",
+    "## Resources",
+    "",
+    "- `lbhp://catalog`: sanitized live catalog of machines and measured configs.",
+    "- `lbhp://frontier/llm`: Markdown table of the AA Index v5.0 vs $/M output tokens frontier.",
+    "",
+    "## Teardown",
+    "",
+    "`get_recipe` never starts a machine. Run the returned `teardown_cmd` as soon as the probe, benchmark, or serving task finishes, including on failure. Flex-Start VMs self-delete after MAX_RUN (default 4h); Spot VMs stop and keep billing the disk; on-demand VMs and Cloud Run services bill until deleted. One VM per task.",
+    "",
+    "`GET` with `Accept: text/event-stream` returns 405. Use `POST` for JSON-RPC.",
+    "",
+    "## Links",
+    "",
+    `- Project: ${SITE_URL}`,
+    `- Project llms.txt: ${SITE_URL}llms.txt`,
+    `- Project Markdown twin: ${SITE_URL}index.md`,
+    `- Skill: ${SKILL_URL}`,
+    `- Server Card: ${SERVER_CARD_URL}`,
+    `- Repository: ${REPO_URL}`,
+    "",
+  ].join("\n");
+}
+
+function landingHtml(counts: Counts): string {
   const total = counts.llm + counts.image + counts.video + counts.audio;
   return `<!doctype html>
 <html lang="en">
@@ -1107,68 +1266,156 @@ claude mcp add --transport http low-budget https://mcp.hanxiao.io/low-budget
 </table>
 
 <h2>Links</h2>
-<p class="p"><a href="https://hanxiao.io/low-budget-high-performance-model/">Interactive Pareto Explorer</a> · <a href="https://hanxiao.io/low-budget-high-performance-model/catalog.json">catalog.json</a> · <a href="/health">/health</a></p>
+<p class="p"><a href="https://hanxiao.io/low-budget-high-performance-model/">Interactive Pareto Explorer</a> · <a href="/llms.txt">/llms.txt</a> · <a href="/low-budget/server-card">Server Card</a> · <a href="https://hanxiao.io/low-budget-high-performance-model/llms.txt">llms.txt</a> · <a href="https://hanxiao.io/low-budget-high-performance-model/SKILL.md">SKILL.md</a> · <a href="https://hanxiao.io/low-budget-high-performance-model/catalog.json">catalog.json</a> · <a href="/health">/health</a></p>
 </body>
 </html>`;
 }
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, HEAD, POST, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version",
 };
+
+const OAUTH_PROTECTED_RESOURCE = {
+  resource: ENDPOINT_URL,
+  authorization_servers: [],
+  resource_name: SERVER_TITLE,
+  resource_documentation: `${SITE_URL}llms.txt`,
+};
+
+const AI_CATALOG = {
+  specVersion: "1.0",
+  entries: [
+    {
+      identifier: "urn:air:hanxiao.io:mcp:low-budget",
+      type: "application/mcp-server-card+json",
+      url: SERVER_CARD_URL,
+    },
+  ],
+};
+
+const MCP_PATHS = new Set(["/low-budget", "/low-budget/", "/mcp", "/mcp/"]);
+const OAUTH_PATHS = new Set([
+  "/.well-known/oauth-protected-resource",
+  "/.well-known/oauth-protected-resource/low-budget",
+  "/low-budget/.well-known/oauth-protected-resource",
+]);
+const LEGACY_CARD_PATHS = new Set([
+  "/.well-known/mcp/server-card.json",
+  "/.well-known/mcp.json",
+  "/low-budget/.well-known/mcp/server-card.json",
+]);
+const LLMS_PATHS = new Set(["/llms.txt", "/low-budget/llms.txt"]);
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (request.method === "OPTIONS") {
+    const method = request.method;
+    const isRead = method === "GET" || method === "HEAD";
+    const reply = (body: string | null, init: ResponseInit) =>
+      new Response(method === "HEAD" ? null : body, init);
+
+    if (method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS });
     }
 
     if (url.pathname === "/health" || url.pathname === "/low-budget/health") {
+      if (!isRead) return new Response("Not Found", { status: 404, headers: CORS });
       try {
         const cat = await fetchCatalog(env);
-        const counts = {
-          llm: (cat.recipes || []).length,
-          image: (cat.media?.image || []).length,
-          video: (cat.media?.video || []).length,
-          audio: (cat.media?.audio || []).length,
-        };
-        return new Response(JSON.stringify({
+        const counts = countsFromCatalog(cat);
+        return reply(JSON.stringify({
           status: "ok",
           server: SERVER_INFO,
-          endpoint: "https://mcp.hanxiao.io/low-budget",
+          endpoint: ENDPOINT_URL,
           catalog_version: cat.schema_version,
           counts,
           total_recipes: counts.llm + counts.image + counts.video + counts.audio,
-        }, null, 2), { headers: { ...CORS, "Content-Type": "application/json" } });
+        }, null, 2), { headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
       } catch (e: any) {
-        return new Response(JSON.stringify({ status: "error", error: String(e) }), {
-          status: 502, headers: { ...CORS, "Content-Type": "application/json" },
+        return reply(JSON.stringify({ status: "error", error: String(e) }), {
+          status: 502, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" },
         });
       }
     }
 
-    const isMcpPath = url.pathname === "/low-budget" || url.pathname === "/low-budget/";
+    if (isRead && url.pathname === "/robots.txt") {
+      return reply("User-agent: *\nAllow: /\n", {
+        headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
 
-    if (request.method === "GET" && (url.pathname === "/" || isMcpPath)) {
-      const accept = request.headers.get("Accept") || "";
-      if (accept.includes("application/json") && !accept.includes("text/html")) {
-        return new Response(JSON.stringify({ server: SERVER_INFO, instructions: SERVER_INSTRUCTIONS, endpoint: "https://mcp.hanxiao.io/low-budget", tools: TOOLS.map((t) => t.name) }, null, 2), {
-          headers: { ...CORS, "Content-Type": "application/json" },
+    if (isRead && url.pathname === "/.well-known/ai-catalog.json") {
+      return reply(JSON.stringify(AI_CATALOG, null, 2), {
+        headers: { ...CORS, "Content-Type": "application/ai-catalog+json; charset=utf-8", "Cache-Control": "public, max-age=300" },
+      });
+    }
+
+    if (isRead && OAUTH_PATHS.has(url.pathname)) {
+      return reply(JSON.stringify(OAUTH_PROTECTED_RESOURCE, null, 2), {
+        headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" },
+      });
+    }
+
+    if (isRead && url.pathname === "/low-budget/server-card") {
+      return reply(JSON.stringify(serverCard(), null, 2), {
+        headers: { ...CORS, "Content-Type": "application/mcp-server-card+json; charset=utf-8", "Cache-Control": "public, max-age=300" },
+      });
+    }
+
+    if (isRead && LEGACY_CARD_PATHS.has(url.pathname)) {
+      return reply(JSON.stringify(legacyServerCard(), null, 2), {
+        headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" },
+      });
+    }
+
+    if (isRead && LLMS_PATHS.has(url.pathname)) {
+      const counts = await loadCounts(env);
+      return reply(renderLlmsTxt(counts), {
+        headers: { ...CORS, "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "public, max-age=300" },
+      });
+    }
+
+    const isMcpPath = MCP_PATHS.has(url.pathname);
+
+    if (isRead && isMcpPath) {
+      const accept = (request.headers.get("Accept") || "").toLowerCase();
+      const wantsHtml = accept.includes("text/html");
+      if (accept.includes("text/event-stream") && !wantsHtml) {
+        return new Response(null, { status: 405, headers: { ...CORS, "Allow": "POST, DELETE, OPTIONS" } });
+      }
+      if (accept.includes("text/markdown") && !wantsHtml) {
+        const counts = await loadCounts(env);
+        return reply(renderLlmsTxt(counts), {
+          headers: { ...CORS, "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "public, max-age=300" },
         });
       }
-      let counts = { llm: 51, image: 10, video: 5, audio: 14 };
-      try {
-        const cat = await fetchCatalog(env);
-        counts = {
-          llm: (cat.recipes || []).length,
-          image: (cat.media?.image || []).length,
-          video: (cat.media?.video || []).length,
-          audio: (cat.media?.audio || []).length,
-        };
-      } catch {}
-      return new Response(landingHtml(counts), { headers: { ...CORS, "Content-Type": "text/html; charset=utf-8" } });
+      if (accept.includes("application/json") && !wantsHtml) {
+        return reply(JSON.stringify(mcpDescriptor(), null, 2), {
+          headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" },
+        });
+      }
+      const counts = await loadCounts(env);
+      return reply(landingHtml(counts), { headers: { ...CORS, "Content-Type": "text/html; charset=utf-8" } });
+    }
+
+    if (isRead && url.pathname === "/") {
+      const accept = (request.headers.get("Accept") || "").toLowerCase();
+      const wantsHtml = accept.includes("text/html");
+      if (accept.includes("text/markdown") && !wantsHtml) {
+        const counts = await loadCounts(env);
+        return reply(renderLlmsTxt(counts), {
+          headers: { ...CORS, "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "public, max-age=300" },
+        });
+      }
+      if (accept.includes("application/json") && !wantsHtml) {
+        return reply(JSON.stringify(mcpDescriptor(), null, 2), {
+          headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" },
+        });
+      }
+      const counts = await loadCounts(env);
+      return reply(landingHtml(counts), { headers: { ...CORS, "Content-Type": "text/html; charset=utf-8" } });
     }
 
     if (request.method === "POST" && isMcpPath) {
@@ -1194,6 +1441,6 @@ export default {
       return new Response(null, { status: 204, headers: CORS });
     }
 
-    return new Response("Not Found", { status: 404, headers: CORS });
+    return reply("Not Found", { status: 404, headers: CORS });
   },
 };
