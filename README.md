@@ -115,7 +115,7 @@ We measure prefill throughput on 6.3k and 50k token prompts over three runs and 
 
 | Model | AA v5 | Image | Quant | Speculation | Context | Prefill (6k / 50k) | Decode on / off | $/M OD | $/M Spot | Recipe |
 | --- | ---: | :---: | --- | --- | ---: | --- | --- | ---: | ---: | --- |
-| Qwen4-35B-A3B | **25.0** | Yes | `UD-IQ2_XXS` 11.9 GB + Engram CPU | `draft-mtp` n=2 | 244,224 | 678 / 482 | 55.0 / 56.8 | $2.64 | $1.55 | [deploy](recipes/t4.md#t4-qwen4-35b-a3b-iq2xxs-qwen4-35b-a3b) |
+| Qwen4-35B-A3B | **25.0** | Yes | `UD-IQ2_XXS` 12.4 GB + Engram CPU | `draft-mtp` n=2 | 206,592 | 652 / 485 | 63.0 / 62.8 | $2.38 | $1.40 | [deploy](recipes/t4.md#t4-qwen4-35b-a3b-iq2xxs-qwen4-35b-a3b) |
 | Inkling-2-Mini | 20.1 | Yes | `UD-Q2_K_XL` 9.1 GB | `draft-dspark` n=3 | **450,560** | 375 / 294 | 31.5 / 31.5 | $4.76 | $2.79 | [deploy](recipes/t4.md#t4-inkling-q2-inkling-2-mini) |
 | Inkling-2-Mini | 20.1 | Yes | `UD-IQ3_XXS` 11.7 GB | `draft-dspark` n=3 | 264,192 | 324 / 286 | 29.5 / 29.3 | $5.08 | $2.98 | [deploy](recipes/t4.md#t4-inkling-iq3-inkling-2-mini) |
 | Qwen3.8-27B | 20.1 | Yes | `UD-Q2_K_XL` 10.0 GB | `draft-mtp` n=4 | 196,864 | 250 / 197 | 14.2 / 17.0 | $8.82 | $5.18 | [deploy](recipes/t4.md#t4-qwen38-27b-q2-qwen38-27b) |
