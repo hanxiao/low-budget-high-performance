@@ -1,0 +1,192 @@
+{
+  "tag": "t4-jina-reranker-v35-bf16",
+  "family": "reranker",
+  "model": "jina-reranker-v3.5",
+  "request_model": "jina-reranker-v3.5",
+  "tier": "t4",
+  "variant": "bf16",
+  "engine": "transformers",
+  "dtype": "bfloat16",
+  "optimization": "baseline",
+  "timestamp": "2026-12-30T03:40:25Z",
+  "started": "2026-12-30T03:40:25Z",
+  "finished": "2026-12-30T03:41:28Z",
+  "base_url": "http://127.0.0.1:8080",
+  "dry_run": false,
+  "status": "ok",
+  "error": null,
+  "hardware": {
+    "gpu": "Tesla T4",
+    "gpu_count": 1,
+    "vram_total_mib": 16384,
+    "vram_total_gib": 16.0,
+    "driver_version": "580.196.07",
+    "peak_vram_mib": 13559,
+    "peak_vram_gib": 13.24,
+    "nvidia_smi": true
+  },
+  "server": {
+    "status": "ok",
+    "ready": true,
+    "model": "jina-reranker-v3.5",
+    "mode": "reranker",
+    "dtype": "bfloat16",
+    "attn": "sdpa",
+    "device": "cuda",
+    "peak_vram_gib": 1.112,
+    "compile": false
+  },
+  "pairs_per_s_50t": 19.61,
+  "p50_ms_50t": 1639.2,
+  "p95_ms_50t": 1671.4,
+  "50t_requests": 19,
+  "50t_error_count": 0,
+  "50t_tok_per_s": 1071.7,
+  "pairs_per_s_256t": 2.35,
+  "p50_ms_256t": 13643.9,
+  "p95_ms_256t": 13768.7,
+  "256t_requests": 2,
+  "256t_error_count": 0,
+  "256t_tok_per_s": 583.0,
+  "pairs_per_s_500t": 0.0,
+  "p50_ms_500t": null,
+  "p95_ms_500t": null,
+  "500t_requests": 0,
+  "500t_error_count": 5,
+  "500t_tok_per_s": 0.0,
+  "scores_32doc": {
+    "query": "How does a recursive shared draft head speed up OCR page transcription while preserving greedy output?",
+    "num_docs": 32,
+    "results": [
+      {
+        "index": 0,
+        "relevance_score": 0.34111518
+      },
+      {
+        "index": 1,
+        "relevance_score": 0.07236378
+      },
+      {
+        "index": 2,
+        "relevance_score": 0.31129912
+      },
+      {
+        "index": 3,
+        "relevance_score": -0.15020213
+      },
+      {
+        "index": 4,
+        "relevance_score": -0.09516554
+      },
+      {
+        "index": 5,
+        "relevance_score": -0.10419946
+      },
+      {
+        "index": 6,
+        "relevance_score": -0.15075514
+      },
+      {
+        "index": 7,
+        "relevance_score": 0.28105274
+      },
+      {
+        "index": 8,
+        "relevance_score": 0.30102035
+      },
+      {
+        "index": 9,
+        "relevance_score": 0.50069773
+      },
+      {
+        "index": 10,
+        "relevance_score": -0.01492115
+      },
+      {
+        "index": 11,
+        "relevance_score": 0.31529751
+      },
+      {
+        "index": 12,
+        "relevance_score": -0.12901805
+      },
+      {
+        "index": 13,
+        "relevance_score": -0.15993473
+      },
+      {
+        "index": 14,
+        "relevance_score": -0.10194708
+      },
+      {
+        "index": 15,
+        "relevance_score": -0.1058312
+      },
+      {
+        "index": 16,
+        "relevance_score": -0.16380686
+      },
+      {
+        "index": 17,
+        "relevance_score": -0.06187504
+      },
+      {
+        "index": 18,
+        "relevance_score": 0.05912097
+      },
+      {
+        "index": 19,
+        "relevance_score": -0.14921877
+      },
+      {
+        "index": 20,
+        "relevance_score": 0.39173004
+      },
+      {
+        "index": 21,
+        "relevance_score": 0.1608225
+      },
+      {
+        "index": 22,
+        "relevance_score": -0.10230205
+      },
+      {
+        "index": 23,
+        "relevance_score": -0.14381672
+      },
+      {
+        "index": 24,
+        "relevance_score": 0.23813765
+      },
+      {
+        "index": 25,
+        "relevance_score": -0.14511763
+      },
+      {
+        "index": 26,
+        "relevance_score": -0.06398794
+      },
+      {
+        "index": 27,
+        "relevance_score": -0.06266358
+      },
+      {
+        "index": 28,
+        "relevance_score": 0.3333233
+      },
+      {
+        "index": 29,
+        "relevance_score": -0.10433444
+      },
+      {
+        "index": 30,
+        "relevance_score": -0.0839134
+      },
+      {
+        "index": 31,
+        "relevance_score": -0.10079279
+      }
+    ]
+  },
+  "bench_seconds": 63.394
+}

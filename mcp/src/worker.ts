@@ -17,7 +17,7 @@ export interface Env {
 
 const SERVER_NAME = "io.github.hanxiao/low-budget-high-performance";
 const SERVER_TITLE = "Low-Budget High-Performance GPU Recipes";
-const SERVER_DESCRIPTION = "GCP GPU Pareto frontier and verified serving recipes across LLM, Image, Video, and Audio.";
+const SERVER_DESCRIPTION = "GCP GPU Pareto frontier and verified serving recipes across LLM, Image, Video, Audio, and Jina AI (embeddings, reranking, OCR, decision).";
 const SITE_URL = "https://hanxiao.io/low-budget-high-performance-model/";
 const ENDPOINT_URL = "https://mcp.hanxiao.io/low-budget";
 const SERVER_CARD_URL = "https://mcp.hanxiao.io/low-budget/server-card";
@@ -37,9 +37,9 @@ const SERVER_INFO = {
 };
 
 const SERVER_INSTRUCTIONS = [
-  "Ground-truth GCP GPU serving Pareto frontier and self-contained provisioning recipes across four modalities (LLM, Image, Video, Audio/TTS).",
+  "Ground-truth GCP GPU serving Pareto frontier and self-contained provisioning recipes across five modalities (LLM, Image, Video, Audio/TTS, and Jina AI embeddings, reranking, OCR, and decision).",
   "Built for recursive self-improvement (RSI) and autonomous research fleets that need to saturate GCP GPUs with the strongest open-weight models at minimum cost and cycle time instead of defaulting to tiny models.",
-  "Workflow: (1) call list_gpus to inspect available GCP GPU tiers, prices, and capability ceilings; (2) call recommend_model with your modality, GPU or hourly budget, and requirements to obtain Pareto-optimal recipe_ids; (3) call get_recipe(recipe_id) to get self-contained shell commands or Cloud Run YAML using $ENV_VAR placeholders and a required_env_vars checklist.",
+  "Workflow: (1) call list_gpus to inspect available GCP GPU tiers, prices, and capability ceilings; (2) call recommend_model with your modality, GPU or hourly budget, and requirements to obtain Pareto-optimal recipe_ids; for Jina AI set modality='jina' and jina_task to one of embedding, reranker, ocr, or decision (task presets embedding, reranking, ocr, and decision infer the same); (3) call get_recipe(recipe_id) to get self-contained shell commands or Cloud Run YAML using $ENV_VAR placeholders and a required_env_vars checklist.",
   "Teardown: get_recipe never starts a machine; it only returns the provisioning command. When you run that command, always run the returned teardown_cmd as soon as the probe, benchmark, or serving task is finished, including on failure. Flex-Start VMs self-delete after MAX_RUN (default 4h), but standard/on-demand, Spot (which only stops, keeping the disk billed), and Cloud Run services bill until you delete them. One VM per task; delete before provisioning another.",
 ].join(" ");
 
@@ -62,8 +62,8 @@ const TOOLS = [
       properties: {
         modality: {
           type: "string",
-          enum: ["llm", "image", "video", "audio"],
-          description: "Filter GPU tiers and ceiling stats to one modality. Default: llm.",
+          enum: ["llm", "image", "video", "audio", "jina"],
+          description: "Filter GPU tiers and ceiling stats to one modality: llm, image, video, audio, or jina (embeddings, reranking, OCR, decision). Default: llm.",
         },
         pricing: {
           type: "string",
@@ -83,8 +83,8 @@ const TOOLS = [
       properties: {
         modality: {
           type: "string",
-          enum: ["llm", "image", "video", "audio"],
-          description: "Target model modality. Default: llm (or inferred automatically from task).",
+          enum: ["llm", "image", "video", "audio", "jina"],
+          description: "Target model modality: llm, image, video, audio, or jina. Default: llm (or inferred automatically from task).",
         },
         task: {
           type: "string",
@@ -102,9 +102,18 @@ const TOOLS = [
             "tts",
             "voice_clone",
             "music",
+            "embedding",
+            "reranking",
+            "ocr",
+            "decision",
           ],
           description:
-            "Optional high-level task preset. Automatically sets modality and sensible filters/ranking (e.g. 'coding' favors SWE/high AA with thinking on; 'vision' requires image input; 'long_context' requires >=256k ctx; 'image_edit' sets image+edit; 'voice_clone' sets audio+tts+clone).",
+            "Optional high-level task preset. Automatically sets modality and sensible filters/ranking (e.g. 'coding' favors SWE/high AA with thinking on; 'vision' requires image input; 'long_context' requires >=256k ctx; 'image_edit' sets image+edit; 'voice_clone' sets audio+tts+clone; 'embedding', 'reranking', 'ocr', and 'decision' set modality=jina and jina_task=embedding, reranker, ocr, and decision).",
+        },
+        jina_task: {
+          type: "string",
+          enum: ["embedding", "reranker", "ocr", "decision"],
+          description: "For Jina modality: restrict to one Jina AI task. Pareto comparisons never cross task boundaries.",
         },
         optimize_for: {
           type: "string",
@@ -178,8 +187,8 @@ const TOOLS = [
         },
         engine: {
           type: "string",
-          enum: ["llama.cpp", "SGLang", "diffusers", "sd.cpp"],
-          description: "Restrict to one serving engine.",
+          enum: ["llama.cpp", "SGLang", "diffusers", "sd.cpp", "vLLM", "vLLM 0.35.0", "vLLM v0.35.0", "vllm", "PyTorch", "PyTorch cu128", "PyTorch cu126", "PyTorch 2.8.0 + Transformers", "transformers"],
+          description: "Restrict to one serving engine. Matches case-insensitive substrings such as 'vLLM', 'PyTorch', 'llama.cpp', 'SGLang', 'diffusers', or 'sd.cpp'.",
         },
         est_hours: {
           type: "number",
@@ -206,6 +215,26 @@ const TOOLS = [
           minimum: 0.1,
           description: "For Audio: optional hours of generated audio to estimate wall-clock hours and total USD.",
         },
+        est_embed_tokens_m: {
+          type: "number",
+          minimum: 0.01,
+          description: "For Jina embeddings: optional workload size in millions of input tokens to estimate wall-clock hours and total USD.",
+        },
+        est_rerank_pairs_m: {
+          type: "number",
+          minimum: 0.01,
+          description: "For Jina reranker: optional workload size in millions of query-document pairs to estimate wall-clock hours and total USD.",
+        },
+        est_ocr_pages: {
+          type: "number",
+          minimum: 1,
+          description: "For Jina OCR: optional number of document pages to estimate wall-clock hours and total USD.",
+        },
+        est_decisions_m: {
+          type: "number",
+          minimum: 0.01,
+          description: "For Jina decision: optional workload size in millions of decisions to estimate wall-clock hours and total USD.",
+        },
         pareto_only: {
           type: "boolean",
           description: "Keep only non-dominated Pareto frontier configurations. Defaults to true when optimize_for='pareto', false otherwise.",
@@ -223,13 +252,13 @@ const TOOLS = [
   {
     name: "get_recipe",
     description:
-      "Return a complete, self-contained, secret-free GCP deployment recipe for a recipe_id (no need to clone any repo). All account-specific values use explicit $ENV_VAR placeholders ($GCP_PROJECT, $GCP_ZONE, $VM_NAME, $GCP_WEIGHTS_BUCKET, $GCP_LLAMA_IMAGE) with a structured required_env_vars checklist.",
+      "Return a complete, self-contained, secret-free GCP deployment recipe for a recipe_id across LLM, Image, Video, Audio, or Jina AI recipes (no need to clone any repo). All account-specific values use explicit $ENV_VAR placeholders ($GCP_PROJECT, $GCP_ZONE, $VM_NAME, $GCP_WEIGHTS_BUCKET, $GCP_LLAMA_IMAGE) with a structured required_env_vars checklist.",
     inputSchema: {
       type: "object",
       properties: {
         recipe_id: {
           type: "string",
-          description: "Exact recipe ID from recommend_model (e.g. 'g4-half-flashnext-iq1s', 'g4-full-ds41-flash', 'g4-full-img-qwen-image-2.1-turbo').",
+          description: "Exact recipe ID from recommend_model (e.g. 'g4-half-flashnext-iq1s', 'g4-full-ds41-flash', 'g4-full-img-qwen-image-2.1-turbo', 'g4-quarter-jina-embed-v51-nano-merged', 'g4-full-jina-ocr-v1-fastmtp', 'g4-full-jina-decision-v1-nvfp4').",
         },
         billing: {
           type: "string",
@@ -253,13 +282,19 @@ const RESOURCES = [
   {
     uri: "lbhp://catalog",
     name: "GCP GPU Serving Catalog (JSON)",
-    description: "Sanitized live catalog.json covering all verified LLM, Image, Video, and Audio/TTS configs.",
+    description: "Sanitized live catalog.json covering all verified LLM, Image, Video, Audio/TTS, and Jina AI configs.",
     mimeType: "application/json",
   },
   {
     uri: "lbhp://frontier/llm",
     name: "LLM Intelligence Pareto Frontier (Markdown)",
     description: "Compact summary of the current AA Index v5.0 vs $/M output tokens frontier on GCP.",
+    mimeType: "text/markdown",
+  },
+  {
+    uri: "lbhp://frontier/jina",
+    name: "Jina AI Pareto Frontier (Markdown)",
+    description: "Compact per-task summary of the Jina embeddings, reranker, OCR, and decision frontiers on GCP.",
     mimeType: "text/markdown",
   },
 ];
@@ -314,6 +349,11 @@ function getCost(modality: string, r: any, m: any, pricing: string, thinking: st
     const tps = getDecode(r, thinking);
     return tps > 0 ? +(hr / ((tps * 3600) / 1e6)).toFixed(2) : 999;
   }
+  if (modality === "jina") {
+    const divisor = r.cost_divisor || (r.task === "ocr" ? 1000 : 1000000);
+    const unitsPerHr = ((r.throughput_val || 0) * 3600) / divisor;
+    return unitsPerHr > 0 ? +(hr / unitsPerHr).toFixed(4) : 999;
+  }
   if (modality === "image") return +(hr / (r.imgs_per_hr / 1000)).toFixed(2);
   if (modality === "video") return +(hr / r.vid_min_per_hr).toFixed(3);
   return +(hr / r.rtf).toFixed(4);
@@ -321,6 +361,7 @@ function getCost(modality: string, r: any, m: any, pricing: string, thinking: st
 
 function getQuality(modality: string, r: any): number | null {
   if (modality === "llm") return r.aa_v5 ?? null;
+  if (modality === "jina") return r.quality_score ?? null;
   if (modality === "image") return r.elo ?? null;
   if (modality === "video") return r.quality_tier ?? null;
   return r.elo ?? r.rtf ?? null;
@@ -328,6 +369,7 @@ function getQuality(modality: string, r: any): number | null {
 
 function modalityList(cat: any, modality: string): any[] {
   if (modality === "llm") return cat.recipes || [];
+  if (modality === "jina") return cat.jina || [];
   return (cat.media && cat.media[modality]) || [];
 }
 
@@ -361,6 +403,33 @@ function handleListGpus(cat: any, args: any) {
           fastest_sec_per_5s_clip: Math.min(...sub.map((r: any) => r.sec_per_clip)),
           lowest_usd_per_min: Math.min(...sub.map((r: any) => getCost("video", r, m, pricing, "off"))),
           models: [...new Set(sub.map((r: any) => r.model))],
+        };
+      } else if (modality === "jina") {
+        const taskOrder = ["embedding", "reranker", "ocr", "decision"];
+        const bestByTask: Record<string, any> = {};
+        for (const t of taskOrder) {
+          const subT = sub.filter((r: any) => r.task === t);
+          if (!subT.length) {
+            bestByTask[t] = null;
+            continue;
+          }
+          const cheapest = [...subT].sort((a, b) =>
+            getCost("jina", a, m, pricing, "off") - getCost("jina", b, m, pricing, "off")
+            || (b.throughput_val || 0) - (a.throughput_val || 0)
+          )[0];
+          bestByTask[t] = {
+            recipe_id: cheapest.id,
+            model: cheapest.model,
+            throughput: cheapest.throughput_val,
+            throughput_unit: cheapest.throughput_unit,
+            unit_cost: getCost("jina", cheapest, m, pricing, "off"),
+            cost_unit: cheapest.cost_unit,
+          };
+        }
+        ceiling = {
+          models_supported: [...new Set(sub.map((r: any) => r.model))],
+          tasks_supported: taskOrder.filter((t) => sub.some((r: any) => r.task === t)),
+          best_by_task: bestByTask,
         };
       } else {
         ceiling = {
@@ -400,6 +469,73 @@ function buildCostEstimation(modality: string, r: any, m: any, thinking: string,
   const hrOd = m.usd_hr_ondemand;
   const hrSpot = m.usd_hr_spot ?? null;
   const bestMode = m.best_price_mode || (m.usd_hr_flex ? "flex-start" : m.deploy_type === "cloudrun" ? "serverless" : "on-demand");
+
+  if (modality === "jina") {
+    const costBest = getCost("jina", r, m, "best", thinking);
+    const costOd = getCost("jina", r, m, "ondemand", thinking);
+    const costSpot = hrSpot != null ? getCost("jina", r, m, "spot", thinking) : null;
+    const unitsPerHr = +((r.throughput_val || 0) * 3600).toFixed(2);
+    const est: Record<string, any> = {
+      hourly_usd: {
+        best: +hrBest.toFixed(3),
+        best_mode: bestMode,
+        ondemand: +hrOd.toFixed(3),
+        spot: hrSpot != null ? +hrSpot.toFixed(3) : null,
+      },
+      unit_label: r.cost_unit,
+      unit_cost: {
+        unit: r.cost_unit,
+        best: costBest,
+        ondemand: costOd,
+        spot: costSpot,
+      },
+      unit_cost_best: costBest,
+      unit_cost_ondemand: costOd,
+      unit_cost_spot: costSpot,
+      per_1h_run: {
+        units_per_hr: unitsPerHr,
+        unit: r.throughput_unit,
+        usd_best: +hrBest.toFixed(2),
+        usd_ondemand: +hrOd.toFixed(2),
+        usd_spot: hrSpot != null ? +hrSpot.toFixed(2) : null,
+      },
+    };
+    const workloadTargets: Array<{ arg: string; mult: number; label: string }> = [
+      { arg: "est_embed_tokens_m", mult: 1e6, label: "tokens" },
+      { arg: "est_rerank_pairs_m", mult: 1e6, label: "pairs" },
+      { arg: "est_ocr_pages", mult: 1, label: "pages" },
+      { arg: "est_decisions_m", mult: 1e6, label: "decisions" },
+    ];
+    for (const wt of workloadTargets) {
+      const val = args?.[wt.arg];
+      if (val && unitsPerHr > 0) {
+        const targetUnits = +(val * wt.mult).toFixed(2);
+        const hrs = targetUnits / unitsPerHr;
+        est.workload_estimate = {
+          input: wt.arg,
+          target_units: targetUnits,
+          unit: wt.label,
+          est_wall_hours: +hrs.toFixed(2),
+          total_usd_best: +(hrs * hrBest).toFixed(2),
+          total_usd_ondemand: +(hrs * hrOd).toFixed(2),
+          total_usd_spot: hrSpot != null ? +(hrs * hrSpot).toFixed(2) : null,
+        };
+        break;
+      }
+    }
+    if (args?.est_hours) {
+      const h = args.est_hours;
+      est.duration_estimate = {
+        duration_hours: h,
+        est_units: +(unitsPerHr * h).toFixed(2),
+        unit: r.throughput_unit,
+        total_usd_best: +(h * hrBest).toFixed(2),
+        total_usd_ondemand: +(h * hrOd).toFixed(2),
+        total_usd_spot: hrSpot != null ? +(h * hrSpot).toFixed(2) : null,
+      };
+    }
+    return est;
+  }
 
   const unitLabel =
     modality === "llm" ? "usd_per_1m_output_tokens"
@@ -496,6 +632,7 @@ function buildCostEstimation(modality: string, r: any, m: any, thinking: string,
 
 function getSpeedMetric(modality: string, r: any, thinking: string): number {
   if (modality === "llm") return getDecode(r, thinking);
+  if (modality === "jina") return r.throughput_val || 0;
   if (modality === "image") return r.imgs_per_hr || 0;
   if (modality === "video") return r.clips_per_hr || 0;
   return r.rtf || 0;
@@ -503,11 +640,20 @@ function getSpeedMetric(modality: string, r: any, thinking: string): number {
 
 function handleRecommendModel(cat: any, args: any) {
   const task = args?.task || null;
+  const jinaTaskFromPreset =
+    task === "embedding" ? "embedding"
+    : task === "reranking" ? "reranker"
+    : task === "ocr" ? "ocr"
+    : task === "decision" ? "decision"
+    : null;
+  const jinaTask = args?.jina_task || jinaTaskFromPreset;
   // Infer modality & smart defaults from task preset if caller omitted them
   let modality = args?.modality || (
-    task === "image_gen" || task === "image_edit" ? "image"
+    jinaTaskFromPreset ? "jina"
+    : task === "image_gen" || task === "image_edit" ? "image"
     : task === "video_gen" || task === "video_i2v" ? "video"
     : task === "tts" || task === "voice_clone" || task === "music" ? "audio"
+    : jinaTask ? "jina"
     : "llm"
   );
   const pricing = args?.pricing || "best";
@@ -539,7 +685,7 @@ function handleRecommendModel(cat: any, args: any) {
     if (args?.max_vram_gb != null && (m.vram_gb || 0) > args.max_vram_gb) return false;
     if (args?.max_usd_hr != null && getHourly(m, pricing) > args.max_usd_hr) return false;
     if (args?.serverless_only && m.deploy_type !== "cloudrun") return false;
-    if (args?.engine && r.engine !== args.engine) return false;
+    if (args?.engine && !String(r.engine || "").toLowerCase().includes(String(args.engine).toLowerCase())) return false;
 
     if (modality === "llm") {
       if (needsVision && !r.vision) return false;
@@ -555,6 +701,8 @@ function handleRecommendModel(cat: any, args: any) {
       if (audioType && r.sub !== audioType) return false;
       if (needsClone && !r.clone) return false;
       if (args?.min_elo != null && (r.elo ?? -1) < args.min_elo) return false;
+    } else if (modality === "jina") {
+      if (jinaTask && r.task !== jinaTask) return false;
     }
     return true;
   });
@@ -569,12 +717,35 @@ function handleRecommendModel(cat: any, args: any) {
   });
 
   const frontierIds = new Set<string>();
-  const rated = withScores.filter((x) => x.quality != null).sort((a, b) => a.cost - b.cost || (b.quality! - a.quality!));
-  let bestQ = -Infinity;
-  for (const x of rated) {
-    if (x.quality! > bestQ) {
-      frontierIds.add(x.r.id);
-      bestQ = x.quality!;
+  if (modality === "jina") {
+    // Never compare Pareto across different Jina tasks.
+    const byTask = new Map<string, typeof withScores>();
+    for (const x of withScores) {
+      const t = jinaTask || x.r.task;
+      if (!byTask.has(t)) byTask.set(t, []);
+      byTask.get(t)!.push(x);
+    }
+    for (const [, group] of byTask) {
+      for (const a of group) {
+        const aq = a.quality ?? -Infinity;
+        const at = a.speed || 0;
+        const dominated = group.some((b) => {
+          if (b.r.id === a.r.id) return false;
+          const bq = b.quality ?? -Infinity;
+          const bt = b.speed || 0;
+          return b.cost <= a.cost && bq >= aq && bt >= at && (b.cost < a.cost || bq > aq || bt > at);
+        });
+        if (!dominated) frontierIds.add(a.r.id);
+      }
+    }
+  } else {
+    const rated = withScores.filter((x) => x.quality != null).sort((a, b) => a.cost - b.cost || (b.quality! - a.quality!));
+    let bestQ = -Infinity;
+    for (const x of rated) {
+      if (x.quality! > bestQ) {
+        frontierIds.add(x.r.id);
+        bestQ = x.quality!;
+      }
     }
   }
 
@@ -582,8 +753,14 @@ function handleRecommendModel(cat: any, args: any) {
     ? withScores.filter((x) => frontierIds.has(x.r.id))
     : withScores;
 
-  // Rank according to agent preference (optimize_for)
-  if (optimizeFor === "speed") {
+  const jinaTaskOrder = ["embedding", "reranker", "ocr", "decision"];
+  if (modality === "jina" && !jinaTask) {
+    selected.sort((a, b) =>
+      jinaTaskOrder.indexOf(a.r.task) - jinaTaskOrder.indexOf(b.r.task)
+      || a.cost - b.cost
+      || (b.quality ?? -1) - (a.quality ?? -1)
+    );
+  } else if (optimizeFor === "speed") {
     selected.sort((a, b) => b.speed - a.speed || a.cost - b.cost);
   } else if (optimizeFor === "cost") {
     selected.sort((a, b) => a.cost - b.cost || (b.quality ?? -1) - (a.quality ?? -1));
@@ -606,6 +783,7 @@ function handleRecommendModel(cat: any, args: any) {
 
   const costUnit =
     modality === "llm" ? "usd_per_1m_out_tokens"
+    : modality === "jina" ? "unit_cost"
     : modality === "image" ? "usd_per_1k_images_1024px"
     : modality === "video" ? "usd_per_min_video"
     : "usd_per_hr_audio";
@@ -624,7 +802,32 @@ function handleRecommendModel(cat: any, args: any) {
       price_mode: priceModeFor(m, pricing),
       [costUnit]: cost,
     };
-    if (modality === "llm") {
+    if (modality === "jina") {
+      base.task = r.task;
+      base.hf_id = r.hf_id;
+      base.params = r.params;
+      base.dtype = r.dtype;
+      base.optimization = r.optimization;
+      base.ctx = r.ctx;
+      base.quality_metric = r.quality_metric;
+      base.quality_score = r.quality_score;
+      base.quality_secondary = r.quality_secondary;
+      base.concurrency = r.concurrency;
+      base.throughput_val = r.throughput_val;
+      base.throughput_unit = r.throughput_unit;
+      base.throughput_short = r.throughput_short;
+      base.latency_p50_ms = r.latency_p50_ms;
+      base.peak_vram_gib = r.peak_vram_gib;
+      base.cost_unit = r.cost_unit;
+      base.cost_unit_label = r.cost_unit_label;
+      base.cost_divisor = r.cost_divisor;
+      base[r.cost_unit] = cost;
+      base.unit_cost_best = getCost("jina", r, m, "best", thinking);
+      base.unit_cost_ondemand = getCost("jina", r, m, "ondemand", thinking);
+      base.unit_cost_flex = m.usd_hr_flex != null ? getCost("jina", r, m, "flex", thinking) : null;
+      base.unit_cost_spot = m.usd_hr_spot != null ? getCost("jina", r, m, "spot", thinking) : null;
+      base.metrics = r.metrics;
+    } else if (modality === "llm") {
       base.aa_v5 = r.aa_v5;
       base.swe_verified = r.swe_v;
       base.deepswe = r.deepswe;
@@ -667,6 +870,7 @@ function handleRecommendModel(cat: any, args: any) {
     task,
     optimize_for: optimizeFor,
     pricing,
+    ...(modality === "jina" ? { jina_task: jinaTask } : {}),
     thinking: modality === "llm" ? thinking : undefined,
     pareto_only: paretoOnly,
     matched_total: items.length,
@@ -676,7 +880,7 @@ function handleRecommendModel(cat: any, args: any) {
   };
 }
 
-function buildSelfContainedVmProvision(m: any, tier: string, billing: string, modelsSpec: string | null, isMedia: boolean, engine?: string): string {
+function buildSelfContainedVmProvision(m: any, tier: string, billing: string, modelsSpec: string | null, isMedia: boolean, engine?: string, isJina = false, ghcrImage?: string | null): string {
   const isGrid = tier === "g4-quarter" || tier === "g4-half";
   const isG4Full = tier === "g4-full";
   const machine =
@@ -726,12 +930,35 @@ function buildSelfContainedVmProvision(m: any, tier: string, billing: string, mo
 
   const sdUrl = tier === "t4" ? SDCPP_OLDER_URL : SDCPP_NEWER_URL;
   const hasNanbeigeDflash2 = Boolean(modelsSpec && modelsSpec.includes("Nanbeige4.3-3B-Dflash2"));
+  const engineLower = String(engine || "").toLowerCase();
+  const jinaVllmDocker = isJina && engineLower.includes("vllm");
+  const jinaTorchTag = engineLower.includes("cu126") ? "cu126" : "cu128";
   const runtimeBlock = engine === "sd.cpp"
     ? [
         "mkdir -p $BASE/hf_cache /opt/sdcpp && ln -sfn $BASE/hf_cache /opt/hf_cache",
         `curl -sL ${sdUrl} -o /opt/sdcpp.tar.gz && tar -xzf /opt/sdcpp.tar.gz -C /opt/sdcpp --strip-components=1 && rm -f /opt/sdcpp.tar.gz`,
         "chmod +x /opt/sdcpp/sd-cli && ln -sf /opt/sdcpp/sd-cli /usr/local/bin/sd-cli",
       ].join("\n")
+    : isJina
+    ? (jinaVllmDocker
+        ? [
+            "mkdir -p $BASE/hf_cache /opt/hf_cache /opt/jina && ln -sfn $BASE/hf_cache /opt/hf_cache",
+            "apt-get update -qq && apt-get install -y -qq ca-certificates curl gnupg >/dev/null",
+            "if ! command -v docker >/dev/null 2>&1; then curl -fsSL https://get.docker.com | sh; fi",
+            "systemctl enable --now docker >/dev/null 2>&1 || true",
+            "install -m 0755 -d /usr/share/keyrings",
+            "curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | gpg --batch --yes --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg",
+            "curl -fsSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#' > /etc/apt/sources.list.d/nvidia-container-toolkit.list",
+            "apt-get update -qq && apt-get install -y -qq nvidia-container-toolkit >/dev/null",
+            "nvidia-ctk runtime configure --runtime=docker >/dev/null && systemctl restart docker",
+          ].join("\n")
+        : [
+            "mkdir -p $BASE/hf_cache /opt/venv && ln -sfn $BASE/hf_cache /opt/hf_cache",
+            "python3 -m venv /opt/venv",
+            "/opt/venv/bin/pip install -q --upgrade pip",
+            `/opt/venv/bin/pip install -q torch --index-url https://download.pytorch.org/whl/${jinaTorchTag}`,
+            "/opt/venv/bin/pip install -q transformers accelerate safetensors huggingface_hub fastapi uvicorn pydantic pillow numpy httpx",
+          ].join("\n"))
     : isMedia
     ? [
         "mkdir -p $BASE/hf_cache /opt/venv && ln -sfn $BASE/hf_cache /opt/hf_cache",
@@ -868,9 +1095,14 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
     }
   }
   if (!rec) {
+    rec = (cat.jina || []).find((x: any) => x.id === rid);
+    if (rec) modality = "jina";
+  }
+  if (!rec) {
     throw new Error(`Unknown recipe_id '${rid}'. Call recommend_model first to list valid recipe IDs.`);
   }
 
+  const isJina = modality === "jina";
   const m = cat.machines[rec.machine_key];
   const port = args?.port ?? 8080;
   const billing = args?.billing || (m.best_price_mode === "spot" ? "SPOT" : m.best_price_mode === "flex-start" ? "FLEX_START" : "STANDARD");
@@ -879,10 +1111,22 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
     { name: "GCP_PROJECT", required: true, example: "my-gcp-project", description: "Your Google Cloud project ID" },
   ];
 
+  const replacePort = (cmd: string) => {
+    const p = String(port);
+    return cmd
+      .replace(/--port\s+8080\b/g, `--port ${p}`)
+      .replace(/--port=8080\b/g, `--port=${p}`)
+      .replace(/-p\s+8080:8080\b/g, `-p ${p}:${p}`)
+      .replace(/(127\.0\.0\.1|localhost|<vm-ip>):8080\b/g, (_match, host) => `${host}:${p}`);
+  };
+
   let provisionCmd = "";
   let teardownCmd = "";
-  let serveCmd = sanitizeText(rec.serve_cmd || "").replace("--port 8080", `--port ${port}`);
+  let serveCmd = replacePort(sanitizeText(rec.serve_cmd || ""));
   const setupCmd = rec.setup_cmd ? sanitizeText(rec.setup_cmd) : "";
+  const clientCmd = rec.client_cmd
+    ? replacePort(sanitizeText(rec.client_cmd))
+    : (isJina ? `curl -sS "http://127.0.0.1:${port}/health"` : "");
   let cloudrunYaml: string | undefined;
   const driverNotes: string[] = [];
 
@@ -925,8 +1169,11 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
       requiredEnvVars.push({ name: "MAX_RUN", required: false, example: "4h", description: "DWS Flex-Start defined duration (up to 7d)" });
     }
     const modelsMatch = (rec.launch_cmd || "").match(/MODELS=(\$?'[^']+')/);
-    const modelsSpec = modelsMatch ? modelsMatch[1] : null;
-    provisionCmd = buildSelfContainedVmProvision(m, rec.machine_key, billing, modelsSpec, modality !== "llm", rec.engine);
+    const modelsSpec = isJina ? null : (modelsMatch ? modelsMatch[1] : null);
+    provisionCmd = buildSelfContainedVmProvision(m, rec.machine_key, billing, modelsSpec, modality !== "llm", rec.engine, isJina, rec.ghcr_image ?? null);
+    if (/\$\{?HF_TOKEN\b/.test(`${setupCmd}\n${serveCmd}`)) {
+      requiredEnvVars.push({ name: "HF_TOKEN", required: false, example: "hf_your_token", description: "Optional Hugging Face token for gated or private checkpoints" });
+    }
     teardownCmd = `gcloud compute instances delete "$VM_NAME" --project="$GCP_PROJECT" --zone="$GCP_ZONE" --quiet`;
     if (billing === "FLEX_START") {
       driverNotes.push(`Flex-Start VM self-deletes after MAX_RUN (default 4h), but run teardown_cmd as soon as the task or probe ends so you do not pay for idle time.`);
@@ -943,7 +1190,25 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
       driverNotes.push("Disables GPU ECC on first boot for ~10% extra memory bandwidth.");
     }
     if (setupCmd) {
-      driverNotes.push("Run setup_cmd on the VM after provisioning and before serve_cmd; it builds the model-specific llama.cpp engine that serve_cmd runs.");
+      driverNotes.push(isJina
+        ? "Run setup_cmd on the VM after provisioning and before serve_cmd; it downloads model weights and installs the serving dependencies for this Jina recipe."
+        : "Run setup_cmd on the VM after provisioning and before serve_cmd; it builds the model-specific llama.cpp engine that serve_cmd runs.");
+    }
+    if (isJina) {
+      const engLower = String(rec.engine || "").toLowerCase();
+      if (engLower.includes("vllm")) {
+        driverNotes.push("vLLM runs in Docker from vllm/vllm-openai:v0.35.0 with the NVIDIA Container Toolkit; serve_cmd launches it with --gpus all.");
+        if (rec.ghcr_image) {
+          driverNotes.push(`The prebuilt Jina container image ${rec.ghcr_image} packages the same checkpoint and server for registry-based deployments.`);
+        }
+      } else {
+        driverNotes.push("PyTorch and Transformers run from a Python virtualenv installed with the CUDA wheel index matching the recipe engine.");
+      }
+      if (rec.task === "ocr") {
+        driverNotes.push("FastMTP speculative decoding runs inside the vLLM OCR server with FLASHINFER attention and a 32K context window.");
+      } else if (rec.task === "decision") {
+        driverNotes.push("The decision server exposes /v1/decisions and reads marker-token logprobs for one generated token per question; prefix caching keeps repeated state prefixes fast.");
+      }
     }
   }
 
@@ -962,7 +1227,24 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
     usd_hr_ondemand: m.usd_hr_ondemand,
     usd_hr_flex: m.usd_hr_flex,
     usd_hr_spot: m.usd_hr_spot,
-    expected_metrics: modality === "llm"
+    expected_metrics: modality === "jina"
+      ? {
+          throughput: rec.throughput_val,
+          throughput_unit: rec.throughput_unit,
+          concurrency: rec.concurrency,
+          unit_cost_best: getCost("jina", rec, m, "best", "off"),
+          unit_cost_ondemand: getCost("jina", rec, m, "ondemand", "off"),
+          unit_cost_flex: m.usd_hr_flex != null ? getCost("jina", rec, m, "flex", "off") : null,
+          unit_cost_spot: m.usd_hr_spot != null ? getCost("jina", rec, m, "spot", "off") : null,
+          cost_unit: rec.cost_unit,
+          p50_latency_ms: rec.latency_p50_ms,
+          peak_vram_gib: rec.peak_vram_gib,
+          quality_metric: rec.quality_metric,
+          quality_score: rec.quality_score,
+          quality_secondary: rec.quality_secondary,
+          metrics: rec.metrics,
+        }
+      : modality === "llm"
       ? { aa_v5: rec.aa_v5, swe_verified: rec.swe_v, deepswe: rec.deepswe, vision: rec.vision, ctx: rec.ctx, prefill_tps: rec.prefill_short_tps, decode_tps_on: rec.decode_thinking_on_tps, decode_tps_off: rec.decode_thinking_off_tps, usd_per_1m_out: rec.usd_per_m_out_best }
       : modality === "image"
       ? { aa_image_elo: rec.elo, edit: rec.edit, resolution: rec.resolution, steps: rec.steps, sec_per_img: rec.sec_per_img, imgs_per_hr: rec.imgs_per_hr, peak_vram_gib: rec.peak_vram_gib, usd_per_1k_imgs: rec.usd_per_1k_best }
@@ -976,6 +1258,17 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
     teardown_cmd: teardownCmd,
     teardown_required: true,
     ...(cloudrunYaml ? { cloudrun_yaml: cloudrunYaml } : {}),
+    ...(isJina
+      ? {
+          task: rec.task,
+          hf_id: rec.hf_id,
+          ghcr_image: rec.ghcr_image ?? null,
+          dtype: rec.dtype,
+          optimization: rec.optimization,
+          client_cmd: clientCmd,
+          result_file: rec.result_file,
+        }
+      : {}),
     driver_notes: driverNotes,
     interactive_url: `${env.SITE_URL}#${modality}`,
   };
@@ -1058,6 +1351,40 @@ async function handleRpcMessage(msg: any, env: Env): Promise<any | null> {
           result: { contents: [{ uri, mimeType: "text/markdown", text: lines.join("\n") }] },
         };
       }
+      if (uri === "lbhp://frontier/jina") {
+        const front = handleRecommendModel(cat, { modality: "jina", pareto_only: true, limit: 50 });
+        const groups = [
+          { task: "embedding", heading: "## Embeddings" },
+          { task: "reranker", heading: "## Reranker" },
+          { task: "ocr", heading: "## OCR" },
+          { task: "decision", heading: "## Decision" },
+        ];
+        const lines = [
+          "# GCP Jina AI Pareto Frontier",
+          "",
+          "Non-dominated recipes per Jina task on lowest unit cost, highest quality, and highest throughput.",
+        ];
+        for (const g of groups) {
+          const rows = front.results.filter((r: any) => r.task === g.task);
+          lines.push("", g.heading, "");
+          if (!rows.length) {
+            lines.push("No matching recipes.");
+            continue;
+          }
+          lines.push(
+            "| Model | GPU | Optimization | Quality | Throughput | Peak VRAM | Lowest Unit Cost | Recipe ID |",
+            "| --- | --- | --- | ---: | ---: | ---: | ---: | --- |",
+            ...rows.map((r: any) =>
+              `| ${r.model} | ${r.gpu} | ${r.optimization} | ${r.quality_score} ${r.quality_metric} | ${r.throughput_val} ${r.throughput_unit} | ${r.peak_vram_gib} GiB | $${r.unit_cost} ${r.cost_unit_label} | \`${r.recipe_id}\` |`
+            )
+          );
+        }
+        return {
+          jsonrpc: "2.0",
+          id,
+          result: { contents: [{ uri, mimeType: "text/markdown", text: lines.join("\n") }] },
+        };
+      }
       throw new Error(`Unknown resource URI: ${uri}`);
     }
     return {
@@ -1077,8 +1404,8 @@ async function handleRpcMessage(msg: any, env: Env): Promise<any | null> {
   }
 }
 
-type Counts = { llm: number; image: number; video: number; audio: number };
-const FALLBACK_COUNTS: Counts = { llm: 118, image: 25, video: 10, audio: 23 };
+type Counts = { llm: number; image: number; video: number; audio: number; jina: number };
+const FALLBACK_COUNTS: Counts = { llm: 118, image: 25, video: 10, audio: 23, jina: 22 };
 
 function countsFromCatalog(cat: any): Counts {
   return {
@@ -1086,6 +1413,7 @@ function countsFromCatalog(cat: any): Counts {
     image: (cat.media?.image || []).length,
     video: (cat.media?.video || []).length,
     audio: (cat.media?.audio || []).length,
+    jina: (cat.jina || []).length,
   };
 }
 
@@ -1151,13 +1479,13 @@ function mcpDescriptor() {
 }
 
 function renderLlmsTxt(counts: Counts): string {
-  const total = counts.llm + counts.image + counts.video + counts.audio;
+  const total = counts.llm + counts.image + counts.video + counts.audio + counts.jina;
   return [
     "# Low-Budget High-Performance GPU Recipes",
     "",
     `> ${SERVER_DESCRIPTION}`,
     "",
-    `${total} verified GCP GPU serving configs (${counts.llm} LLM, ${counts.image} Image, ${counts.video} Video, ${counts.audio} Audio/TTS), live-synced from catalog.json. Zero credentials: every command uses $ENV_VAR placeholders.`,
+    `${total} verified GCP GPU serving configs (${counts.llm} LLM, ${counts.image} Image, ${counts.video} Video, ${counts.audio} Audio/TTS, ${counts.jina} Jina AI), live-synced from catalog.json. Zero credentials: every command uses $ENV_VAR placeholders.`,
     "",
     `Endpoint: ${ENDPOINT_URL} (Streamable HTTP, no authentication)`,
     `Registry name: ${SERVER_NAME}`,
@@ -1186,13 +1514,14 @@ function renderLlmsTxt(counts: Counts): string {
     "## Tools",
     "",
     "- `list_gpus`: measured GCP GPU tiers, prices by pricing mode, and peak model capability and speed for a modality.",
-    "- `recommend_model`: Pareto-optimal `recipe_id` values for a modality, GPU, budget, and capability constraints, with cost estimates.",
-    "- `get_recipe`: self-contained provisioning, serving, and `teardown_cmd` commands plus `required_env_vars` for one recipe.",
+    "- `recommend_model`: Pareto-optimal `recipe_id` values for a modality, GPU, budget, and capability constraints, with cost estimates. For Jina AI set `modality='jina'` and `jina_task` to embedding, reranker, ocr, or decision.",
+    "- `get_recipe`: self-contained provisioning, serving, and `teardown_cmd` commands plus `required_env_vars` for one recipe across LLM, Image, Video, Audio, and Jina AI.",
     "",
     "## Resources",
     "",
-    "- `lbhp://catalog`: sanitized live catalog of machines and measured configs.",
+    "- `lbhp://catalog`: sanitized live catalog of machines and measured configs across all five modalities.",
     "- `lbhp://frontier/llm`: Markdown table of the AA Index v5.0 vs $/M output tokens frontier.",
+    "- `lbhp://frontier/jina`: Markdown tables of the Jina AI embeddings, reranker, OCR, and decision frontiers.",
     "",
     "## Teardown",
     "",
@@ -1213,7 +1542,7 @@ function renderLlmsTxt(counts: Counts): string {
 }
 
 function landingHtml(counts: Counts): string {
-  const total = counts.llm + counts.image + counts.video + counts.audio;
+  const total = counts.llm + counts.image + counts.video + counts.audio + counts.jina;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -1238,7 +1567,7 @@ a:hover{border-color:var(--ink)}
 </head>
 <body>
 <h1>min<sub><em>cost</em></sub> ( max<sub>perf</sub> ( <i>model</i> ) ) · MCP</h1>
-<p class="p">Remote Streamable HTTP MCP server for autonomous research and RSI agents. Live-synced to ${total} verified GCP GPU serving recipes (${counts.llm} LLM, ${counts.image} Image, ${counts.video} Video, ${counts.audio} Audio/TTS). Zero secrets: all commands use explicit <code>$ENV_VAR</code> placeholders.</p>
+<p class="p">Remote Streamable HTTP MCP server for autonomous research and RSI agents. Live-synced to ${total} verified GCP GPU serving recipes (${counts.llm} LLM, ${counts.image} Image, ${counts.video} Video, ${counts.audio} Audio/TTS, ${counts.jina} Jina AI). Zero secrets: all commands use explicit <code>$ENV_VAR</code> placeholders.</p>
 
 <h2>Endpoint</h2>
 <pre>https://mcp.hanxiao.io/low-budget</pre>
@@ -1261,8 +1590,8 @@ claude mcp add --transport http low-budget https://mcp.hanxiao.io/low-budget
 <table>
   <tr><th>Tool</th><th>Purpose</th></tr>
   <tr><td><code>list_gpus</code></td><td>Survey all 8 GCP GPU tiers (NVIDIA GPU + GCP SKU, VRAM/RAM, OD/Flex/Spot $/h, peak capability).</td></tr>
-  <tr><td><code>recommend_model</code></td><td>Solve min_cost(max_perf(model)) for a modality, GPU, budget, vision/edit/I2V/clone, or context constraint.</td></tr>
-  <tr><td><code>get_recipe</code></td><td>Return self-contained gcloud + server/Python commands or Cloud Run YAML with <code>required_env_vars</code>.</td></tr>
+  <tr><td><code>recommend_model</code></td><td>Solve min_cost(max_perf(model)) for LLM, Image, Video, Audio, or Jina AI embeddings, reranking, OCR, and decision, with GPU, budget, or capability constraints.</td></tr>
+  <tr><td><code>get_recipe</code></td><td>Return self-contained gcloud + server/Python commands or Cloud Run YAML with <code>required_env_vars</code> for any recipe.</td></tr>
 </table>
 
 <h2>Links</h2>
@@ -1331,7 +1660,7 @@ export default {
           endpoint: ENDPOINT_URL,
           catalog_version: cat.schema_version,
           counts,
-          total_recipes: counts.llm + counts.image + counts.video + counts.audio,
+          total_recipes: counts.llm + counts.image + counts.video + counts.audio + counts.jina,
         }, null, 2), { headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
       } catch (e: any) {
         return reply(JSON.stringify({ status: "error", error: String(e) }), {

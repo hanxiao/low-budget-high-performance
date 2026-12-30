@@ -1,0 +1,162 @@
+{
+  "tag": "g4-full-jina-decision-v1-nvfp4",
+  "family": "decision",
+  "model": "jina-decision-v1-nvfp4",
+  "request_model": "jina-decision-v1",
+  "tier": "g4-full",
+  "variant": "nvfp4",
+  "engine": "vllm",
+  "dtype": "nvfp4",
+  "optimization": "prefix-caching, 262k ctx",
+  "timestamp": "2026-12-30T03:38:26Z",
+  "started": "2026-12-30T03:38:26Z",
+  "finished": "2026-12-30T03:39:12Z",
+  "base_url": "http://127.0.0.1:8080",
+  "dry_run": false,
+  "status": "ok",
+  "error": null,
+  "hardware": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "gpu_count": 1,
+    "vram_total_mib": 97887,
+    "vram_total_gib": 95.59,
+    "driver_version": "580.196.07",
+    "peak_vram_mib": 92501,
+    "peak_vram_gib": 90.33,
+    "nvidia_smi": true
+  },
+  "server": {
+    "status": "ok",
+    "ready": true,
+    "model": "jina-decision-v1",
+    "engine": "vllm",
+    "dtype": "bfloat16",
+    "max_model_len": 262144,
+    "max_num_seqs": 64,
+    "max_num_batched_tokens": 4096,
+    "gpu_memory_utilization": 0.94,
+    "enforce_eager": false,
+    "prefix_caching": true,
+    "max_logprobs": 0,
+    "peak_vram_gib": 88.669,
+    "vram_used_gib": 88.669,
+    "vram_total_gib": 95.593
+  },
+  "concurrency": 8,
+  "questions_pack": 8,
+  "state_chars": 3359,
+  "state_est_tokens": 884,
+  "outputs_8q": {
+    "owner_team": {
+      "type": "choice",
+      "argmax": "security",
+      "probabilities": {
+        "platform": 0.42437365651130676,
+        "security": 0.5675406455993652,
+        "billing": 0.0008192338282242417,
+        "support": 0.006044573616236448,
+        "data_engineering": 0.0012217980111017823
+      },
+      "confidence": 0.4594258069992065
+    },
+    "severity": {
+      "type": "choice",
+      "argmax": "sev2",
+      "probabilities": {
+        "sev1": 0.08341138809919357,
+        "sev2": 0.8535177707672119,
+        "sev3": 0.05799820274114609,
+        "sev4": 0.00455765426158905,
+        "sev5": 0.0005150841898284853
+      },
+      "confidence": 0.8168972134590149
+    },
+    "customer_impact": {
+      "type": "choice",
+      "argmax": "partial_outage",
+      "probabilities": {
+        "none": 0.0010456987656652927,
+        "degraded": 0.022131692618131638,
+        "partial_outage": 0.96882164478302,
+        "full_outage": 0.00800101924687624
+      },
+      "confidence": 0.9584288597106934
+    },
+    "root_cause": {
+      "type": "choice",
+      "argmax": "credential_rotation",
+      "probabilities": {
+        "credential_rotation": 0.9966842532157898,
+        "schema_migration": 0.00023383880034089088,
+        "network_partition": 0.00026077101938426495,
+        "disk_exhaustion": 7.310090586543083e-05,
+        "code_regression": 0.0025731532368808985,
+        "upstream_outage": 0.00017485096759628505
+      },
+      "confidence": 0.9960211038589477
+    },
+    "is_security_incident": {
+      "type": "noul",
+      "argmax": true,
+      "p_true": 0.99999917,
+      "probabilities": {
+        "false": 8.3e-07,
+        "true": 0.99999917
+      }
+    },
+    "requires_customer_notification": {
+      "type": "noul",
+      "argmax": true,
+      "p_true": 0.99999654,
+      "probabilities": {
+        "false": 3.46e-06,
+        "true": 0.99999654
+      }
+    },
+    "is_data_loss": {
+      "type": "noul",
+      "argmax": false,
+      "p_true": 1e-07,
+      "probabilities": {
+        "false": 0.9999999,
+        "true": 1e-07
+      }
+    },
+    "recommended_urgency": {
+      "type": "score",
+      "argmax": 3,
+      "score": 3.487954,
+      "confidence": 0.5799257807141203,
+      "probabilities": {
+        "0": 4.74729813504382e-06,
+        "1": 0.00010100845247507095,
+        "2": 0.00785132497549057,
+        "3": 0.49602147936820984,
+        "4": 0.49602147936820984
+      },
+      "num_levels": 5
+    }
+  },
+  "capture_8q_seconds": 0.098,
+  "questions_per_s": 303.29,
+  "requests_per_s": 37.91,
+  "p50_ms": 211.7,
+  "p95_ms": 217.1,
+  "pack8_requests": 1142,
+  "pack8_error_count": 0,
+  "pack8_errors": [],
+  "pack8_input_tok_per_s": 457848.3,
+  "p50_3q_ms": 34.2,
+  "p95_3q_ms": 35.5,
+  "runs_3q": 10,
+  "p50_255opt_ms": 36.5,
+  "p95_255opt_ms": 168.7,
+  "runs_255opt": 5,
+  "questions_per_s_1q": 113.2,
+  "requests_per_s_1q": 113.2,
+  "p50_ms_1q": 72.0,
+  "p95_ms_1q": 75.6,
+  "pack1_requests": 1704,
+  "pack1_error_count": 0,
+  "bench_seconds": 46.069
+}

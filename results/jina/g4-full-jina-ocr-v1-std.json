@@ -1,0 +1,106 @@
+{
+  "tag": "g4-full-jina-ocr-v1-std",
+  "family": "ocr",
+  "model": "jina-ocr-v1",
+  "request_model": "jina-ocr-v1",
+  "tier": "g4-full",
+  "variant": "bf16",
+  "engine": "vllm",
+  "dtype": "bfloat16",
+  "optimization": "standard",
+  "timestamp": "2026-12-30T03:21:56Z",
+  "started": "2026-12-30T03:21:56Z",
+  "finished": "2026-12-30T03:22:18Z",
+  "base_url": "http://127.0.0.1:8080",
+  "dry_run": false,
+  "status": "ok",
+  "error": null,
+  "hardware": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "gpu_count": 1,
+    "vram_total_mib": 97887,
+    "vram_total_gib": 95.59,
+    "driver_version": "580.196.07",
+    "peak_vram_mib": 88005,
+    "peak_vram_gib": 85.94,
+    "nvidia_smi": true
+  },
+  "server": {
+    "status": "ok",
+    "ready": true,
+    "model": "jina-ocr-v1",
+    "engine": "vllm",
+    "fastmtp": false,
+    "num_speculative_tokens": 0,
+    "dtype": "bfloat16",
+    "attention_backend": "FLASHINFER",
+    "max_model_len": 32768,
+    "repetition_detection": {
+      "max_pattern_size": 35,
+      "min_pattern_size": 35,
+      "min_count": 10
+    },
+    "peak_vram_gib": 85.634,
+    "vram_used_gib": 85.634,
+    "vram_total_gib": 95.593
+  },
+  "concurrency": 32,
+  "pages_total": 64,
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "repetition_penalty": 1.05,
+  "prompt": "eval",
+  "pages_dir": "/opt/bench/ocr_pages",
+  "pages_completed": 64,
+  "error_count": 0,
+  "errors": [],
+  "wall_seconds": 19.796,
+  "pages_per_s": 3.233,
+  "out_tok_per_s": 3062.8,
+  "mean_out_tokens_per_page": 947.4,
+  "p50_sec_per_page": 5.971,
+  "p95_sec_per_page": 12.714,
+  "first_5_pages": [
+    {
+      "index": 0,
+      "file": "page_000.png",
+      "markdown": "Figure 3. The decorated fan of an action of $Q(1)^2$ on $\\mathbb{P}^{2|2}$\n\n**Example 4.28.** Let us use Proposition 4.26 and Corollary 4.27 to classify toric supervarieties with supertorus $Q(1)^n$ and underlying variety $\\mathbb{P}^n \\cong X_{\\Sigma}$ for the complete fan whose rays are $\\rho_i = \\mathbb{R}_+ x_i$ for $i = 1, \\ldots, n$ and $\\rho_0 = \\mathbb{R}_+ (-x_1 - \\ldots - x_n)$.\n\nFor $i = 1, \\ldots, n$ , the ray $\\rho_i$ must be decorated by a subspace $V_{\\rho_i}$ such that $[V_{\\rho_i}, V_{\\rho_i}] \\subseteq \\mathbb{C} x_i$ . Hence $V_{\\rho_i} = \\mathbb{C} \\theta_i$ or 0. Likewise, unless $V_{\\rho_0} = 0$ , we have $V_{\\rho_0} = \\mathbb{C}(\\theta_1 \\pm \\theta_2 \\pm \\ldots \\pm \\theta_n)$ for some $2^{n-1}$ choices of $\\pm$ .\n\nIt is straightforward to verify that condition (b) of the definition of a large-orbit decorated fan holds regardless of which subspaces are chosen. We therefore obtain a collection of $2^n (1 + 2^{n-1})$ toric supervarieties which are not equivariantly isomorphic. Many, however, are isomorphic via toric morphisms (to be defined in the following section).\n\nNotice that if all but one of these decorations is nonzero, then the decorated fan describes a supervariety isomorphic to projective superspace $\\mathbb{P}^{n|n}$ . For instance, if $V_{\\rho_i} = \\mathbb{C} \\theta_i$ and $V_{\\rho_0} = 0$ , then the coordinate superalgebras of the affine charts can be written as\n\n$$\\mathbb{C}[t_1, \\ldots, t_n, t_1 \\xi_1, \\ldots, t_n \\xi_n]$$\n\nand\n\n$$\\mathbb{C}[t_i^{-1} t_1, \\ldots, t_i^{-1}, \\ldots, t_i^{-1} t_n \\xi_1, \\ldots, \\xi_i, \\ldots, t_i^{-1} t_n \\xi_n].$$\n\nFigure 3 depicts the corresponding decorated fan for $n = 2$ ,\n\nIf instead we change the decoration of $\\rho_0$ to $\\theta_1 + \\ldots + \\theta_n$ , then the resulting affine charts have coordinate superalgebras\n\n$$\\mathbb{C}[t_1, \\ldots, t_n, t_1 \\xi_1, \\ldots, t_n \\xi_n]$$\n\nand\n\n$$\\mathbb{C}[t_i^{-1} t_1 (1 + \\xi_i \\xi_1), \\ldots, t_i^{-1}, \\ldots, t_i^{-1} t_n (1 + \\xi_i \\xi_n), t_i^{-1} t_1 (\\xi_i - \\xi_1), \\ldots, t_i^{-1} \\xi_i, \\ldots, t_i^{-1} t_n (\\xi_i - \\xi_n)],$$\n\nso the supervariety is decidedly not isomorphic to projective superspace. Figure 4(B) depicts corresponding decorated fan for $n = 1$ .\n\nIn general, when $T = Q(1)^n$ , there are finitely many possible decorations for each ray. Namely, for $\\rho = \\mathbb{R}_+ (a_1 x_1 + \\ldots + a_n x_n)$ , there are $2^{d-1}$ many possible “square root subspaces” $\\mathbb{C}(\\sqrt{a_1} \\theta_1 \\pm \\ldots \\pm \\sqrt{a_n} \\theta_n)$ , where $d$ is the number of indices $i = 1, \\ldots, n$ for which $a_i \\neq 0$ .\n\nThe prior example admitted no issues of compatibility between different rays of the same cone. This is not ordinarily the case; if $\\rho_1 = \\mathbb{R}_+ (a_1 x_1 + \\ldots + a_n x_n)$ and $\\rho_2 = \\mathbb{R}_+ (b_1 x_1 + \\ldots + b_n x_n)$ , compatibility is less common if the linear matroid on the $n$ vectors\n\n$$\\begin{pmatrix} a_1 \\\\ b_1 \\end{pmatrix}, \\ldots, \\begin{pmatrix} a_n \\\\ b_n \\end{pmatrix}$$",
+      "completion_tokens": 1002,
+      "seconds": 7.541,
+      "error": null
+    },
+    {
+      "index": 1,
+      "file": "page_001.png",
+      "markdown": "# Certificat de publicació / Certificado de publicación\n\nLa Agencia de Tecnología y Certificación Electrónica certifica que:\n\nEl document amb títol / El documento con título:\n\nANUNCIO-C9-2022-1285\n\nEl resum del qual, generat amb l’algorisme SHA-256, és / Cuyo resumen o hash generado con el algoritmo SHA-256 es:\n\nwm0+ZT6id6FtQV99ZTUhO0yFeVYBBqGxr7QGMtr\n\nEs troba publicat en la URL / Se encuentra publicado en la URL:\n\nhttps://webges.uv.es/uvTaeWeb/DescargarAnuncio.do?codigo=ANUNCIO-C9-2022-1285\n\nEn la data i hora / En la fecha y hora:\n\n31-03-2022 14:08",
+      "completion_tokens": 196,
+      "seconds": 1.82,
+      "error": null
+    },
+    {
+      "index": 2,
+      "file": "page_002.png",
+      "markdown": "correctly: 'What do you think Jenny will do next?' 'It's hard to tell.' ~ I could tell that he had enjoyed the evening. ~ You can never tell what he's going to say next. ~ I can't tell the difference between Dan's sisters. 4 [T] (used about a thing) to give information to sb: This book will tell you all you need to know. 5 [I] to not keep a secret: Promise you won't tell! 6 [I] ~ (on sb/sth) to have a noticeable effect: I can't run as fast as I could - my age is beginning to tell!\n\n**IMP** all told with everyone or everything counted and included\n\n(I'll) tell you what (informal) used to introduce a suggestion: I'll tell you what - let's ask Diane to take us. I told you (so) (informal) I warned you that this would happen\n\ntell A and B apart → APART\n\ntell the time to read the time from a clock or watch\n\n**PHRY** tell sb off (for sth/for doing sth) to speak to sb angrily because they have done sth wrong: The teacher told me off for not doing my homework.\n\ntell on sb to tell a parent, teacher, etc. about sth bad that sb has done\n\ntelling /'telɪŋ/ *adj.* 1 showing, without intending to, what sb/sth is really like: The number of homeless people is a telling comment on today's society. 2 having a great effect: That's quite a telling argument.\n\ntelltale /'teltel/ *adj.* giving information about sth secret or private: He said he was fine, but there were telltale signs of worry on his face.\n\ntellurium /te'ljuərɪəm/ *noun* [U] (symbol Te) (CHEMISTRY) a chemical element. Tellurium is a shiny silver-white substance that breaks easily, found in SULPHIDE ORES. 0 For more information on the periodic table of elements, look at pages R34-5.\n\ntelly /'teli/ (*pl.* tellies) (BrE, informal) = TELEVISION\n\ntelnet /'telnet/ *noun* [U] (COMPUTING) a computer system which allows you to use data and programs on another computer; a connection made using this system ➤ telnet verb (telnetting; telnetted) [T]\n\ntemp¹ /temp/ *noun* [C] (informal) a temporary employee, especially in an office, who works somewhere for a short period of time when sb else is ill or on holiday ➤ temp verb [I]\n\ntemp² *abbr.* temperature: temp 15 °C\n\ntemper /'tempə(r)/ *noun* 1 [C,U] if you have a temper you get angry very easily: Be careful of Paul. He's got quite a temper! ~ You must learn to control your temper. 2 [C] the way you are feeling at a particular time: It's no use talking to him when he's in a bad temper. STM mood\n\n**IMP** in a temper feeling very angry and not controlling your behaviour\n\nkeep/lose your temper to stay calm/to become angry ➤ look at bad-tempered\n\ntemperament /'temprəmənt/ *noun* [C,U] a person's character, especially as it affects the way they behave and feel: to have an artistic/a fiery/a calm temperament\n\ntemperamental /,temprə'mentl/ *adj.* often and suddenly changing the way you behave or feel\n\ntemperate /'tempərət/ *adj.* (used about a climate) not very hot and not very cold\n\ntemperature w-0 /'temprətʃə(r)/ *noun* 1 [C,U] how hot or cold sth is: Heat the oven to a temperature of 200°C. ~ a high/low temperature ~ an increase in temperature 2 [C] how hot or cold a person's body is\n\n**IMP** have a temperature (HEALTH) (used about a person) to be hotter than normal because you are ill take sb's temperature (HEALTH) to measure the\n\ntemperature of sb's body with a special instrument (a thermometer)\n\ntemplate /'templɛt/ *noun* [C] 1 a shape cut out of a hard material, used as a model for producing exactly the same shape many times in another material 2 a thing that is used as a model for producing other similar examples: If you need to write a lot of similar letters, set up a template on your computer.\n\ntemple /'templ/ *noun* [C] 1 (RELIGION) a building where people pray to a god or gods: a Buddhist/ Hindu temple 2 (ANATOMY) one of the flat parts on each side of your FOREHEAD ➤ picture on page 80\n\ntempo /'tempəʊ/ *noun* (*pl.* tempos /'tempəʊz/) 1 [sing., U] the speed of an activity or event 2 [C,U] (MUSIC) the speed of a piece of music: a fast/slow tempo\n\ntemporary w-0 AW /'temprəri/ *adj.* lasting for a short time; not permanent: a temporary job ~ This arrangement is only temporary. ➤ temporarily /'temprəri/ *adv.*\n\ntempt /tempt/ *verb* [T] ~ sb (into sth/into doing sth); ~ sb (to do sth) to try to persuade or attract sb to do sth, even if it is wrong: His dream of riches had tempted him into a life of crime. ~ She was tempted to stay in bed all morning.\n\ntemptation /temp'teɪʃn/ *noun* 1 [U] a feeling that you want to do sth, even if you know that it is wrong: I managed to resist the temptation to tell him what I really thought. ~ She wanted a cigarette badly, but didn't give in to temptation. 2 [C] a thing that attracts you to do sth wrong or silly: All that money is certainly a big temptation.\n\ntempting /'temptɪŋ/ *adj.* attractive in a way that makes you want to do or have sth: a tempting offer\n\nten /ten/ *number* 10\n\ntenacious /tə'neɪʃəs/ *adj.* not likely to give up or let sth go; determined ➤ tenacity /tə'næsəti/ *noun* [U]\n\ntenancy /'tenənsi/ *noun* [C,U] (*pl.* tenancies) the use of a room, flat, building or piece of land, for which you pay rent to the owner: a six-month tenancy ~ It says in the tenancy agreement that you can't keep pets.\n\ntenant /'tenənt/ *noun* [C] a person who pays money (rent) to the owner of a room, flat, building or piece of land so that they can live in it or use it: They had evicted their tenants for non-payment of rent. ~ tenant farmers (= ones who do not own their own farms) ➤ look at landlady, landlord\n\ntend w-0 /tend/ *verb* 1 [I] ~ to do sth to usually do or be sth: Women tend to live longer than men. ~ There tends to be a lot of heavy traffic on that road. ~ My brother tends to talk a lot when he's nervous. 2 [I] used for giving your opinion in a polite way: I tend to think that we shouldn't interfere. 3 [I,T] (*formal*) ~ (to) sb/sth to look after sb/sth: Paramedics tended (to) the injured.\n\ntendency w-0 /'tendənsi/ *noun* [C] (*pl.* tendencies) a ~ (to do sth/towards sth) something that a person or thing usually does; a way of behaving: They both have a tendency to be late for appointments. ~ The dog began to show vicious tendencies. ~ She seems to have a tendency towards depression.\n\ntender¹ /'tendə(r)/ *adj.* 1 kind and loving: tender words/looks/kisses 2 (used about food) soft and easy to cut or bite; not tough: The meat should be nice and",
+      "completion_tokens": 1807,
+      "seconds": 12.83,
+      "error": null
+    },
+    {
+      "index": 3,
+      "file": "page_003.png",
+      "markdown": "# Incremental Coordination: Attention-Centric Speech Production in a Physically Situated Conversational Agent\n\nZhou Yu¹\nCarnegie Mellon University\n5000 Forbes Avenue\nPittsburgh, PA\n15213\nzhouyu@cs.cmu.edu\n\nDan Bohus\nMicrosoft Research\nOne Microsoft Way\nRedmond, WA\n98052\ndbohus@microsoft.com\n\nEric Horvitz\nMicrosoft Research\nOne Microsoft Way\nRedmond, WA\n98052\nhorvitz@microsoft.com\n\n## Abstract\n\nInspired by studies of human-human conversations, we present methods for incrementally coordinating speech production with listeners’ visual foci of attention. We introduce a model that considers the demands and availability of listeners’ attention at the onset and throughout the production of system utterances, and that incrementally coordinates speech synthesis with the listener’s gaze. We present an implementation and deployment of the model in a physically situated dialog system and discuss lessons learned.\n\n## 1 Introduction\n\nParticipants in a conversation coordinate with one another on producing turns, and often co-produce language by using verbal and non-verbal signals, including gaze, gestures, prosody and grammatical structures. Among these signals, patterns of attention play an important role.\n\nGoodwin (1981) highlights a variety of coordination mechanisms that speakers use to achieve *mutual orientation* at the beginning and throughout turns, such as pausing, adding phrasal breaks, lengthening spoken units, and even changing the structure of the sentence on the fly to secure the listener’s attention. His work suggests that, beyond a simple errors-in-production view, “disfluencies” help to coordinate on turns, and generally facilitate co-production among speakers and listeners. Goodwin (1981) presents sample snippets of conversations recorded in the wild, annotated to show when the gaze of a listener turns to meet\n\nthe gaze of the speaker (marked with *) and when mutual gaze is maintained (marked with an underline). In the examples reproduced below from Goodwin’s work, pauses and repeats are used to align grammatical sentences with a listener’s gaze:\n\nAnyway, Uh:, We went *t- I went ta bed\n\nRestarts can be used as a means of aligning the timing of a full grammatical utterance with the start of the process by which gaze is moving towards the speaker (process indicated by the broken underline), as in the following:\n\nShe- she’s reaching the p- she’s at the *point I’m\n\nWhile most work to date in spoken dialog systems has focused on the acoustic channel in physically situated multimodal systems, an opportunity arises to use vision to take the participants’ attention into account when coordinating on the production of system utterances. We investigate this direction and introduce a model that incrementally coordinates language production and speech synthesis with the listeners’ foci of attention. The model centers on computing whether the listener’s attention matches a set of attentional demands for the utterance at hand. When attentional demands are not met, the model triggers a sequence of linguistic devices in an attempt to recover the listener’s attention and to coordinate the system’s speech with it. We introduce and demonstrate the promise of incremental coordination of language production with attention in situated systems.\n\nFollowing a brief review of related work, we describe the proposed approach in more detail in Section 3. In Section 4, we discuss lessons learned\n\n¹ Research conducted during an internship at Microsoft Research",
+      "completion_tokens": 690,
+      "seconds": 5.245,
+      "error": null
+    },
+    {
+      "index": 4,
+      "file": "page_004.png",
+      "markdown": "31. May 23 1914.\n\nBangor, Pa. May 22. nd\n\nDear Sir\n\nI am one of P. E. Sickle's old Regt & Brigade I served through all of the civil war. During the 5 years I was with Gen Sickle when he lost his dog. Then he left us. I regret your absence from this country. But by your trip to S. A. I saw me Pynchott here & had a little talk with him about you & the political situation of the country I am with you for the election of Zifford Pynchott as U.S. Senator. One loan there must be repeated, as we are deprived of nothing for whoever we desire at the Perimeters. if you come to Easton or Bangor Pa I would like to see you. Address 2 Smartet St, Bangor Yours very Resp. Caleb Aven",
+      "completion_tokens": 187,
+      "seconds": 2.08,
+      "error": null
+    }
+  ],
+  "bench_seconds": 21.349
+}

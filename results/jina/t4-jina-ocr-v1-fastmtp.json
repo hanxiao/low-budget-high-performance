@@ -1,0 +1,109 @@
+{
+  "tag": "t4-jina-ocr-v1-fastmtp",
+  "family": "ocr",
+  "model": "jina-ocr-v1",
+  "request_model": "jina-ocr-v1",
+  "tier": "t4",
+  "variant": "fastmtp",
+  "engine": "vllm",
+  "dtype": "float16",
+  "optimization": "fastmtp-k3 fp16 TRITON_ATTN enforce-eager",
+  "timestamp": "2026-12-30T04:26:46Z",
+  "started": "2026-12-30T04:26:46Z",
+  "finished": "2026-12-30T04:43:27Z",
+  "base_url": "http://127.0.0.1:8080",
+  "dry_run": false,
+  "status": "ok",
+  "error": null,
+  "hardware": {
+    "gpu": "Tesla T4",
+    "gpu_count": 1,
+    "vram_total_mib": 16384,
+    "vram_total_gib": 16.0,
+    "driver_version": "580.196.07",
+    "peak_vram_mib": 14917,
+    "peak_vram_gib": 14.57,
+    "nvidia_smi": true
+  },
+  "server": {
+    "status": "ok",
+    "ready": true,
+    "model": "jina-ocr-v1",
+    "engine": "vllm",
+    "fastmtp": true,
+    "num_speculative_tokens": 3,
+    "dtype": "float16",
+    "attention_backend": "TRITON_ATTN",
+    "max_model_len": 8192,
+    "repetition_detection": {
+      "max_pattern_size": 35,
+      "min_pattern_size": 35,
+      "min_count": 10
+    },
+    "peak_vram_gib": 14.093,
+    "vram_used_gib": 14.093,
+    "vram_total_gib": 16.0
+  },
+  "concurrency": 16,
+  "pages_total": 16,
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "repetition_penalty": 1.05,
+  "prompt": "eval",
+  "pages_dir": "/opt/ocr_pages_16",
+  "pages_completed": 14,
+  "error_count": 2,
+  "errors": [
+    "TimeoutError: timed out",
+    "TimeoutError: timed out"
+  ],
+  "wall_seconds": 900.296,
+  "pages_per_s": 0.016,
+  "out_tok_per_s": 11.5,
+  "mean_out_tokens_per_page": 738.1,
+  "p50_sec_per_page": 455.98,
+  "p95_sec_per_page": 797.535,
+  "first_5_pages": [
+    {
+      "index": 0,
+      "file": "page_000.png",
+      "markdown": "Figure 3. The decorated fan of an action of $Q(1)^2$ on $\\mathbb{P}^{2|2}$\n\n**Example 4.28.** Let us use Proposition 4.26 and Corollary 4.27 to classify toric supervarieties with supertorus $Q(1)^n$ and underlying variety $\\mathbb{P}^n \\cong X_{\\Sigma}$ for the complete fan whose rays are $\\rho_i = \\mathbb{R}_+ x_i$ for $i = 1, \\ldots, n$ and $\\rho_0 = \\mathbb{R}_+ (-x_1 - \\ldots - x_n)$.\n\nFor $i = 1, \\ldots, n$ , the ray $\\rho_i$ must be decorated by a subspace $V_{\\rho_i}$ such that $[V_{\\rho_i}, V_{\\rho_i}] \\subseteq \\mathbb{C} x_i$ . Hence $V_{\\rho_i} = \\mathbb{C} \\theta_i$ or 0. Likewise, unless $V_{\\rho_0} = 0$ , we have $V_{\\rho_0} = \\mathbb{C}(\\theta_1 \\pm \\theta_2 \\pm \\ldots \\pm \\theta_n)$ for some $2^{n-1}$ choices of $\\pm$ .\n\nIt is straightforward to verify that condition (b) of the definition of a large-orbit decorated fan holds regardless of which subspaces are chosen. We therefore obtain a collection of $2^n (1 + 2^{n-1})$ toric supervarieties which are not equivariantly isomorphic. Many, however, are isomorphic via toric morphisms (to be defined in the following section).\n\nNotice that if all but one of these decorations is nonzero, then the decorated fan describes a supervariety isomorphic to projective superspace $\\mathbb{P}^{n|n}$ . For instance, if $V_{\\rho_i} = \\mathbb{C} \\theta_i$ and $V_{\\rho_0} = 0$ , then the coordinate superalgebras of the affine charts can be written as\n\n$$\\mathbb{C}[t_1, \\ldots, t_n, t_1 \\xi_1, \\ldots, t_n \\xi_n]$$\n\nand\n\n$$\\mathbb{C}[t_i^{-1} t_1, \\ldots, t_i^{-1}, \\ldots, t_i^{-1} t_n \\xi_1, \\ldots, \\xi_i, \\ldots, t_i^{-1} t_n \\xi_n].$$\n\nFigure 3 depicts the corresponding decorated fan for $n = 2$ ,\n\nIf instead we change the decoration of $\\rho_0$ to $\\theta_1 + \\ldots + \\theta_n$ , then the resulting affine charts have coordinate superalgebras\n\n$$\\mathbb{C}[t_1, \\ldots, t_n, t_1 \\xi_1, \\ldots, t_n \\xi_n]$$\n\nand\n\n$$\\mathbb{C}[t_i^{-1} t_1 (1 + \\xi_i \\xi_1), \\ldots, t_i^{-1}, \\ldots, t_i^{-1} t_n (1 + \\xi_i \\xi_n), t_i^{-1} t_1 (\\xi_i - \\xi_1), \\ldots, t_i^{-1} \\xi_i, \\ldots, t_i^{-1} t_n (\\xi_i - \\xi_n)],$$\n\nso the supervariety is decidedly not isomorphic to projective superspace. Figure 4(B) depicts corresponding decorated fan for $n = 1$ .\n\nIn general, when $T = Q(1)^n$ , there are finitely many possible decorations for each ray. Namely, for $\\rho = \\mathbb{R}_+ (a_1 x_1 + \\ldots + a_n x_n)$ , there are $2^{d-1}$ many possible “square root subspaces” $\\mathbb{C}(\\sqrt{a_1} \\theta_1 \\pm \\ldots \\pm \\sqrt{a_n} \\theta_n)$ , where $d$ is the number of indices $i = 1, \\ldots, n$ for which $a_i \\neq 0$ .\n\nThe prior example admitted no issues of compatibility between different rays of the same cone. This is not ordinarily the case; if $\\rho_1 = \\mathbb{R}_+ (a_1 x_1 + \\ldots + a_n x_n)$ and $\\rho_2 = \\mathbb{R}_+ (b_1 x_1 + \\ldots + b_n x_n)$ , compatibility is less common if the linear matroid on the $n$ vectors\n\n$$\\begin{pmatrix} a_1 \\\\ b_1 \\end{pmatrix}, \\ldots, \\begin{pmatrix} a_n \\\\ b_n \\end{pmatrix}$$",
+      "completion_tokens": 1002,
+      "seconds": 286.788,
+      "error": null
+    },
+    {
+      "index": 1,
+      "file": "page_001.png",
+      "markdown": "# Certificat de publicació / Certificado de publicación\n\nLa Agencia de Tecnología y Certificación Electrónica certifica que:\n\nEl document amb títol / El documento con título:\n\nANUNCIO-C9-2022-1285\n\nEl resum del qual, generat amb l’algorisme SHA-256, és / Cuyo resumen o hash generado con el algoritmo SHA-256 es:\n\nwm0+ZT6id6FtQV99ZTUhO0yFeVYBBqGxr7QGMtr\n\nEs troba publicat en la URL / Se encuentra publicado en la URL:\n\nhttps://webges.uv.es/uvTaeWeb/DescargarAnuncio.do?codigo=ANUNCIO-C9-2022-1285\n\nEn la data i hora / En la fecha y hora:\n\n31-03-2022 14:08",
+      "completion_tokens": 196,
+      "seconds": 95.532,
+      "error": null
+    },
+    {
+      "index": 2,
+      "file": "page_002.png",
+      "markdown": null,
+      "completion_tokens": 0,
+      "seconds": 900.282,
+      "error": "TimeoutError: timed out"
+    },
+    {
+      "index": 3,
+      "file": "page_003.png",
+      "markdown": "# Incremental Coordination: Attention-Centric Speech Production in a Physically Situated Conversational Agent\n\nZhou Yu¹\nCarnegie Mellon University\n5000 Forbes Avenue\nPittsburgh, PA\n15213\nzhouyu@cs.cmu.edu\n\nDan Bohus\nMicrosoft Research\nOne Microsoft Way\nRedmond, WA\n98052\ndbohus@microsoft.com\n\nEric Horvitz\nMicrosoft Research\nOne Microsoft Way\nRedmond, WA\n98052\nhorvitz@microsoft.com\n\n## Abstract\n\nInspired by studies of human-human conversations, we present methods for incrementally coordinating speech production with listeners’ visual foci of attention. We introduce a model that considers the demands and availability of listeners’ attention at the onset and throughout the production of system utterances, and that incrementally coordinates speech synthesis with the listener’s gaze. We present an implementation and deployment of the model in a physically situated dialog system and discuss lessons learned.\n\n## 1 Introduction\n\nParticipants in a conversation coordinate with one another on producing turns, and often co-produce language by using verbal and non-verbal signals, including gaze, gestures, prosody and grammatical structures. Among these signals, patterns of attention play an important role.\n\nGoodwin (1981) highlights a variety of coordination mechanisms that speakers use to achieve *mutual orientation* at the beginning and throughout turns, such as pausing, adding phrasal breaks, lengthening spoken units, and even changing the structure of the sentence on the fly to secure the listener’s attention. His work suggests that, beyond a simple errors-in-production view, “disfluencies” help to coordinate on turns, and generally facilitate co-production among speakers and listeners. Goodwin (1981) presents sample snippets of conversations recorded in the wild, annotated to show when the gaze of a listener turns to meet\n\nthe gaze of the speaker (marked with *) and when mutual gaze is maintained (marked with an underline). In the examples reproduced below from Goodwin’s work, pauses and repeats are used to align grammatical sentences with a listener’s gaze:\n\nAnyway, Uh:, We went *t- I went ta bed\n\nRestarts can be used as a means of aligning the timing of a full grammatical utterance with the start of the process by which gaze is moving towards the speaker (process indicated by the broken underline), as in the following:\n\nShe- she’s reaching the p- she’s at the *point I’m\n\nWhile most work to date in spoken dialog systems has focused on the acoustic channel in physically situated multimodal systems, an opportunity arises to use vision to take the participants’ attention into account when coordinating on the production of system utterances. We investigate this direction and introduce a model that incrementally coordinates language production and speech synthesis with the listeners’ foci of attention. The model centers on computing whether the listener’s attention matches a set of attentional demands for the utterance at hand. When attentional demands are not met, the model triggers a sequence of linguistic devices in an attempt to recover the listener’s attention and to coordinate the system’s speech with it. We introduce and demonstrate the promise of incremental coordination of language production with attention in situated systems.\n\nFollowing a brief review of related work, we describe the proposed approach in more detail in Section 3. In Section 4, we discuss lessons learned\n\n¹ Research conducted during an internship at Microsoft Research",
+      "completion_tokens": 690,
+      "seconds": 264.928,
+      "error": null
+    },
+    {
+      "index": 4,
+      "file": "page_004.png",
+      "markdown": "31. May 23 1914.\n\nBangor, Pa. May 22. nd\n\nDear Sir\n\nI am one of P. E. Sickle's old Regt & Brigade I served through all of the civil war. During the 5 years I was with Gen Sickle when he lost his dog. Then he left us. I regret your absence from this country. During your trip to S. A. I saw Mr Pinchott here & had a little talk with him about you & the political situation of the country I am with you for the election of Clifford Pinchott as U.S. Senator. One loan there must be repeated, as we are deprived of nothing for whoever we desire at the Perimeters. if you come to Easton or Bangor Pa I would like to see you. Address 2 Smartet St, Bangor Yours very Resp. Caleb Ayer",
+      "completion_tokens": 184,
+      "seconds": 179.517,
+      "error": null
+    }
+  ],
+  "bench_seconds": 1000.877
+}

@@ -29,6 +29,7 @@ TIER="${TIER:?TIER required: t4 | l4 | g4-quarter | g4-half | g4-full | a100}"
 PROV="${PROV:-}"          # STANDARD | SPOT | FLEX_START (defaults by tier)
 MAX_RUN="${MAX_RUN:-4h}"  # for FLEX_START
 MODELS="${MODELS:-}"
+LABELS="${LABELS:-}"       # optional GCE labels, e.g. jdh-run=abc123
 ZONES_OVERRIDE="${ZONES:-}"
 ENGINE_URL="${ENGINE_URL:-https://github.com/unslothai/llama.cpp/releases/download/b13171-mix-8dc11a8/app-b13171-mix-8dc11a8-linux-x64-cuda12-portable.tar.gz}"
 GRID_DRIVER_GCS="${GRID_DRIVER_GCS:-gs://gce-nvidia-vgpu-drivers/G4_VGPU/NVIDIA-Linux-x86_64-580.159.03-grid-gcp.run}"
@@ -240,7 +241,7 @@ for z in "${ZONES[@]}"; do
     --image-family="$IMG_FAMILY" --image-project="$IMG_PROJECT" \
     --boot-disk-size="$DISK" --boot-disk-type="$DISK_TYPE" \
     --maintenance-policy=TERMINATE --scopes=cloud-platform \
-    "${META_ARGS[@]}" --tags=lbhp \
+    "${META_ARGS[@]}" --tags=lbhp ${LABELS:+--labels="$LABELS"} \
     --format="value(name,zone,networkInterfaces[0].accessConfigs[0].natIP)"; then
     CREATED_ZONE="$z"
     break

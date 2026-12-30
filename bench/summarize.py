@@ -60,12 +60,44 @@ def validate_catalog(path="catalog.json"):
                 errors.append(f"{r['id']}: missing {r['result_file']}")
             if f"`{r['id']}`" not in media_doc:
                 errors.append(f"{r['id']}: missing from recipes/media.md")
+    # 3. Validate all Jina AI recipes
+    jina_recs = cat.get("jina") or []
+    jina_doc = open("recipes/jina.md").read() if os.path.exists("recipes/jina.md") else ""
+    jina_metric = {
+        "embedding": "tok_per_s_bulk",
+        "reranker": "pairs_per_s_50t",
+        "ocr": "pages_per_s",
+        "decision": "questions_per_s",
+    }
+    for r in jina_recs:
+        if not os.path.exists(r["result_file"]):
+            errors.append(f"{r['id']}: missing {r['result_file']}")
+        else:
+            raw = json.load(open(r["result_file"]))
+            key = jina_metric.get(r["task"])
+            if key:
+                measured = raw.get(key)
+                if measured is None or abs(float(measured) - float(r["throughput_val"])) > 0.01:
+                    errors.append(f"{r['id']}: throughput mismatch {r['throughput_val']} vs {key}={measured}")
+            recomputed = round(
+                r["usd_hr_best"] / (r["throughput_val"] * 3600 / r["cost_divisor"]), 4
+            )
+            if recomputed != r["unit_cost_best"]:
+                errors.append(
+                    f"{r['id']}: unit_cost_best {r['unit_cost_best']} != recomputed {recomputed}"
+                )
+        if f"`{r['id']}`" not in jina_doc:
+            errors.append(f"{r['id']}: missing from recipes/jina.md")
     if errors:
         print("CATALOG VALIDATION FAILED:", file=sys.stderr)
         for e in errors:
             print("  -", e, file=sys.stderr)
         return 1
-    print(f"OK: all {len(cat['recipes'])} LLM + {media_cnt} media ({len(cat['recipes'])+media_cnt} total) recipes match raw results and recipes/*.md")
+    print(
+        f"OK: all {len(cat['recipes'])} LLM + {media_cnt} media "
+        f"({len(cat['recipes'])+media_cnt+len(jina_recs)} total) + {len(jina_recs)} Jina AI recipes "
+        "match raw results and recipes/*.md"
+    )
     return 0
 
 

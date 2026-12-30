@@ -124,3 +124,90 @@ for sec_key, sec_title, hdr, row_fn in [
 with open(os.path.join(ROOT, "recipes/media.md"), "w") as f:
     f.write("\n".join(m_lines))
 print(f"synced recipes/media.md ({sum(len(v) for v in cat['media'].values())} recipes)")
+
+# Regenerate recipes/jina.md from catalog.json["jina"]
+jina_recipes = cat.get("jina") or []
+j_lines = [
+    "# Jina AI model recipes\n",
+    "22 verified GCP GPU configurations across four Jina AI model families: multimodal embeddings, listwise reranking, document OCR, and the decision model. Measured 2026-12-29. Unit cost is `usd_hr / (throughput * 3600 / cost_divisor)` at us-central1 rates.\n",
+    "Embeddings and reranking run `jina/serve_transformers.py` on PyTorch 2.8.0 with Transformers. OCR and decision run `jina/serve_ocr_fastmtp.py` and `jina/serve_decision.py` on `vllm/vllm-openai:v0.35.0`, installed by `jina/setup_docker.sh`.\n",
+]
+
+JINA_SECTIONS = [
+    (
+        "embedding",
+        "## Multimodal embeddings\n",
+        "| Recipe ID | Model | GPU (GCP SKU) | Dtype | Optimization | Conc | tok/s | Peak VRAM | Lowest $/1M tok | 5-Bench | Context |",
+        "| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        lambda r: (
+            f"| `{r['id']}` | {r['model']} | {r['gpu_name']} ({r['gcp_short']}) | {r['dtype']} | "
+            f"{r['optimization']} | {r['concurrency']} | {r['throughput_val']:.1f} | {r['peak_vram_gib']:.2f} GB | "
+            f"${r['unit_cost_best']:.4f} | {r['quality_score']} | {r['ctx']:,} |"
+        ),
+    ),
+    (
+        "reranker",
+        "## Listwise reranking\n",
+        "| Recipe ID | Model | GPU (GCP SKU) | Dtype | Optimization | pairs/s 50t | pairs/s 256t | pairs/s 500t | Peak VRAM | Lowest $/1M pairs | BEIR |",
+        "| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        lambda r: (
+            f"| `{r['id']}` | {r['model']} | {r['gpu_name']} ({r['gcp_short']}) | {r['dtype']} | "
+            f"{r['optimization']} | {r['throughput_val']:.2f} | {r['metrics']['pairs_per_s_256t']:.2f} | "
+            f"{r['metrics']['pairs_per_s_500t']:.2f} | {r['peak_vram_gib']:.2f} GB | "
+            f"${r['unit_cost_best']:.4f} | {r['quality_score']} |"
+        ),
+    ),
+    (
+        "ocr",
+        "## Document OCR\n",
+        "| Recipe ID | Model | GPU (GCP SKU) | Dtype | Optimization | Conc | pages/s | Out tok/s | p50 s/page | Peak VRAM | Lowest $/1k pages | olmOCR-Bench |",
+        "| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        lambda r: (
+            f"| `{r['id']}` | {r['model']} | {r['gpu_name']} ({r['gcp_short']}) | {r['dtype']} | "
+            f"{r['optimization']} | {r['concurrency']} | {r['throughput_val']:.3f} | "
+            f"{r['metrics']['out_tok_per_s']:.1f} | {r['latency_p50_ms'] / 1000:.2f} | {r['peak_vram_gib']:.2f} GB | "
+            f"${r['unit_cost_best']:.4f} | {r['quality_score']} |"
+        ),
+    ),
+    (
+        "decision",
+        "## Decision model\n",
+        "| Recipe ID | Model | GPU (GCP SKU) | Dtype | Optimization | Context | q/s | 1q q/s | p50 ms | Peak VRAM | Lowest $/1M q | Decision Idx |",
+        "| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        lambda r: (
+            f"| `{r['id']}` | {r['model']} ({r['metrics']['quant'].upper()}) | {r['gpu_name']} ({r['gcp_short']}) | "
+            f"{r['dtype']} | {r['optimization']} | {r['ctx']:,} | {r['throughput_val']:.2f} | "
+            f"{r['metrics']['questions_per_s_1q']:.2f} | {r['latency_p50_ms']:.1f} | {r['peak_vram_gib']:.2f} GB | "
+            f"${r['unit_cost_best']:.4f} | {r['quality_score']} |"
+        ),
+    ),
+]
+
+for task_key, title, header, rule, row_fn in JINA_SECTIONS:
+    recs = [r for r in jina_recipes if r["task"] == task_key]
+    recs.sort(key=lambda r: (r["unit_cost_best"], r["id"]))
+    j_lines.append(title)
+    j_lines.append(header)
+    j_lines.append(rule)
+    for r in recs:
+        j_lines.append(row_fn(r))
+    j_lines.append("")
+    for r in recs:
+        j_lines.append(f"### `{r['id']}` ({r['model']} on {r['gpu_name']})\n")
+        j_lines.append("```bash")
+        j_lines.append("# 1. Provision VM")
+        j_lines.append(r["launch_cmd"])
+        j_lines.append("")
+        j_lines.append("# 2. Install runtime and fetch weights")
+        j_lines.append(r["setup_cmd"])
+        j_lines.append("")
+        j_lines.append("# 3. Start server on port 8080")
+        j_lines.append(r["serve_cmd"])
+        j_lines.append("")
+        j_lines.append("# 4. Smoke test")
+        j_lines.append(r["client_cmd"])
+        j_lines.append("```\n")
+
+with open(os.path.join(ROOT, "recipes/jina.md"), "w") as f:
+    f.write("\n".join(j_lines))
+print(f"synced recipes/jina.md ({len(jina_recipes)} recipes)")

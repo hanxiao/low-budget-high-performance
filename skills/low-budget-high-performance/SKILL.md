@@ -1,12 +1,12 @@
 ---
 name: low-budget-high-performance
-description: Find the cheapest verified GCP GPU tier and self-contained serving recipe for open-weight LLM, Image, Video, and Audio models through the low-budget-high-performance MCP server.
+description: Find the cheapest verified GCP GPU tier and self-contained serving recipe for open-weight LLM, Image, Video, Audio, and Jina AI models through the low-budget-high-performance MCP server.
 compatibility: Requires HTTPS access to https://mcp.hanxiao.io/low-budget from an MCP client with Streamable HTTP support, or curl for JSON-RPC.
 ---
 
 # Low-Budget High-Performance GPU Recipes
 
-Remote Streamable HTTP MCP server exposing a live GCP GPU Pareto frontier and secret-free serving recipes across LLM, Image, Video, and Audio. Every returned command uses `$ENV_VAR` placeholders and carries a `required_env_vars` checklist.
+Remote Streamable HTTP MCP server exposing a live GCP GPU Pareto frontier and secret-free serving recipes across LLM, Image, Video, Audio, and Jina AI. Every returned command uses `$ENV_VAR` placeholders and carries a `required_env_vars` checklist.
 
 ## When to use
 
@@ -66,19 +66,21 @@ Send JSON-RPC over `POST` to `https://mcp.hanxiao.io/low-budget` with `Content-T
 
 ## Key parameters
 
-- `modality`: `llm`, `image`, `video`, or `audio`.
-- `task`: preset that sets modality, filters, and ranking, for example `coding`, `reasoning`, `vision`, `long_context`, `image_edit`, `video_i2v`, `tts`, `voice_clone`, `music`.
+- `modality`: `llm`, `image`, `video`, `audio`, or `jina`.
+- `task`: preset that sets modality, filters, and ranking, for example `coding`, `reasoning`, `vision`, `long_context`, `image_edit`, `video_i2v`, `tts`, `voice_clone`, `music`, `embedding`, `reranking`, `ocr`, `decision`. The last four set modality `jina` and rank the matching Jina AI family.
+- `jina_task`: filter Jina AI recipes by `embedding`, `reranker`, `ocr`, or `decision`.
 - `pricing`: `best` (lowest listed GCP rate per machine config), `ondemand`, `flex`, or `spot`.
 - `gpu`, `max_vram_gb`, `max_usd_hr`, `serverless_only`, `engine`: hardware and cost filters.
 - `needs_vision`, `needs_edit`, `needs_i2v`, `needs_clone`, `audio_type`, `min_ctx`, `min_aa_v5`, `min_decode_tps`, `min_elo`: capability floors.
 - `thinking`, `pareto_only`, `limit`: ranking switches and result cap.
-- `est_hours`, `est_output_tokens_m`, `est_images`, `est_video_minutes`, `est_audio_hours`: workload cost estimates.
+- `est_hours`, `est_output_tokens_m`, `est_images`, `est_video_minutes`, `est_audio_hours`, `est_embed_tokens_m`, `est_rerank_pairs_m`, `est_ocr_pages`, `est_decisions_m`: workload cost estimates.
 - `billing`, `port`: override VM provisioning mode or the LLM server port in `get_recipe`.
 
 ## Resources
 
 - `lbhp://catalog`: sanitized live catalog of machines and measured configurations for all modalities.
 - `lbhp://frontier/llm`: compact Markdown table of the AA Index v5.0 vs `$/M` output tokens frontier.
+- `lbhp://frontier/jina`: compact Markdown frontier table for Jina AI embeddings, reranker, OCR, and decision recipes.
 
 ## Environment placeholders
 

@@ -1,0 +1,167 @@
+{
+  "tag": "g4-quarter-jina-decision-v1-nvfp4-cudagraph",
+  "family": "decision",
+  "model": "jina-decision-v1-nvfp4",
+  "request_model": "jina-decision-v1-nvfp4",
+  "tier": "g4-quarter",
+  "variant": "nvfp4",
+  "engine": "vLLM v0.35.0",
+  "dtype": "bfloat16",
+  "optimization": "nvfp4 + CUDA graphs + seqs=32 + batched_tokens=2048 + gpu_util=0.93",
+  "timestamp": "2026-12-30T04:07:47Z",
+  "started": "2026-12-30T04:07:47Z",
+  "finished": "2026-12-30T04:08:35Z",
+  "base_url": "http://127.0.0.1:8080",
+  "dry_run": false,
+  "status": "ok",
+  "error": null,
+  "hardware": {
+    "gpu": "NVIDIA RTX Pro 6000 Blackwell DC-1-24Q",
+    "gpu_count": 1,
+    "vram_total_mib": 24576,
+    "vram_total_gib": 24.0,
+    "driver_version": "580.159.03",
+    "peak_vram_mib": 22664,
+    "peak_vram_gib": 22.13,
+    "nvidia_smi": true
+  },
+  "server": {
+    "status": "ok",
+    "ready": true,
+    "model": "jina-decision-v1",
+    "engine": "vllm",
+    "dtype": "bfloat16",
+    "max_model_len": 32768,
+    "max_num_seqs": 32,
+    "max_num_batched_tokens": 2048,
+    "gpu_memory_utilization": 0.93,
+    "enforce_eager": false,
+    "prefix_caching": true,
+    "max_logprobs": 0,
+    "peak_vram_gib": 0.0,
+    "vram_used_gib": null,
+    "vram_total_gib": null
+  },
+  "concurrency": 8,
+  "questions_pack": 8,
+  "state_chars": 3359,
+  "state_est_tokens": 884,
+  "outputs_8q": {
+    "owner_team": {
+      "type": "choice",
+      "argmax": "security",
+      "probabilities": {
+        "platform": 0.4600089192390442,
+        "security": 0.5319738984107971,
+        "billing": 0.0010269517078995705,
+        "support": 0.005665776319801807,
+        "data_engineering": 0.0013243942521512508
+      },
+      "confidence": 0.41496737301349634
+    },
+    "severity": {
+      "type": "choice",
+      "argmax": "sev2",
+      "probabilities": {
+        "sev1": 0.08377141505479813,
+        "sev2": 0.8572017550468445,
+        "sev3": 0.0541655570268631,
+        "sev4": 0.004413981921970844,
+        "sev5": 0.00044732651440426707
+      },
+      "confidence": 0.8215021938085556
+    },
+    "customer_impact": {
+      "type": "choice",
+      "argmax": "partial_outage",
+      "probabilities": {
+        "none": 0.0008414976764470339,
+        "degraded": 0.022148670628666878,
+        "partial_outage": 0.9695639610290527,
+        "full_outage": 0.007445880677551031
+      },
+      "confidence": 0.9594186147054037
+    },
+    "root_cause": {
+      "type": "choice",
+      "argmax": "credential_rotation",
+      "probabilities": {
+        "credential_rotation": 0.9967691898345947,
+        "schema_migration": 0.00021746598940808326,
+        "network_partition": 0.0002255133440485224,
+        "disk_exhaustion": 6.32172595942393e-05,
+        "code_regression": 0.0025733725633472204,
+        "upstream_outage": 0.0001512101589469239
+      },
+      "confidence": 0.9961230278015136
+    },
+    "is_security_incident": {
+      "type": "noul",
+      "argmax": true,
+      "p_true": 0.99999917,
+      "probabilities": {
+        "false": 8.3e-07,
+        "true": 0.99999917
+      }
+    },
+    "requires_customer_notification": {
+      "type": "noul",
+      "argmax": true,
+      "p_true": 0.99999285,
+      "probabilities": {
+        "false": 7.15e-06,
+        "true": 0.99999285
+      }
+    },
+    "is_data_loss": {
+      "type": "noul",
+      "argmax": false,
+      "p_true": 7e-08,
+      "probabilities": {
+        "false": 0.99999993,
+        "true": 7e-08
+      }
+    },
+    "recommended_urgency": {
+      "type": "score",
+      "argmax": 4,
+      "score": 3.589578,
+      "confidence": 0.6579814514855873,
+      "probabilities": {
+        "0": 6.680358637822792e-06,
+        "1": 0.00010415235738037154,
+        "2": 0.007686835713684559,
+        "3": 0.39470940828323364,
+        "4": 0.5974929928779602
+      },
+      "num_levels": 5
+    }
+  },
+  "capture_8q_seconds": 0.168,
+  "questions_per_s": 110.23,
+  "requests_per_s": 13.78,
+  "p50_ms": 584.7,
+  "p95_ms": 593.8,
+  "pack8_requests": 416,
+  "pack8_error_count": 0,
+  "pack8_errors": [],
+  "pack8_input_tok_per_s": 166410.1,
+  "p50_3q_ms": 83.2,
+  "p95_3q_ms": 85.6,
+  "runs_3q": 10,
+  "p50_255opt_ms": 86.2,
+  "p95_255opt_ms": 781.2,
+  "runs_255opt": 5,
+  "questions_per_s_1q": 46.68,
+  "requests_per_s_1q": 46.68,
+  "p50_ms_1q": 177.7,
+  "p95_ms_1q": 189.0,
+  "pack1_requests": 708,
+  "pack1_error_count": 0,
+  "argmax_match_rate": 0.875,
+  "argmax_matches": 7,
+  "argmax_total": 8,
+  "median_prob_delta": 0.000173,
+  "max_prob_delta": 0.154469,
+  "bench_seconds": 47.822
+}
