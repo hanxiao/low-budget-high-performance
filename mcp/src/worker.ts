@@ -17,7 +17,7 @@ export interface Env {
 
 const SERVER_NAME = "io.github.hanxiao/low-budget-high-performance";
 const SERVER_TITLE = "Low-Budget High-Performance GPU Recipes";
-const SERVER_DESCRIPTION = "GCP GPU Pareto frontier and verified serving recipes across LLM, Image, Video, Audio, and Jina AI (embeddings, reranking, OCR, decision).";
+const SERVER_DESCRIPTION = "GCP GPU Pareto frontier and verified serving recipes across LLM, Image, Video, Audio, and Jina AI.";
 const SITE_URL = "https://hanxiao.io/low-budget-high-performance-model/";
 const ENDPOINT_URL = "https://mcp.hanxiao.io/low-budget";
 const SERVER_CARD_URL = "https://mcp.hanxiao.io/low-budget/server-card";
