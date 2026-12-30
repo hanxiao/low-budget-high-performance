@@ -878,13 +878,26 @@ class MockClient:
         }
 
 
+def _health_ready(health):
+    """Jina servers return {status, ready}; llama-server returns {"status": "ok"}."""
+    if not isinstance(health, dict):
+        return False
+    status = health.get("status")
+    if status not in HEALTHY_STATUS:
+        return False
+    ready = health.get("ready")
+    if ready is None:
+        return status in ("ok", "ready", "healthy")
+    return bool(ready)
+
+
 def wait_ready(client, timeout=900, poll=3.0):
     deadline = time.monotonic() + timeout
     last_error = None
     while time.monotonic() < deadline:
         try:
             health = client.get_json("/health", timeout=10)
-            if isinstance(health, dict) and health.get("status") in HEALTHY_STATUS and health.get("ready", True):
+            if _health_ready(health):
                 return health
             last_error = f"unhealthy /health: {health}"
         except Exception as e:
@@ -1014,37 +1027,40 @@ def run_embedding(client, args, metrics, dry_run):
     model = args.request_model
     duration = args.duration
 
-    def payload(texts, fmt):
-        return {
+    prefix = args.text_prefix or ""
+
+    def text_payload(texts, fmt, task="retrieval.passage"):
+        payload = {
             "model": model,
-            "input": list(texts),
-            "task": "retrieval.passage",
+            "input": [prefix + t for t in texts] if prefix else list(texts),
             "encoding_format": fmt,
             "normalized": True,
         }
+        if not prefix:
+            payload["task"] = task
+        return payload
+
+    def payload(texts, fmt):
+        return text_payload(texts, fmt, "retrieval.passage")
 
     def make_bulk_b64(wid, i):
         start = ((i * 8 + wid) * 32) % 256
         batch = [long_passages[(start + j) % 256] for j in range(32)]
-        return {"model": model, "input": batch, "task": "retrieval.passage",
-                "encoding_format": "base64", "normalized": True}
+        return text_payload(batch, "base64")
 
     def make_bulk_float(wid, i):
         start = ((i * 8 + wid) * 32) % 256
         batch = [long_passages[(start + j) % 256] for j in range(32)]
-        return {"model": model, "input": batch, "task": "retrieval.passage",
-                "encoding_format": "float", "normalized": True}
+        return text_payload(batch, "float")
 
     def make_short_b64(wid, i):
         start = ((i * 8 + wid) * 32) % 256
         batch = [short_passages[(start + j) % 256] for j in range(32)]
-        return {"model": model, "input": batch, "task": "retrieval.passage",
-                "encoding_format": "base64", "normalized": True}
+        return text_payload(batch, "base64")
 
     def make_interactive(wid, i):
         text = long_passages[((i * 32 + wid) * 7) % 256]
-        return {"model": model, "input": [text], "task": "retrieval.query",
-                "encoding_format": "base64", "normalized": True}
+        return text_payload([text], "base64", "retrieval.query")
 
     # Warmup
     warmup = client.post_json(
@@ -1124,33 +1140,56 @@ def run_embedding(client, args, metrics, dry_run):
         images = [synthetic_png(i, 512, 512) for i in range(4)]
         b64_images = [base64.b64encode(png).decode("ascii") for png in images]
 
-        def mm_payload(b64):
-            return {
-                "model": model,
-                "input": [{
-                    "type": "image_base64",
-                    "image_base64": {"base64": b64, "mime_type": "image/png"},
-                }],
-                "task": "retrieval.passage",
-                "encoding_format": "base64",
-                "normalized": True,
-            }
+        if args.llama_mm:
+            mm_path = "/embeddings"
+
+            def mm_payload(b64):
+                return {"content": [{"prompt_string": "<__media__>", "multimodal_data": [b64]}]}
+
+            def mm_vector(resp):
+                items = resp if isinstance(resp, list) else (resp.get("data") or [])
+                if not items or not isinstance(items[0], dict):
+                    raise ValueError("multimodal response returned no embedding")
+                emb = items[0].get("embedding")
+                if isinstance(emb, str):
+                    return _decode_emb64(emb)
+                while isinstance(emb, list) and emb and isinstance(emb[0], list):
+                    emb = emb[0]
+                if not isinstance(emb, list) or not emb:
+                    raise ValueError("multimodal response missing embedding vector")
+                return [float(x) for x in emb]
+        else:
+            mm_path = "/v1/embeddings"
+
+            def mm_payload(b64):
+                return {
+                    "model": model,
+                    "input": [{
+                        "type": "image_base64",
+                        "image_base64": {"base64": b64, "mime_type": "image/png"},
+                    }],
+                    "task": "retrieval.passage",
+                    "encoding_format": "base64",
+                    "normalized": True,
+                }
+
+            def mm_vector(resp):
+                data = resp.get("data") or []
+                if not data or not isinstance(data[0].get("embedding"), str):
+                    raise ValueError("multimodal response missing base64 embedding")
+                return _decode_emb64(data[0]["embedding"])
 
         mm_ok = True
         mm_error = None
         mm_dims = []
         try:
-            warm = client.post_json("/v1/embeddings", mm_payload(b64_images[0]), timeout=args.timeout)
-            warm_data = warm.get("data") or []
-            if not warm_data:
+            warm = client.post_json(mm_path, mm_payload(b64_images[0]), timeout=args.timeout)
+            if not mm_vector(warm):
                 raise ValueError("multimodal warmup returned no data")
             t0 = time.monotonic()
             for b64 in b64_images:
-                resp = client.post_json("/v1/embeddings", mm_payload(b64), timeout=args.timeout)
-                data = resp.get("data") or []
-                if not data or not isinstance(data[0].get("embedding"), str):
-                    raise ValueError("multimodal response missing base64 embedding")
-                vec = _decode_emb64(data[0]["embedding"])
+                resp = client.post_json(mm_path, mm_payload(b64), timeout=args.timeout)
+                vec = mm_vector(resp)
                 if not vec:
                     raise ValueError("multimodal embedding is empty")
                 mm_dims.append(len(vec))
@@ -2071,6 +2110,11 @@ def build_arg_parser():
     ap.add_argument("--ref-json", default=None,
                     help="previous result JSON to compare parity against")
     ap.add_argument("--skip-mm", action="store_true", help="skip multimodal embedding smoke test")
+    ap.add_argument("--text-prefix", default="",
+                    help="prefix prepended to embedding text inputs; omits the task field "
+                         "(for raw llama-server /v1/embeddings, e.g. 'Document: ')")
+    ap.add_argument("--llama-mm", action="store_true",
+                    help="test multimodal image embeddings via llama-server /embeddings content API")
     ap.add_argument("--stress-29k", action="store_true",
                     help="run 16-document ~29K-token reranker stress test")
     ap.add_argument("--skip-1q", action="store_true",

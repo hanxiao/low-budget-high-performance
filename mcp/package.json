@@ -1,6 +1,6 @@
 {
   "name": "lbhp-mcp",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Remote Streamable HTTP MCP server for min_cost(max_perf(model)) GCP GPU serving recipes",
   "scripts": {

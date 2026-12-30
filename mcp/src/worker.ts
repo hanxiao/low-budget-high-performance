@@ -907,16 +907,20 @@ function buildSelfContainedVmProvision(m: any, tier: string, billing: string, mo
       ? "  --provisioning-model=SPOT --instance-termination-action=STOP --no-restart-on-failure \\\n"
       : "  --restart-on-failure \\\n";
 
+  const engineLower = String(engine || "").toLowerCase();
+  const isJinaLlamaCpp = isJina && engineLower.includes("llama.cpp");
+  const llamaBuildPkgs = isJinaLlamaCpp ? " cmake ninja-build git build-essential libcurl4-openssl-dev" : "";
+
   const driverBlock = isGrid
     ? [
-        "apt-get update -qq && apt-get install -y -qq build-essential linux-headers-$(uname -r) python3-pip python3-venv python3-dev curl jq pkg-config libglvnd-dev libsndfile1 ffmpeg >/dev/null",
+        `apt-get update -qq && apt-get install -y -qq build-essential linux-headers-$(uname -r) python3-pip python3-venv python3-dev curl jq pkg-config libglvnd-dev libsndfile1 ffmpeg${llamaBuildPkgs} >/dev/null`,
         `gcloud storage cp ${GRID_DRIVER_GCS} /tmp/grid.run && chmod +x /tmp/grid.run && /tmp/grid.run -s --no-questions --dkms && rm -f /tmp/grid.run`,
         "pip3 install --break-system-packages --ignore-installed -q nvidia-cuda-runtime-cu12 nvidia-cublas-cu12 huggingface_hub",
         `python3 -c 'import nvidia.cuda_runtime, nvidia.cublas, os; print(os.path.join(nvidia.cuda_runtime.__path__[0],"lib")+"\\n"+os.path.join(nvidia.cublas.__path__[0],"lib"))' > /etc/ld.so.conf.d/nvidia-pip-cu12.conf && ldconfig`,
       ].join("\n")
     : [
         "if nvidia-smi --query-gpu=ecc.mode.current --format=csv,noheader 2>/dev/null | grep -qi Enabled; then nvidia-smi -e 0 && reboot && exit 0; fi",
-        "apt-get update -qq && apt-get install -y -qq python3-pip python3-venv python3-dev curl jq mdadm ffmpeg libsndfile1 espeak-ng >/dev/null",
+        `apt-get update -qq && apt-get install -y -qq python3-pip python3-venv python3-dev curl jq mdadm ffmpeg libsndfile1 espeak-ng${llamaBuildPkgs} >/dev/null`,
         "pip3 install --break-system-packages --ignore-installed -q huggingface_hub || pip3 install -q huggingface_hub",
       ].join("\n");
 
@@ -930,7 +934,6 @@ function buildSelfContainedVmProvision(m: any, tier: string, billing: string, mo
 
   const sdUrl = tier === "t4" ? SDCPP_OLDER_URL : SDCPP_NEWER_URL;
   const hasNanbeigeDflash2 = Boolean(modelsSpec && modelsSpec.includes("Nanbeige4.3-3B-Dflash2"));
-  const engineLower = String(engine || "").toLowerCase();
   const jinaVllmDocker = isJina && engineLower.includes("vllm");
   const jinaTorchTag = engineLower.includes("cu126") ? "cu126" : "cu128";
   const runtimeBlock = engine === "sd.cpp"
@@ -951,6 +954,10 @@ function buildSelfContainedVmProvision(m: any, tier: string, billing: string, mo
             "curl -fsSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#' > /etc/apt/sources.list.d/nvidia-container-toolkit.list",
             "apt-get update -qq && apt-get install -y -qq nvidia-container-toolkit >/dev/null",
             "nvidia-ctk runtime configure --runtime=docker >/dev/null && systemctl restart docker",
+          ].join("\n")
+        : isJinaLlamaCpp
+        ? [
+            "mkdir -p $BASE/hf_cache && if [ \"$BASE/hf_cache\" != \"/opt/hf_cache\" ]; then ln -sfn $BASE/hf_cache /opt/hf_cache; fi",
           ].join("\n")
         : [
             "mkdir -p $BASE/hf_cache /opt/venv && ln -sfn $BASE/hf_cache /opt/hf_cache",
@@ -1190,7 +1197,10 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
       driverNotes.push("Disables GPU ECC on first boot for ~10% extra memory bandwidth.");
     }
     if (setupCmd) {
-      driverNotes.push(isJina
+      const jinaLlama = isJina && String(rec.engine || "").toLowerCase().includes("llama.cpp");
+      driverNotes.push(jinaLlama
+        ? "Run setup_cmd on the VM after provisioning and before serve_cmd; it builds the Jina GGUF binaries with jina/build_gguf_bins.sh and downloads the GGUF weights."
+        : isJina
         ? "Run setup_cmd on the VM after provisioning and before serve_cmd; it downloads model weights and installs the serving dependencies for this Jina recipe."
         : "Run setup_cmd on the VM after provisioning and before serve_cmd; it builds the model-specific llama.cpp engine that serve_cmd runs.");
     }
@@ -1200,6 +1210,16 @@ function handleGetRecipe(cat: any, args: any, env: Env) {
         driverNotes.push("vLLM runs in Docker from vllm/vllm-openai:v0.35.0 with the NVIDIA Container Toolkit; serve_cmd launches it with --gpus all.");
         if (rec.ghcr_image) {
           driverNotes.push(`The prebuilt Jina container image ${rec.ghcr_image} packages the same checkpoint and server for registry-based deployments.`);
+        }
+      } else if (engLower.includes("llama.cpp")) {
+        driverNotes.push("llama.cpp GGUF Q8_0 and BF16 preserve parity with min_cosine >= 0.9994 for embeddings and top10_order_match = true with Pearson r >= 0.9994 for the reranker; Q4_K_M regresses and is intentionally excluded.");
+        if (rec.task === "embedding") {
+          driverNotes.push("For v5.1-omni GGUF embeddings, llama-server uses -np 4 -b 4096 -ub 4096; higher -np raises quadratic non-causal embedding attention cost. Prepend \"Query: \" or \"Document: \" to inputs.");
+        } else if (rec.task === "reranker") {
+          driverNotes.push("jina-reranker-v3.5 GGUF serves through serve_reranker_gguf.py and the persistent libjina_rerank.so bridge with zero subprocess reload and zero PyTorch dependency.");
+        }
+        if (rec.machine_key === "g4-quarter" || rec.machine_key === "g4-half") {
+          driverNotes.push("On clean Ubuntu G4, the GRID driver provides runtime libraries but not nvcc. Install the CUDA toolkit from NVIDIA's CUDA repository and export PATH=/usr/local/cuda/bin:$PATH before running setup_cmd.");
         }
       } else {
         driverNotes.push("PyTorch and Transformers run from a Python virtualenv installed with the CUDA wheel index matching the recipe engine.");
@@ -1405,7 +1425,7 @@ async function handleRpcMessage(msg: any, env: Env): Promise<any | null> {
 }
 
 type Counts = { llm: number; image: number; video: number; audio: number; jina: number };
-const FALLBACK_COUNTS: Counts = { llm: 118, image: 25, video: 10, audio: 23, jina: 22 };
+const FALLBACK_COUNTS: Counts = { llm: 118, image: 25, video: 10, audio: 23, jina: 32 };
 
 function countsFromCatalog(cat: any): Counts {
   return {

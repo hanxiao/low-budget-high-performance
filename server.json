@@ -3,7 +3,7 @@
   "name": "io.github.hanxiao/low-budget-high-performance",
   "title": "Low-Budget High-Performance GPU Recipes",
   "description": "GCP GPU Pareto frontier and verified serving recipes across LLM, Image, Video, Audio, and Jina AI.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "websiteUrl": "https://hanxiao.io/low-budget-high-performance-model/",
   "repository": {
     "url": "https://github.com/hanxiao/low-budget-high-performance",

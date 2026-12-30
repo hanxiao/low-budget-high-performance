@@ -42,7 +42,7 @@ That is what this repository solves: given a low-budget GPU, it returns the **de
 
 ## How
 
-We benchmark 198 verified serving configurations (recipes) across eight hardware tiers, measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed, across five modalities: language models (118 configurations across 33 models from 3B to 763B), image generation (25 configurations), video generation (10 configurations), speech and music generation (23 configurations), and Jina AI models (22 configurations across 5 models for multimodal embeddings, listwise reranking, document OCR, and structured decisions). We rank language models first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so your agent can query the December 2026 frontier on demand.
+We benchmark 208 verified serving configurations (recipes) across eight hardware tiers, measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed, across five modalities: language models (118 configurations across 33 models from 3B to 763B), image generation (25 configurations), video generation (10 configurations), speech and music generation (23 configurations), and Jina AI models (32 configurations across 5 models for multimodal embeddings, listwise reranking, document OCR, and structured decisions). We rank language models first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so your agent can query the December 2026 frontier on demand.
 
 We did that once, so RSI agents do not need to figure out those recipes again and again.
 
@@ -321,7 +321,9 @@ Applying 4-step distribution distillation (`lightx2v/Wan2.2-Distill-Loras`, `gui
 
 ## Jina AI models
 
-We benchmark 22 Jina AI configurations across five GPU tiers over the Jina HTTP contract at `http://127.0.0.1:8080`. Embeddings run at 8 concurrent 32-document batches and `tok/s` counts `usage.prompt_tokens`. Reranking runs 32-document lists of 50-token documents at concurrency 1. OCR runs a fixed 64-page `olmOCR-bench` slice at 1288px longest edge with the model-card eval prompt, `temperature=0.0`, `repetition_penalty=1.05`, and FastMTP K=3. Decision runs an 8-question pack over a 1,000-token state at concurrency 8. Raw JSON outputs live in `results/jina/` and full deploy commands live in [recipes/jina.md](recipes/jina.md).
+We benchmark 32 Jina AI configurations across five GPU tiers over the Jina HTTP contract at `http://127.0.0.1:8080`. Embeddings run at 8 concurrent 32-document batches and `tok/s` counts `usage.prompt_tokens`. Reranking runs 32-document lists of 50-token documents at concurrency 1. OCR runs a fixed 64-page `olmOCR-bench` slice at 1288px longest edge with the model-card eval prompt, `temperature=0.0`, `repetition_penalty=1.05`, and FastMTP K=3. Decision runs an 8-question pack over a 1,000-token state at concurrency 8. Raw JSON outputs live in `results/jina/` and full deploy commands live in [recipes/jina.md](recipes/jina.md).
+
+GGUF recipes run `llama.cpp` built by `jina/build_gguf_bins.sh`: `jina-ai/llama.cpp` `feat-v5-omni` `llama-server` for embeddings, and `littlewine/llama.cpp` `qwen3-swa` with a persistent `libjina_rerank.so` bridge for `jina/serve_reranker_gguf.py`.
 
 ### Multimodal embeddings
 
@@ -332,10 +334,19 @@ We benchmark 22 Jina AI configurations across five GPU tiers over the Jina HTTP 
 | jina-embeddings-v5.1-omni-small | 56.2 | 67.1 | RTX PRO 6000 ×¼ (`GCE g4-12`) | bfloat16 | cu128 + dynamic batch + base64 | 11,307.1 | 16.74 GB | $0.0131 | `g4-quarter-jina-embed-v51-small` |
 | jina-embeddings-v5.1-omni-small | 56.2 | 67.1 | RTX PRO 6000 ×½ (`GCE g4-24`) | bfloat16 | BF16 sdpa + dynamic batch + base64 | 22,614.7 | 17.96 GB | $0.0131 | `g4-half-jina-embed-v51-small` |
 | jina-embeddings-v5.1-omni-small | 56.2 | 67.1 | L4 (`GCE g2`) | bfloat16 | BF16 sdpa + dynamic batch + base64 | 8,607.4 | 16.47 GB | $0.0165 | `l4-jina-embed-v51-small` |
-| jina-embeddings-v5.1-omni-nano | 53.3 | 65.5 | RTX PRO 6000 ×¼ (`GCE g4-12`) | bfloat16 | cu128 + merged retrieval adapter + dynamic batch + base64 | **92,440.7** | 7.80 GB | **$0.0016** | `g4-quarter-jina-embed-v51-nano-merged` |
+| jina-embeddings-v5.1-omni-small | 56.2 | 67.1 | RTX PRO 6000 ×½ (`GCE g4-24`) | Q8_0 | GGUF Q8_0 · -np 4 · base64 | 20,718.5 | 7.62 GB | $0.0142 | `g4-half-jina-embed-v51-small-gguf-q8-0` |
+| jina-embeddings-v5.1-omni-small | 56.2 | 67.1 | RTX PRO 6000 ×¼ (`GCE g4-12`) | Q8_0 | GGUF Q8_0 · -np 4 · base64 | 15,318.2 | 7.47 GB | $0.0096 | `g4-quarter-jina-embed-v51-small-gguf-q8-0-np4` |
+| jina-embeddings-v5.1-omni-small | 56.2 | 67.1 | L4 (`GCE g2`) | Q8_0 | GGUF Q8_0 · -np 4 · base64 | 8,846.3 | 7.51 GB | $0.0160 | `l4-jina-embed-v51-small-gguf-q8-0` |
+| jina-embeddings-v5.1-omni-nano | 53.3 | 65.5 | RTX PRO 6000 ×¼ (`GCE g4-12`) | bfloat16 | cu128 + merged retrieval adapter + dynamic batch + base64 | 92,440.7 | 7.80 GB | **$0.0016** | `g4-quarter-jina-embed-v51-nano-merged` |
 | jina-embeddings-v5.1-omni-nano | 53.3 | 65.5 | T4 (`GCE n1`) | float16 | FP16 sdpa + dynamic batch + base64 | 31,065.6 | 8.06 GB | $0.0028 | `t4-jina-embed-v51-nano` |
 | jina-embeddings-v5.1-omni-nano | 53.3 | 65.5 | RTX PRO 6000 ×¼ (`GCE g4-12`) | bfloat16 | cu128 + dynamic batch + base64 | 37,288.0 | 10.13 GB | $0.0040 | `g4-quarter-jina-embed-v51-nano` |
 | jina-embeddings-v5.1-omni-nano | 53.3 | 65.5 | L4 (`GCE g2`) | bfloat16 | BF16 sdpa + dynamic batch + base64 | 32,140.5 | 9.49 GB | $0.0044 | `l4-jina-embed-v51-nano` |
+| jina-embeddings-v5.1-omni-nano | 53.3 | 65.5 | RTX PRO 6000 ×½ (`GCE g4-24`) | Q8_0 | GGUF Q8_0 · -np 4 · base64 | **135,810.6** | 0.97 GB | $0.0022 | `g4-half-jina-embed-v51-nano-gguf-q8-0` |
+| jina-embeddings-v5.1-omni-nano | 53.3 | 65.5 | RTX PRO 6000 ×¼ (`GCE g4-12`) | Q8_0 | GGUF Q8_0 · -np 4 · base64 | 86,871.0 | 0.82 GB | $0.0017 | `g4-quarter-jina-embed-v51-nano-gguf-q8-0-np4` |
+| jina-embeddings-v5.1-omni-nano | 53.3 | 65.5 | L4 (`GCE g2`) | Q8_0 | GGUF Q8_0 · -np 4 · base64 | 63,742.5 | 0.85 GB | $0.0022 | `l4-jina-embed-v51-nano-gguf-q8-0` |
+| jina-embeddings-v5.1-omni-nano | 53.3 | 65.5 | T4 (`GCE n1`) | Q8_0 | GGUF Q8_0 · -np 4 · base64 | 29,879.1 | 0.75 GB | $0.0029 | `t4-jina-embed-v51-nano-gguf-q8-0` |
+
+The `g4-half` nano GGUF Q8_0 recipe is the fastest embedding configuration at 135,810.6 tok/s, 0.97 GiB VRAM, minimum cosine 0.999582, 47% above the 92,440.7 tok/s PyTorch merged recipe. On L4 the same Q8_0 GGUF reaches 63,742.5 tok/s, 2.0x PyTorch L4 with 11x less VRAM at 0.85 GiB against 9.49 GiB.
 
 ### Listwise reranking
 
@@ -345,6 +356,11 @@ We benchmark 22 Jina AI configurations across five GPU tiers over the Jina HTTP 
 | jina-reranker-v3.5 | 63.2 | 74.1 | RTX PRO 6000 ×½ (`GCE g4-24`) | bfloat16 | **556.16** | 90.32 | 28.16 | 9.99 GB | $0.5308 | `g4-half-jina-reranker-v35` |
 | jina-reranker-v3.5 | 63.2 | 74.1 | L4 (`GCE g2`) | bfloat16 | 234.29 | 35.40 | 11.83 | 9.88 GB | $0.6058 | `l4-jina-reranker-v35` |
 | jina-reranker-v3.5 | 63.2 | 74.1 | T4 (`GCE n1`) | float16 | 50.75 | 5.09 | 0.00 | 13.24 GB | $1.7345 | `t4-jina-reranker-v35-fp16` |
+| jina-reranker-v3.5 | 63.2 | 74.1 | RTX PRO 6000 ×½ (`GCE g4-24`) | BF16 | 458.60 | 67.76 | 20.57 | 11.24 GB | $0.6437 | `g4-half-jina-reranker-v35-gguf-bf16` |
+| jina-reranker-v3.5 | 63.2 | 74.1 | RTX PRO 6000 ×¼ (`GCE g4-12`) | BF16 | 276.07 | 44.41 | 13.50 | 11.10 GB | $0.5347 | `g4-quarter-jina-reranker-v35-gguf-bf16` |
+| jina-reranker-v3.5 | 63.2 | 74.1 | T4 (`GCE n1`) | Q8_0 | 87.74 | 12.51 | 1.78 | 7.10 GB | $1.0033 | `t4-jina-reranker-v35-gguf-q8-0` |
+
+On T4, GGUF Q8_0 raises 50-token throughput to 87.74 pairs/s from 50.75 in PyTorch FP16, +73%, and 19.61 in stock PyTorch BF16, 4.47x, while unlocking 500-token and 29K-token requests in 7.10 GiB VRAM. On `g4-quarter`, BF16 GGUF reaches 44.41 pairs/s at 256 tokens against 41.71 in PyTorch.
 
 ### Document OCR
 
@@ -364,6 +380,33 @@ We benchmark 22 Jina AI configurations across five GPU tiers over the Jina HTTP 
 | jina-decision-v1 | 69.6 | 82.2 | NVFP4 | RTX PRO 6000 ×1 (`GCE g4-48`) | 262,144 | **303.29** | 113.20 | 211.7 | 90.33 GB | $1.6926 | `g4-full-jina-decision-v1-nvfp4` |
 | jina-decision-v1 | 69.8 | 82.3 | BF16 | RTX PRO 6000 ×1 (`GCE g4-48`) | 32,768 | 220.44 | 80.64 | 293.9 | 89.48 GB | $2.3288 | `g4-full-jina-decision-v1-bf16` |
 | jina-decision-v1 | 69.6 | 82.2 | NVFP4 | L4 (`GCE g2`) | 32,768 | 51.36 | 32.54 | 1238.3 | 22.36 GB | $2.7637 | `l4-jina-decision-v1-nvfp4-16x2048` |
+
+### GGUF quantization parity and slot scaling
+
+F16, BF16, and Q8_0 pass the parity bar (`min cosine >= 0.9994`, `top10 = True`, Pearson `r >= 0.9994`) while `Q4_K_M` regresses and is excluded.
+
+| Model | Quant | Parity | Verdict |
+| --- | --- | --- | --- |
+| jina-embeddings-v5.1-omni-nano | F16 | min cosine 0.999907 | Pass |
+| jina-embeddings-v5.1-omni-nano | Q8_0 | min cosine 0.999586 | Pass |
+| jina-embeddings-v5.1-omni-nano | Q4_K_M | min cosine 0.988657 | Excluded |
+| jina-embeddings-v5.1-omni-small | F16 | min cosine 0.999931 | Pass |
+| jina-embeddings-v5.1-omni-small | Q8_0 | min cosine 0.999484 | Pass |
+| jina-embeddings-v5.1-omni-small | Q4_K_M | min cosine 0.989240 | Excluded |
+| jina-reranker-v3.5 | BF16 | top-10 order match True, Pearson r 0.999434 | Pass |
+| jina-reranker-v3.5 | Q8_0 | top-10 order match True, Pearson r 0.999428 | Pass |
+| jina-reranker-v3.5 | Q6_K | top-10 order match True, Pearson r 0.999418 | Pass |
+| jina-reranker-v3.5 | Q4_K_M | top-10 order match False, Pearson r 0.997334 | Excluded |
+
+Embedding throughput on `g4-quarter` with nano Q8_0 peaks at `-np 4`: slot sharing divides quadratic embedding attention across server slots.
+
+| Server slots (`-np`) | tok/s | Peak VRAM |
+| ---: | ---: | ---: |
+| 1 | 57,489.6 | 0.70 GiB |
+| 2 | 78,833.2 | 0.70 GiB |
+| 4 | **86,871.0** | 0.82 GiB |
+| 32 | 26,652.1 | 1.33 GiB |
+| 64 | 15,348.1 | 2.84 GiB |
 
 ### Optimizations and verified fixes
 
@@ -422,7 +465,7 @@ At 148,801 tokens filled in KV cache (`bench/longctx.py`, Qwen3.8-27B `UD-Q4_K_X
 Every VM tier deploys through `scripts/deploy-vm.sh` and serves through `scripts/serve.sh`. The script automates zone fallback, ECC disabling on discrete GPUs, NVIDIA GRID vGPU driver (`580.159.03`) plus CUDA 12 runtime registration on fractional G4 instances (`g4-standard-12` and `g4-standard-24`), and four-way NVMe RAID0 mounting on `g4-standard-48`.
 
 ```bash
-# Inspect all 198 verified recipes
+# Inspect all 208 verified recipes
 python3 bench/summarize.py --catalog
 
 # Highest AA v5: Ling-3.3-flash (AA 41, Vision, 56 tok/s, $9.25/M) on RTX PRO 6000 x1
@@ -504,7 +547,7 @@ The `UD-Q4_K_XL` and `UD-Q8_K_XL` shard 8 files in `DeepSeek-V4.1-Flash-1017-GGU
 
 | Path | Contents |
 | --- | --- |
-| `catalog.json` | Index of all 198 verified recipes across LLM, image, video, audio, and Jina AI, validated by `python3 bench/summarize.py --validate` |
+| `catalog.json` | Index of all 208 verified recipes across LLM, image, video, audio, and Jina AI, validated by `python3 bench/summarize.py --validate` |
 | `recipes/` | Per-tier playbooks (`t4.md`, `l4.md`, `g4-quarter.md`, `g4-half.md`, `cloudrun-half.md`, `g4-full.md`, `cloudrun-full.md`), `media.md`, and `jina.md` |
 | `scripts/deploy-vm.sh` | Unified GCE VM deployer for T4, L4, G4 fractional, G4 full, and A100 (auto-converts DFlash2 safetensors drafters to GGUF) |
 | `scripts/convert-dflash2.sh` | Converts Hugging Face DFlash2 safetensors drafters (e.g. `Nanbeige/Nanbeige4.3-3B-Dflash2`) to quantized GGUF |
@@ -512,9 +555,9 @@ The `UD-Q4_K_XL` and `UD-Q8_K_XL` shard 8 files in `DeepSeek-V4.1-Flash-1017-GGU
 | `scripts/stage-cpu.sh` | Stages GGUF weights into `gs://jinaai-dev-lbhp-weights` from a CPU VM |
 | `scripts/scan-gguf.sh` | Scans every Hugging Face repository referenced by `recipes/*.md`, `README.md`, and `catalog.json` media entries for trailing GGUF payloads and poisoned chat templates with `gguf-radar` |
 | `cloudrun/services/` | Thirteen ready-to-apply Cloud Run YAML manifests |
-| `jina/` | Self-contained servers for Jina AI models: `serve_transformers.py`, `serve_ocr_fastmtp.py`, `serve_decision.py`, and `setup_docker.sh` |
+| `jina/` | Self-contained servers for Jina AI models: `serve_transformers.py`, `serve_ocr_fastmtp.py`, `serve_decision.py`, `setup_docker.sh`, `jina_rerank_bridge.cpp`, `serve_reranker_gguf.py`, and `build_gguf_bins.sh` |
 | `bench/` | `bench.py`, `bench_jina.py`, `longctx.py`, `run.py`, `summarize.py`, and sweep configs |
-| `results/` | Raw JSON outputs and server logs for all 118 LLM, 58 media, and 22 Jina AI benchmark runs; Jina JSONs live in `results/jina/` |
+| `results/` | Raw JSON outputs and server logs for all 118 LLM, 58 media, and 32 Jina AI benchmark runs; Jina JSONs live in `results/jina/` |
 | `mcp/` | Cloudflare Worker Streamable HTTP MCP server deployed at `https://mcp.hanxiao.io/low-budget` |
 | `assets/` | Minimalist `social-banner.png`, `social-banner.svg`, and `pareto-frontier.svg` |
 | `notes.md` | Billing SKUs, G4 driver configuration, model inventory, and measurement protocol |

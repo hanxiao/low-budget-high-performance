@@ -129,8 +129,8 @@ print(f"synced recipes/media.md ({sum(len(v) for v in cat['media'].values())} re
 jina_recipes = cat.get("jina") or []
 j_lines = [
     "# Jina AI model recipes\n",
-    "22 verified GCP GPU configurations across four Jina AI model families: multimodal embeddings, listwise reranking, document OCR, and the decision model. Measured 2026-12-29. Unit cost is `usd_hr / (throughput * 3600 / cost_divisor)` at us-central1 rates.\n",
-    "Embeddings and reranking run `jina/serve_transformers.py` on PyTorch 2.8.0 with Transformers. OCR and decision run `jina/serve_ocr_fastmtp.py` and `jina/serve_decision.py` on `vllm/vllm-openai:v0.35.0`, installed by `jina/setup_docker.sh`.\n",
+    "32 verified GCP GPU configurations across four Jina AI model families: multimodal embeddings, listwise reranking, document OCR, and the decision model. Measured 2026-12-29. Unit cost is `usd_hr / (throughput * 3600 / cost_divisor)` at us-central1 rates.\n",
+    "Embeddings and reranking run `jina/serve_transformers.py` on PyTorch 2.8.0 with Transformers, or `llama.cpp` GGUF via `jina/build_gguf_bins.sh` with `llama-server` and `jina/serve_reranker_gguf.py`. OCR and decision run `jina/serve_ocr_fastmtp.py` and `jina/serve_decision.py` on `vllm/vllm-openai:v0.35.0`, installed by `jina/setup_docker.sh`.\n",
 ]
 
 JINA_SECTIONS = [
