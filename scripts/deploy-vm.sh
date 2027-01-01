@@ -56,7 +56,7 @@ case "$TIER" in
     ;;
   l4)
     MACHINE="g2-standard-8"
-    IMG_FAMILY="common-cu129-ubuntu-2204-nvidia-580"
+    IMG_FAMILY="common-cu129-ubuntu-2404-nvidia-580"
     DISK="200GB"
     PROV="${PROV:-STANDARD}"
     DEFAULT_ZONES=(us-central1-a us-central1-b us-east1-b us-west1-a asia-southeast1-a asia-southeast1-b europe-west4-a)

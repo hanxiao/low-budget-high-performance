@@ -42,7 +42,7 @@ That is what this repository solves: given a low-budget GPU, it returns the **de
 
 ## How
 
-We benchmark 208 verified serving configurations (recipes) across eight hardware tiers, measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed, across five modalities: language models (118 configurations across 33 models from 3B to 763B), image generation (25 configurations), video generation (10 configurations), speech and music generation (23 configurations), and Jina AI models (32 configurations across 5 models for multimodal embeddings, listwise reranking, document OCR, and structured decisions). We rank language models first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so your agent can query the December 2026 frontier on demand.
+We benchmark 215 verified serving configurations (recipes) across eight hardware tiers, measured on Google Cloud VMs and Cloud Run GPUs as our reference testbed, across five modalities: language models (125 configurations across 34 models from 3B to 763B), image generation (25 configurations), video generation (10 configurations), speech and music generation (23 configurations), and Jina AI models (32 configurations across 5 models for multimodal embeddings, listwise reranking, document OCR, and structured decisions). We rank language models first by intelligence on the Artificial Analysis Intelligence Index v5.0, then by output token cost, decode throughput, context length, and native image input support. Models without an AA v5 score show the model card's self-reported average in parentheses. Every verified recipe lives in [`catalog.json`](catalog.json) and `results/`, and is served live over MCP so your agent can query the December 2026 frontier on demand.
 
 We did that once, so RSI agents do not need to figure out those recipes again and again.
 
@@ -105,13 +105,13 @@ The figure below plots Artificial Analysis Intelligence Index v5.0 against outpu
 
 We use Unsloth `llama.cpp` (`b13171-mix-8dc11a8` for Muse-Glimmer-1.5-30B, `b12966-mix-e49c75f` for Qwen4-35B-A3B, and `b12858-mix-86f7dbf` for earlier checkpoints) as the primary engine across all eight tiers. It combines sub-4-bit Unsloth Dynamic GGUF quantization (`UD-IQ1_S`, `UD-IQ2_XXS`, `UD-Q2_K_XL`, `UD-IQ4_XS`), `q4_0` KV caches that expand context capacity on 16 to 24 GB cards, unified speculative draft heads (`draft-dflash2`, `draft-dflash`, `draft-mtp`, `draft-dspark`, `draft-lilicorr`), and hybrid VRAM, host RAM, and NVMe offloading (`--override-tensor per_layer_token_embd=CPU` and `--n-cpu-moe`). This hybrid path keeps the 11.5 to 21.8 GB Engram n-gram table of Qwen4-35B-A3B out of VRAM on every card from T4 16 GB to RTX PRO 6000 96 GB (using `--load-mode mmap --lazy-mode on` on local SSDs and `--load-mode none --lazy-mode off` on GCS FUSE Cloud Run to prevent remote page faults), keeps the 26.8 GB per-layer n-gram table of Qwen3.8-Flash-Next in host RAM on a 48 GB half-card (`g4-standard-24`), and maps the 110.6 GB Engram table of 763B DeepSeek-V4.1-Flash-1214 from local NVMe on a single 96 GB card (`g4-standard-48`).
 
-Muse-Glimmer-1.5-30B uses 13 global attention layers and 39 sliding-window layers of 2,048 tokens, so its FP16 KV cache costs 13 KiB per token on the global layers and a fixed window on the local layers. With `q4_0` KV cache it reaches 1,048,576 tokens on L4 and 1,022,976 on `g4-standard-12`; with FP16 KV it reaches 470,528 and 401,664 there and the full 1,048,576 on 40 GB and larger cards. The pinned `b13171` prebuilt serves the text model and its `draft-dflash2` drafter but predates ggml-org/llama.cpp PR #35153, so multimodal serving (`--mmproj mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf`) requires a build that includes that PR; it was verified on upstream master on `g4-standard-48`. Ling-3.3-flash (560B MoE, 63 KDA plus 9 CSA sparse-attention layers) is not served by the pinned prebuilt or upstream `llama.cpp`; it needs the `XylolabsInc/llama.cpp` `ling-3.3` branch (commit `978f60c9`) built with `cmake -DGGML_CUDA=ON`, which adds the CSA indexer memory and Ling-3.3 DSpark drafter. The recipes carry that build as `setup_cmd`.
+Muse-Glimmer-1.5-30B uses 13 global attention layers and 39 sliding-window layers of 2,048 tokens, so its FP16 KV cache costs 13 KiB per token on the global layers and a fixed window on the local layers. With `q4_0` KV cache it reaches 1,048,576 tokens on L4 and 1,022,976 on `g4-standard-12`; with FP16 KV it reaches 470,528 and 401,664 there and the full 1,048,576 on 40 GB and larger cards. The pinned `b13171` prebuilt serves the text model and its `draft-dflash2` drafter but predates ggml-org/llama.cpp PR #35153, so multimodal serving (`--mmproj mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf`) requires a build that includes that PR; it was verified on upstream master on `g4-standard-48`. Ling-3.3-flash (560B MoE, 63 KDA plus 9 CSA sparse-attention layers) is not served by the pinned prebuilt or upstream `llama.cpp`; it needs the `XylolabsInc/llama.cpp` `ling-3.3` branch (commit `978f60c9`) built with `cmake -DGGML_CUDA=ON`, which adds the CSA indexer memory and Ling-3.3 DSpark drafter. The recipes carry that build as `setup_cmd`. MiniCPM-o 5.5 (35B-A3B omni) needs upstream `ggml-org/llama.cpp` release `b13877` (`2dfe4b4aa`), the first with its text and vision support (PR #35686); the recipes fetch that CUDA 12.8 prebuilt tarball as `ENGINE_URL` and `setup_cmd`, serve vision through bartowski's `mmproj-MiniCPM-o-5_5-f16.gguf` because the official vision GGUF declares the older `minicpmo5` projector type that mainline rejects, and note that its embedded chat template defaults thinking on while decode throughput matches across thinking modes because both generate 512 tokens at the same steady-state rate.
 
 For 27B to 33B dense models at higher concurrency on a full 96 GB RTX PRO 6000, SGLang v0.5.22 with ModelOpt NVFP4/FP8 quantization delivers higher prefill throughput and multi-slot batching. We include verified 8-slot SGLang NVFP4 Cloud Run deployments for Qwen3.8-27B (12,003 tok/s prefill, 235.4 tok/s decode) and Nanbeige4.3-33B (4,779 tok/s prefill, 78.9 tok/s decode).
 
 ## Benchmarks
 
-We measure prefill throughput on 6.3k and 50k token prompts over three runs and decode throughput on prose, code, and math prompts over two runs with greedy decoding, prompt caching disabled, and `max_tokens` set to 512. Served context is the window allocated by the runtime planner with quantized KV cache. Cost per million output tokens equals the lowest hourly GCP price for that machine configuration (Spot where available, DWS Flex-Start or on-demand otherwise, or the Cloud Run active rate) divided by peak decode rate times 3,600 seconds.
+We measure prefill throughput on 6.3k and 50k token prompts over three runs and decode throughput on prose, code, and math prompts over two runs with greedy decoding, prompt caching disabled, and `max_tokens` set to 512. Served context is the window allocated by the runtime planner with quantized KV cache. Cost per million output tokens equals the lowest hourly GCP price for that machine configuration (Spot where available, DWS Flex-Start or on-demand otherwise, or the Cloud Run active rate) divided by peak decode rate times 3,600 seconds. `- (self-reported AVG 79.1)` marks MiniCPM-o 5.5, which has no AA v5 score; 79.1 is the Language Capabilities table average printed on its Hugging Face model card (21 benchmarks, instruct mode; card disclaimer: results from public reports and local evaluation using official APIs).
 
 ### T4 16 GB (GCE `n1-standard-4`, $0.32/h Spot, $0.54/h OD)
 
@@ -160,6 +160,8 @@ We measure prefill throughput on 6.3k and 50k token prompts over three runs and 
 | LFM2.5-24B-A2B | - | No | `UD-Q4_K_XL` 14.9 GB | none | 131,072 | **2,986** / 2,464 | 120.7 / 121.0 | $1.96 | $1.17 | [deploy](recipes/l4.md#l4-lfm25-24b-a2b-lfm25-24b-a2b) |
 | GLM-4.7-Flash (30B-A3B) | - | No | `UD-Q4_K_XL` 17.5 GB | none | 65,536 | 1,655 / 2,111 | 62.5 / 62.3 | $3.80 | $2.27 | [deploy](recipes/l4.md) |
 | Qwen3.5-9B | - | Yes | `UD-Q4_K_XL` 6.0 GB | none | 131,072 | 1,771 / 2,642 | 45.5 / 45.6 | $5.20 | $3.11 | [deploy](recipes/l4.md) |
+| MiniCPM-o 5.5 | - (self-reported AVG 79.1) | Yes | `mix_q3gud_im` 15.5 GB | none | 262,144 | 1,940 / 1,708 | 102.5 / 102.1 | $2.31 | $1.38 | [deploy](recipes/l4.md#l4-minicpmo55-mixq3-minicpm-o-55) |
+| MiniCPM-o 5.5 | - (self-reported AVG 79.1) | Yes | `Q4_K_M` 21.2 GB | none | 262,144 | 2,341 / 2,006 | 101.7 / 101.3 | $2.33 | $1.40 | [deploy](recipes/l4.md#l4-minicpmo55-q4km-minicpm-o-55) |
 
 ### RTX PRO 6000 x1/4 24 GB (GCE `g4-standard-12`, MIG `1g.24gb`, $0.53/h Spot, $0.71/h Flex, $1.29/h OD)
 
@@ -185,6 +187,8 @@ We measure prefill throughput on 6.3k and 50k token prompts over three runs and 
 | LFM2.5-24B-A2B | - | No | `UD-Q4_K_XL` 14.9 GB | none | 131,072 | 4,264 / 3,719 | 164.1 / 164.3 | $0.90 | $2.19 | [deploy](recipes/g4-quarter.md#g4-quarter-lfm25-24b-a2b-lfm25-24b-a2b) |
 | GLM-4.7-Flash (30B-A3B) | - | No | `UD-Q4_K_XL` 17.5 GB | none | 65,536 | 2,425 / 2,822 | 92.7 / 92.5 | $1.59 | $3.88 | [deploy](recipes/g4-quarter.md) |
 | Nemotron-3.5-Bolt-74B-A9B | - | No | `UD-IQ2_XXS` 22.0 GB | none | 32,768 | 1,315 / 1,686 | 58.1 / 58.1 | $2.54 | $6.19 | [deploy](recipes/g4-quarter.md) |
+| MiniCPM-o 5.5 | - (self-reported AVG 79.1) | Yes | `mix_q3gud_im` 15.5 GB | none | 262,144 | 2,447 / 2,293 | 130.5 / 130.5 | $1.13 | $2.75 | [deploy](recipes/g4-quarter.md#g4-quarter-minicpmo55-mixq3-minicpm-o-55) |
+| MiniCPM-o 5.5 | - (self-reported AVG 79.1) | Yes | `Q4_K_M` 21.2 GB | none | 173,312 | 3,323 / 2,998 | 126.0 / 126.0 | $1.17 | $2.85 | [deploy](recipes/g4-quarter.md#g4-quarter-minicpmo55-q4km-minicpm-o-55) |
 
 ### RTX PRO 6000 x1/2 48 GB (GCE `g4-standard-24` $1.06/h Spot, $1.42/h Flex and Cloud Run $1.59/h)
 
@@ -205,6 +209,9 @@ We measure prefill throughput on 6.3k and 50k token prompts over three runs and 
 | GCE `g4-24` | Ternary-Bonsai-2.5-27B | - (SWE 75.6) | Yes | `Q2_0-mtp` 7.9 GB | `draft-mtp` n=3 | 262,144 | 2,029 / 2,309 | 154.7 / 120.5 | $1.91 | [deploy](recipes/g4-half.md) |
 | GCE `g4-24` | Nemotron-3.5-Lightning-30B | 6.0 | No | `UD-Q4_K_XL` 25.5 GB | none | **1,048,576** | 7,551 / **7,413** | 182.5 / 182.5 | $1.62 | [deploy](recipes/g4-half.md) |
 | GCE `g4-24` | Nemotron-3.5-Bolt-74B | - | Yes | `UD-Q3_K_XL` 39.0 GB | `draft-dflash` n=5 | 262,144 | 2,555 / 2,534 | 161.6 / 167.8 | $1.76 | [deploy](recipes/g4-half.md) |
+| GCE `g4-24` | MiniCPM-o 5.5 | - (self-reported AVG 79.1) | Yes | `Q4_K_M` 21.2 GB | `draft-dspark` n=3 | 262,144 | 5,688 / 5,073 | 262.2 / 271.8 | $1.09 | [deploy](recipes/g4-half.md#g4-half-minicpmo55-q4km-dspark-minicpm-o-55) |
+| GCE `g4-24` | MiniCPM-o 5.5 | - (self-reported AVG 79.1) | Yes | `Q4_K_M` 21.2 GB | none | 262,144 | 5,787 / 5,244 | 221.6 / 221.6 | $1.33 | [deploy](recipes/g4-half.md#g4-half-minicpmo55-q4km-minicpm-o-55) |
+| GCE `g4-24` | MiniCPM-o 5.5 | - (self-reported AVG 79.1) | Yes | `Q8_0` 36.9 GB | none | 262,144 | 4,727 / 4,329 | 168.5 / 168.5 | $1.75 | [deploy](recipes/g4-half.md#g4-half-minicpmo55-q8-minicpm-o-55) |
 | GCE `g4-24` | Gemma-4-26B-A4B-it-QAT | 4.0 | Yes | `UD-Q4_K_XL` 14.3 GB | `draft-mtp` n=4 | 262,144 | **7,739** / 5,356 | 301.1 / 304.3 | $0.97 | [deploy](recipes/g4-half.md#g4-half-gemma4-26b-a4b-gemma-4-26b-a4b-it-qat) |
 | Cloud Run | Qwen4-35B-A3B | **25.0** | Yes | `UD-Q4_K_XL` 24.7 GB + Engram RAM | `draft-mtp` n=2 | 1,000,192 | 5,354 / 4,998 | 182.4 / 189.3 | $2.34 | [YAML](cloudrun/services/half-qwen4-35b-a3b.yaml) |
 | Cloud Run | Qwen3.8-27B | 20.1 | Yes | `UD-Q4_K_XL` 16.4 GB | `draft-dflash2` n=7 | 262,144 | 2,091 / 1,841 | 141.3 / 161.2 | $2.75 | [YAML](cloudrun/services/half-qwen38-27b-dflash2.yaml) |
@@ -465,7 +472,7 @@ At 148,801 tokens filled in KV cache (`bench/longctx.py`, Qwen3.8-27B `UD-Q4_K_X
 Every VM tier deploys through `scripts/deploy-vm.sh` and serves through `scripts/serve.sh`. The script automates zone fallback, ECC disabling on discrete GPUs, NVIDIA GRID vGPU driver (`580.159.03`) plus CUDA 12 runtime registration on fractional G4 instances (`g4-standard-12` and `g4-standard-24`), and four-way NVMe RAID0 mounting on `g4-standard-48`.
 
 ```bash
-# Inspect all 208 verified recipes
+# Inspect all 215 verified recipes
 python3 bench/summarize.py --catalog
 
 # Highest AA v5: Ling-3.3-flash (AA 41, Vision, 56 tok/s, $9.25/M) on RTX PRO 6000 x1
@@ -547,7 +554,7 @@ The `UD-Q4_K_XL` and `UD-Q8_K_XL` shard 8 files in `DeepSeek-V4.1-Flash-1017-GGU
 
 | Path | Contents |
 | --- | --- |
-| `catalog.json` | Index of all 208 verified recipes across LLM, image, video, audio, and Jina AI, validated by `python3 bench/summarize.py --validate` |
+| `catalog.json` | Index of all 215 verified recipes across LLM, image, video, audio, and Jina AI, validated by `python3 bench/summarize.py --validate` |
 | `recipes/` | Per-tier playbooks (`t4.md`, `l4.md`, `g4-quarter.md`, `g4-half.md`, `cloudrun-half.md`, `g4-full.md`, `cloudrun-full.md`), `media.md`, and `jina.md` |
 | `scripts/deploy-vm.sh` | Unified GCE VM deployer for T4, L4, G4 fractional, G4 full, and A100 (auto-converts DFlash2 safetensors drafters to GGUF) |
 | `scripts/convert-dflash2.sh` | Converts Hugging Face DFlash2 safetensors drafters (e.g. `Nanbeige/Nanbeige4.3-3B-Dflash2`) to quantized GGUF |
@@ -557,7 +564,7 @@ The `UD-Q4_K_XL` and `UD-Q8_K_XL` shard 8 files in `DeepSeek-V4.1-Flash-1017-GGU
 | `cloudrun/services/` | Thirteen ready-to-apply Cloud Run YAML manifests |
 | `jina/` | Self-contained servers for Jina AI models: `serve_transformers.py`, `serve_ocr_fastmtp.py`, `serve_decision.py`, `setup_docker.sh`, `jina_rerank_bridge.cpp`, `serve_reranker_gguf.py`, and `build_gguf_bins.sh` |
 | `bench/` | `bench.py`, `bench_jina.py`, `longctx.py`, `run.py`, `summarize.py`, and sweep configs |
-| `results/` | Raw JSON outputs and server logs for all 118 LLM, 58 media, and 32 Jina AI benchmark runs; Jina JSONs live in `results/jina/` |
+| `results/` | Raw JSON outputs and server logs for all 125 LLM, 58 media, and 32 Jina AI benchmark runs; Jina JSONs live in `results/jina/` |
 | `mcp/` | Cloudflare Worker Streamable HTTP MCP server deployed at `https://mcp.hanxiao.io/low-budget` |
 | `assets/` | Minimalist `social-banner.png`, `social-banner.svg`, and `pareto-frontier.svg` |
 | `notes.md` | Billing SKUs, G4 driver configuration, model inventory, and measurement protocol |

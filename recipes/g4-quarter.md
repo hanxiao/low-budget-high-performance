@@ -25,6 +25,8 @@ Fractional G4 exposes an SR-IOV vGPU (`10de:2bb5`). `scripts/deploy-vm.sh` boots
 | `g4-quarter-gemma4-26b-a4b` | Gemma-4-26B-A4B-it-QAT | llama.cpp | 4 | Yes | UD-Q4_K_XL (14.3 GB) | draft-mtp n=4 | 262,144 | 3112 / 2195 | 189.9 / 191.5 | $0.77 |
 | `g4-quarter-gpt-oss-20b-q4kxl` | gpt-oss-20b | llama.cpp | 4 | No | UD-Q4_K_XL (11.9 GB) | none | 65,536 | 4703 / 6169 | 125.3 / 125.3 | $1.18 |
 | `g4-quarter-lfm25-24b-a2b` | LFM2.5-24B-A2B | llama.cpp | - | No | UD-Q4_K_XL (14.9 GB) | none | 131,072 | 4264 / 3719 | 164.1 / 164.3 | $0.90 |
+| `g4-quarter-minicpmo55-mixq3` | MiniCPM-o 5.5 | llama.cpp | - | Yes | mix_q3gud_im (15.5 GB) | none | 262,144 | 2447 / 2293 | 130.5 / 130.5 | $1.13 |
+| `g4-quarter-minicpmo55-q4km` | MiniCPM-o 5.5 | llama.cpp | - | Yes | Q4_K_M (21.2 GB) | none | 173,312 | 3323 / 2998 | 126.0 / 126.0 | $1.17 |
 | `g4-quarter-flint-v11-q3kxl` | Flint-v1.1 | llama.cpp | - | No | UD-Q3_K_XL (18.5 GB) | none | 32,768 | 2528 / 3686 | 103.4 / 103.3 | $1.43 |
 | `g4-quarter-ternary-bonsai-25-27b-mtp` | Ternary-Bonsai-2.5-27B | llama.cpp | - | Yes | Q2_0-mtp (7.9 GB) | draft-mtp n=3 | 262,144 | 1055 / 1120 | 95.5 / 66.2 | $1.55 |
 | `g4-quarter-glm47-flash-q4kxl` | GLM-4.7-Flash | llama.cpp | - | No | UD-Q4_K_XL (17.5 GB) | none | 65,536 | 2425 / 2822 | 92.7 / 92.5 | $1.59 |
@@ -252,6 +254,38 @@ HOST=<vm-ip> RECIPE=g4-quarter-lfm25-24b-a2b bash scripts/serve.sh
 
 # Direct llama-server command (runs on VM):
 /opt/llama/llama-server -m /opt/models_active/lfm25/LFM2.5-24B-A2B-UD-Q4_K_XL.gguf -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 768 -ub 256 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-quarter-minicpmo55-mixq3` (MiniCPM-o 5.5)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4q TIER=g4-quarter PROV=FLEX_START ENGINE_URL=https://github.com/ggml-org/llama.cpp/releases/download/b13877/llama-b13877-bin-ubuntu-cuda-12.8-x64.tar.gz MODELS=$'openbmb/MiniCPM-o-5_5-gguf|MiniCPM-o-5_5-mix_q3gud_im.gguf|minicpmo55\nbartowski/MiniCPM-o-5_5-GGUF|mmproj-MiniCPM-o-5_5-f16.gguf|minicpmo55' bash scripts/deploy-vm.sh
+
+# 1b. Build the model-specific engine on the VM
+curl -fsSL https://github.com/ggml-org/llama.cpp/releases/download/b13877/llama-b13877-bin-ubuntu-cuda-12.8-x64.tar.gz -o /tmp/llama-b13877.tgz && sudo tar -xzf /tmp/llama-b13877.tgz -C /opt/llama --strip-components=1 && sudo chmod +x /opt/llama/llama-server
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-quarter-minicpmo55-mixq3 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/minicpmo55/MiniCPM-o-5_5-mix_q3gud_im.gguf -ngl 99 -ub 256 -b 2048 --parallel 1 --jinja --fit-target 768 --mmproj /opt/models_active/minicpmo55/mmproj-MiniCPM-o-5_5-f16.gguf -fa on --cache-type-k q8_0 --cache-type-v q8_0 --host 0.0.0.0 --port 8080
+```
+
+### `g4-quarter-minicpmo55-q4km` (MiniCPM-o 5.5)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4q TIER=g4-quarter PROV=FLEX_START ENGINE_URL=https://github.com/ggml-org/llama.cpp/releases/download/b13877/llama-b13877-bin-ubuntu-cuda-12.8-x64.tar.gz MODELS=$'openbmb/MiniCPM-o-5_5-gguf|MiniCPM-o-5_5-Q4_K_M.gguf|minicpmo55\nbartowski/MiniCPM-o-5_5-GGUF|mmproj-MiniCPM-o-5_5-f16.gguf|minicpmo55' bash scripts/deploy-vm.sh
+
+# 1b. Build the model-specific engine on the VM
+curl -fsSL https://github.com/ggml-org/llama.cpp/releases/download/b13877/llama-b13877-bin-ubuntu-cuda-12.8-x64.tar.gz -o /tmp/llama-b13877.tgz && sudo tar -xzf /tmp/llama-b13877.tgz -C /opt/llama --strip-components=1 && sudo chmod +x /opt/llama/llama-server
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-quarter-minicpmo55-q4km bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/minicpmo55/MiniCPM-o-5_5-Q4_K_M.gguf -ngl 99 -ub 256 -b 2048 --parallel 1 --jinja --fit-target 512 --mmproj /opt/models_active/minicpmo55/mmproj-MiniCPM-o-5_5-f16.gguf -fa on --cache-type-k q4_0 --cache-type-v q4_0 --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-quarter-flint-v11-q3kxl` (Flint-v1.1)

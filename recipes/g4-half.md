@@ -22,6 +22,9 @@ Uses the same GRID vGPU driver and CUDA 12 runtime bootstrap automated by `scrip
 | `g4-half-nanbeige43-3b-q80-dflash2` | Nanbeige4.3-3B | llama.cpp | 15 | No | Q8_0 (4.1 GB, lossless) | draft-dflash2 n=7 | 524,288 | 6386 / 2633 | 257.0 / 239.2 | $1.15 |
 | `g4-half-nemotron35-lightning-30b` | Nemotron-3.5-Lightning-30B-A3B | llama.cpp | 6 | No | UD-Q4_K_XL (25.5 GB) | none | 1,048,576 | 7551 / 7413 | 182.5 / 182.5 | $1.62 |
 | `g4-half-gemma4-26b-a4b` | Gemma-4-26B-A4B-it-QAT | llama.cpp | 4 | Yes | UD-Q4_K_XL (14.3 GB) | draft-mtp n=4 | 262,144 | 7739 / 5356 | 301.1 / 304.3 | $0.97 |
+| `g4-half-minicpmo55-q4km-dspark` | MiniCPM-o 5.5 | llama.cpp | - | Yes | Q4_K_M (21.2 GB) | draft-dspark n=3 (Q8_0) | 262,144 | 5688 / 5073 | 262.2 / 271.8 | $1.09 |
+| `g4-half-minicpmo55-q4km` | MiniCPM-o 5.5 | llama.cpp | - | Yes | Q4_K_M (21.2 GB) | none | 262,144 | 5787 / 5244 | 221.6 / 221.6 | $1.33 |
+| `g4-half-minicpmo55-q8` | MiniCPM-o 5.5 | llama.cpp | - | Yes | Q8_0 (36.9 GB) | none | 262,144 | 4727 / 4329 | 168.5 / 168.5 | $1.75 |
 | `g4-half-nemotron35-bolt-74b-q3` | Nemotron-3.5-Bolt-74B-A9B | llama.cpp | - | Yes | UD-Q3_K_XL (39.0 GB) | draft-dflash n=5 | 262,144 | 2555 / 2534 | 161.6 / 167.8 | $1.76 |
 | `g4-half-ternary-bonsai-25-27b-mtp` | Ternary-Bonsai-2.5-27B | llama.cpp | - | Yes | Q2_0-mtp (7.9 GB) | draft-mtp n=3 | 262,144 | 2028 / 2309 | 154.7 / 120.5 | $1.91 |
 
@@ -207,6 +210,54 @@ HOST=<vm-ip> RECIPE=g4-half-gemma4-26b-a4b bash scripts/serve.sh
 
 # Direct llama-server command (runs on VM):
 /opt/llama/llama-server -m /opt/models_active/gemma4-26b/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf --mmproj /opt/models_active/gemma4-26b/mmproj-F16.gguf -md /opt/models_active/gemma4-26b/mtp-gemma-4-26B-A4B-it.gguf --spec-type draft-mtp --spec-draft-n-max 4 -ngl 99 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit-target 768 -ub 512 -b 2048 --jinja --host 0.0.0.0 --port 8080
+```
+
+### `g4-half-minicpmo55-q4km-dspark` (MiniCPM-o 5.5)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4h TIER=g4-half PROV=FLEX_START ENGINE_URL=https://github.com/ggml-org/llama.cpp/releases/download/b13877/llama-b13877-bin-ubuntu-cuda-12.8-x64.tar.gz MODELS=$'openbmb/MiniCPM-o-5_5-gguf|MiniCPM-o-5_5-Q4_K_M.gguf|minicpmo55\nbartowski/MiniCPM-o-5_5-GGUF|mmproj-MiniCPM-o-5_5-f16.gguf|minicpmo55\nopenbmb/MiniCPM-o-5_5-VL-only-DSpark-gguf|dspark-MiniCPM-o-5_5-VL-only-Q8_0.gguf|minicpmo55/dspark' bash scripts/deploy-vm.sh
+
+# 1b. Build the model-specific engine on the VM
+curl -fsSL https://github.com/ggml-org/llama.cpp/releases/download/b13877/llama-b13877-bin-ubuntu-cuda-12.8-x64.tar.gz -o /tmp/llama-b13877.tgz && sudo tar -xzf /tmp/llama-b13877.tgz -C /opt/llama --strip-components=1 && sudo chmod +x /opt/llama/llama-server
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-half-minicpmo55-q4km-dspark bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/minicpmo55/MiniCPM-o-5_5-Q4_K_M.gguf -ngl 99 -ub 256 -b 2048 --parallel 1 --jinja --fit-target 768 --mmproj /opt/models_active/minicpmo55/mmproj-MiniCPM-o-5_5-f16.gguf -md /opt/models_active/minicpmo55/dspark/dspark-MiniCPM-o-5_5-VL-only-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 3 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --host 0.0.0.0 --port 8080
+```
+
+### `g4-half-minicpmo55-q4km` (MiniCPM-o 5.5)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4h TIER=g4-half PROV=FLEX_START ENGINE_URL=https://github.com/ggml-org/llama.cpp/releases/download/b13877/llama-b13877-bin-ubuntu-cuda-12.8-x64.tar.gz MODELS=$'openbmb/MiniCPM-o-5_5-gguf|MiniCPM-o-5_5-Q4_K_M.gguf|minicpmo55\nbartowski/MiniCPM-o-5_5-GGUF|mmproj-MiniCPM-o-5_5-f16.gguf|minicpmo55' bash scripts/deploy-vm.sh
+
+# 1b. Build the model-specific engine on the VM
+curl -fsSL https://github.com/ggml-org/llama.cpp/releases/download/b13877/llama-b13877-bin-ubuntu-cuda-12.8-x64.tar.gz -o /tmp/llama-b13877.tgz && sudo tar -xzf /tmp/llama-b13877.tgz -C /opt/llama --strip-components=1 && sudo chmod +x /opt/llama/llama-server
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-half-minicpmo55-q4km bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/minicpmo55/MiniCPM-o-5_5-Q4_K_M.gguf -ngl 99 -ub 256 -b 2048 --parallel 1 --jinja --fit-target 768 --mmproj /opt/models_active/minicpmo55/mmproj-MiniCPM-o-5_5-f16.gguf -fa on --cache-type-k q8_0 --cache-type-v q8_0 --host 0.0.0.0 --port 8080
+```
+
+### `g4-half-minicpmo55-q8` (MiniCPM-o 5.5)
+
+```bash
+# 1. Provision VM and download weights
+NAME=lbhp-g4h TIER=g4-half PROV=FLEX_START ENGINE_URL=https://github.com/ggml-org/llama.cpp/releases/download/b13877/llama-b13877-bin-ubuntu-cuda-12.8-x64.tar.gz MODELS=$'openbmb/MiniCPM-o-5_5-gguf|MiniCPM-o-5_5-Q8_0.gguf|minicpmo55\nbartowski/MiniCPM-o-5_5-GGUF|mmproj-MiniCPM-o-5_5-f16.gguf|minicpmo55' bash scripts/deploy-vm.sh
+
+# 1b. Build the model-specific engine on the VM
+curl -fsSL https://github.com/ggml-org/llama.cpp/releases/download/b13877/llama-b13877-bin-ubuntu-cuda-12.8-x64.tar.gz -o /tmp/llama-b13877.tgz && sudo tar -xzf /tmp/llama-b13877.tgz -C /opt/llama --strip-components=1 && sudo chmod +x /opt/llama/llama-server
+
+# 2. Start OpenAI-compatible server on port 8080
+HOST=<vm-ip> RECIPE=g4-half-minicpmo55-q8 bash scripts/serve.sh
+
+# Direct llama-server command (runs on VM):
+/opt/llama/llama-server -m /opt/models_active/minicpmo55/MiniCPM-o-5_5-Q8_0.gguf -ngl 99 -ub 256 -b 2048 --parallel 1 --jinja --fit-target 768 --mmproj /opt/models_active/minicpmo55/mmproj-MiniCPM-o-5_5-f16.gguf -fa on --cache-type-k q8_0 --cache-type-v q8_0 --host 0.0.0.0 --port 8080
 ```
 
 ### `g4-half-nemotron35-bolt-74b-q3` (Nemotron-3.5-Bolt-74B-A9B)

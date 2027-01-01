@@ -1425,7 +1425,7 @@ async function handleRpcMessage(msg: any, env: Env): Promise<any | null> {
 }
 
 type Counts = { llm: number; image: number; video: number; audio: number; jina: number };
-const FALLBACK_COUNTS: Counts = { llm: 118, image: 25, video: 10, audio: 23, jina: 32 };
+const FALLBACK_COUNTS: Counts = { llm: 125, image: 25, video: 10, audio: 23, jina: 32 };
 
 function countsFromCatalog(cat: any): Counts {
   return {
